@@ -9,18 +9,9 @@ Public Class PlaywrightMhcPage
     End Sub
 
     Public Function Click(kind As String, iden As String, Optional optionalControl As Boolean = False) As Boolean Implements IMhcPage.Click
-        ' Proceed posts the form. One click, then nothing else until the new document loads.
-        If iden = "OkAction" Then Return ClickPosted(kind, iden)
-        ' A real click waits if the control posts the form. Compute does. A script click returns
-        ' before that reload, so the procedure-name read sees an empty page.
-        Try
-            Dim locator = _driver.OpenPage().Locator(ClickSelector(kind, iden))
-            If locator.CountAsync().GetAwaiter().GetResult() = 0 Then Return False
-            locator.First.ClickAsync(New Microsoft.Playwright.LocatorClickOptions With {.Timeout = 15000.0F}).GetAwaiter().GetResult()
-            Return True
-        Catch
-            Return False
-        End Try
+        ' One in-page click. Playwright's own click checks the button again while a submit is leaving, and that cancels the POST.
+        If Js("() => " & Lookup(kind, iden) & " ? 'yes' : 'no'") <> "yes" Then Return False
+        Return FireAndWait("() => { var el = " & Lookup(kind, iden) & "; if (!el) return 'missing'; el.click(); return 'go'; }")
     End Function
 
     Public Function ClickJs(kind As String, iden As String) As Boolean Implements IMhcPage.ClickJs
@@ -28,10 +19,10 @@ Public Class PlaywrightMhcPage
     End Function
 
     Public Function ClickLink(text As String) As Boolean Implements IMhcPage.ClickLink
-        Dim result = Js("() => { var want = " & Lit(text) & "; var a = [...document.querySelectorAll('a')].find(x => (x.innerText || '').replace(/\s+/g, ' ').trim() === want); if (!a) return 'missing'; location.href = a.href; return 'go'; }")
-        If result = "missing" Then Return False
-        Settle()
-        Return Wait("() => document.body && (document.body.innerText || '').length > 20 ? 'yes' : 'no'", 12)
+        Dim probe = "() => { var want = " & Lit(text) & "; var a = [...document.querySelectorAll('a')].find(x => (x.innerText || '').replace(/\s+/g, ' ').trim() === want); return a ? 'yes' : 'missing'; }"
+        If Js(probe) <> "yes" Then Return False
+        Dim fire = "() => { var want = " & Lit(text) & "; var a = [...document.querySelectorAll('a')].find(x => (x.innerText || '').replace(/\s+/g, ' ').trim() === want); if (!a) return 'missing'; a.click(); return 'go'; }"
+        Return FireAndWait(fire)
     End Function
 
     Public Sub SetField(kind As String, iden As String, value As String) Implements IMhcPage.SetField
@@ -117,9 +108,51 @@ Public Class PlaywrightMhcPage
         Return msg IsNot Nothing AndAlso msg.IndexOf("csrf detected", StringComparison.OrdinalIgnoreCase) >= 0
     End Function
 
-    Private Function ClickPosted(kind As String, iden As String) As Boolean
-        If Js("() => " & Lookup(kind, iden) & " ? 'yes' : 'no'") <> "yes" Then Return False
-        Return RunPosted("() => { var el = " & Lookup(kind, iden) & "; if (!el) return 'missing'; el.click(); return 'go'; }")
+    ' el.click() once. If that starts a navigation, wait for the new document. If it does not, move on.
+    ' A follow-up command during the POST is what makes Chrome drop the body and the portal report csrf.
+    Private Function FireAndWait(script As String) As Boolean
+        Dim page = _driver.OpenPage()
+        Dim started As Integer = 0
+        Dim onRequest As EventHandler(Of Microsoft.Playwright.IRequest) =
+            Sub(sender, req)
+                Try
+                    If req.IsNavigationRequest Then Threading.Interlocked.Exchange(started, 1)
+                Catch
+                End Try
+            End Sub
+        AddHandler page.Request, onRequest
+        Dim navOpts As New Microsoft.Playwright.PageWaitForNavigationOptions With {
+            .WaitUntil = Microsoft.Playwright.WaitUntilState.DOMContentLoaded,
+            .Timeout = 15000.0F
+        }
+        Dim navTask = page.WaitForNavigationAsync(navOpts)
+        Try
+            page.EvaluateAsync(script).GetAwaiter().GetResult()
+        Catch
+        End Try
+        Dim sw = Diagnostics.Stopwatch.StartNew()
+        While sw.ElapsedMilliseconds < 800 AndAlso started = 0 AndAlso Not navTask.IsCompleted
+            Threading.Thread.Sleep(25)
+        End While
+        Dim navigating = started = 1 OrElse navTask.IsCompleted
+        RemoveHandler page.Request, onRequest
+        If Not navigating Then
+            navTask.ContinueWith(Sub(t)
+                                     Try
+                                         t.GetAwaiter().GetResult()
+                                     Catch
+                                     End Try
+                                 End Sub)
+            Return True
+        End If
+        Try
+            navTask.GetAwaiter().GetResult()
+        Catch ex As Exception
+            Dim msg = If(ex.Message, "")
+            If msg.IndexOf("Timeout", StringComparison.OrdinalIgnoreCase) >= 0 Then Return False
+            Settle()
+        End Try
+        Return True
     End Function
 
     Private Function RunPosted(fire As String) As Boolean
