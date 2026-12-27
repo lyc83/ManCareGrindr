@@ -1,4 +1,4 @@
-Imports System.Data.SqlClient
+﻿Imports System.Data.SqlClient
 Imports System.IO
 
 Public Module Logger
@@ -17,6 +17,12 @@ Public Module Logger
         End Get
     End Property
 
+    Public ReadOnly Property RunDirectory As String
+        Get
+            Return EnsureRun()
+        End Get
+    End Property
+
     ' One folder per start. The name is UTC yyyyMMdd-HHmmss.
     Public Function BeginRun() As String
         Dim serial = DateTime.UtcNow.ToString("yyyyMMdd-HHmmss")
@@ -32,6 +38,12 @@ Public Module Logger
     Public Sub UseWorker(workerNumber As Integer)
         _worker = Math.Max(0, workerNumber)
     End Sub
+
+    Public ReadOnly Property CurrentWorker As Integer
+        Get
+            Return _worker
+        End Get
+    End Property
 
     Public Sub Log(scheme As String, storeID As Integer, msg As String)
         Write(_worker, scheme, storeID, msg)

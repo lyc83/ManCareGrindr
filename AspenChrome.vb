@@ -551,8 +551,9 @@ Public Class AspenChrome
         Return jsExecute("window.scrollBy(0,document.body.scrollHeight)")
     End Function
 
+    ' Deprecated. Playwright scrolls the target into view on click, and this call threw while FHN pages were still navigating.
     Public Function scrollToBottomLeft()
-        Return jsExecute("window.scrollTo(0,document.body.scrollHeight)")
+        Return Nothing
     End Function
 
     Public Function jsExecute(cmd As String) As Object

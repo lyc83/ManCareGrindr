@@ -505,7 +505,7 @@ Partial Public Class Claim
 
         For Each drug In drugs
             If drugsDone.Any(Function(d) d.mcName = drug.mcName) Then Continue For
-            Dim unitprice As Decimal = MaxOf(drug.mcUnitPrice, drug.Price / drug.Conversion) * If(isBlue, 1.1, 1.0)
+            Dim unitprice As Decimal = MaxOf(drug.mcUnitPrice, drug.Price / drug.Conversion) * If(isBlue, 1.15, 1.0)
             Dim totalQty As Integer = drugs.Where(Function(d) d.mcName = drug.mcName).Sum(Function(d) d.Quantity)
             Dim correctedQty As Integer = FHNQty(drug.ItemCode, totalQty, drug.Conversion)
             Dim subTotal As Decimal = Math.Floor(unitprice * correctedQty * 10) / 10
@@ -580,7 +580,7 @@ Partial Public Class Claim
         Dim firstProc As Boolean = True
         For i = 0 To procs.Count - 1
             If Not firstProc Then ACB.click(iType.XPath, $"/html/body/div[2]/table/tbody/tr/td/form[1]/table[1]/tbody/tr[26]/td/table/tbody/tr[{2 + i}]/td/input")
-            Dim unitprice As Decimal = MaxOf(procs(i).mcUnitPrice, procs(i).Price) * 1.1
+            Dim unitprice As Decimal = MaxOf(procs(i).mcUnitPrice, procs(i).Price) * If(isBlue, 1.15, 1.1)
             Dim subTotal As Decimal = Math.Floor(unitprice * CInt(procs(i).Quantity) * 100) / 100
             If procs(i).mcName = "Dressing" Then
                 ACB.setValue(iType.Name, $"visit.inHseSvcList[{i}].name", procs(i).mcName, 3)

@@ -1,4 +1,4 @@
-Imports System.Collections.Concurrent
+﻿Imports System.Collections.Concurrent
 Imports System.Data.SqlClient
 Imports ManCareGrindr.AspenChrome
 Imports OpenQA.Selenium
@@ -34,9 +34,9 @@ Partial Public Class Form1
     Private _workers As New List(Of AspenChrome)
     Private _rhi As New List(Of RhiPlay)
     Private _workerStatus As New Dictionary(Of Integer, Label)
-    Private _runMode As MhcRunMode = MhcRunMode.Claim
+    Private _runMode As MhcRunMode = MhcRunMode.ClaimPw
     Private _queueLoaded As Boolean
-    Private _insurer As String = ""
+    Private _insurer As String = "03"
     Private grpWorkers As GroupBox
     Private grpQueue As GroupBox
     Private pnlWorkerCtrl As Panel
@@ -61,13 +61,7 @@ Partial Public Class Form1
     Private btnSubstitutes As Button
     Private _rhiClaimReady As Integer
     Private _pwsReady As Integer
-    Private btnChkRet As Button
-    Private btnSubRet As Button
-    Private btnChkPro As Button
     Private _scraping As Integer
-    Private _chkRet As Integer
-    Private _subRet As Integer
-    Private _chkPro As Integer
     Private _ingest As Integer
 
     Private Enum MhcRunMode
@@ -309,7 +303,11 @@ Partial Public Class Form1
             Dim back As Color
             Dim detail As String
             Dim bar As Color
-            If job.State = "Working" Then
+            If job.State = "Working" AndAlso job.LoggingIn Then
+                back = Color.FromArgb(179, 229, 252)
+                bar = Color.FromArgb(2, 136, 209)
+                detail = "logging in"
+            ElseIf job.State = "Working" Then
                 back = Color.FromArgb(255, 236, 179)
                 bar = Color.FromArgb(245, 127, 23)
                 detail = job.ActiveScheme
@@ -342,7 +340,9 @@ Partial Public Class Form1
             If job.Worker > 0 Then
                 chip.BadgeText.Text = "W" & job.Worker
                 Dim badgeFace = Color.White
-                If job.State = "Working" Then
+                If job.State = "Working" AndAlso job.LoggingIn Then
+                    badgeFace = Color.FromArgb(129, 212, 250)
+                ElseIf job.State = "Working" Then
                     badgeFace = Color.Yellow
                 ElseIf job.State = "Done" Then
                     badgeFace = Color.FromArgb(245, 245, 245)
@@ -444,9 +444,6 @@ Partial Public Class Form1
         btnSubstitutes = New Button With {.Text = "SUBSTITUTES", .Font = boxFont, .FlatStyle = FlatStyle.Flat, .BackColor = Color.FromArgb(0, 51, 102), .ForeColor = Color.White}
 
 
-        btnChkRet = New Button With {.Text = "ChkRet", .Font = boxFont, .FlatStyle = FlatStyle.Flat, .BackColor = Color.FromArgb(21, 101, 192), .ForeColor = Color.White, .Enabled = False}
-        btnSubRet = New Button With {.Text = "SubRet", .Font = boxFont, .FlatStyle = FlatStyle.Flat, .BackColor = Color.FromArgb(230, 81, 0), .ForeColor = Color.White, .Enabled = False}
-        btnChkPro = New Button With {.Text = "CHKPRO", .Font = boxFont, .FlatStyle = FlatStyle.Flat, .BackColor = Color.FromArgb(106, 27, 154), .ForeColor = Color.White, .Enabled = False}
         btnWorkerLess.FlatAppearance.BorderSize = 0
         btnWorkerMore.FlatAppearance.BorderSize = 0
         btnApplyWorkers.FlatAppearance.BorderSize = 0
@@ -473,9 +470,6 @@ Partial Public Class Form1
         btnSubstitutes.FlatAppearance.BorderSize = 0
 
 
-        btnChkRet.FlatAppearance.BorderSize = 0
-        btnSubRet.FlatAppearance.BorderSize = 0
-        btnChkPro.FlatAppearance.BorderSize = 0
         pnlWorkerCtrl.Controls.Add(caption)
         pnlWorkerCtrl.Controls.Add(btnWorkerLess)
         pnlWorkerCtrl.Controls.Add(lblWorkerCount)
@@ -485,9 +479,6 @@ Partial Public Class Form1
         pnlWorkerCtrl.Controls.Add(btnModeClaimAllPw)
         pnlWorkerCtrl.Controls.Add(btnIngest)
         grpWorkers.Controls.Add(pnlWorkerCtrl)
-        grpWorkers.Controls.Add(btnChkRet)
-        grpWorkers.Controls.Add(btnSubRet)
-        grpWorkers.Controls.Add(btnChkPro)
         grpWorkers.Controls.Add(btnSubstitutes)
         Controls.Add(grpWorkers)
         Controls.Add(grpQueue)
@@ -508,22 +499,21 @@ Partial Public Class Form1
                                              End Using
                                          End Sub
 
-        AddHandler btnChkRet.Click, AddressOf ChkRetClick
-        AddHandler btnSubRet.Click, AddressOf SubRetClick
-        AddHandler btnChkPro.Click, AddressOf ChkProClick
         caption.SetBounds(8, 2, 90, 32)
         btnWorkerLess.SetBounds(104, 2, 36, 32)
         lblWorkerCount.SetBounds(144, 2, 48, 32)
         btnWorkerMore.SetBounds(196, 2, 36, 32)
         btnApplyWorkers.SetBounds(244, 2, 88, 32)
+        btnModeClaim.Visible = False
         btnModeClaim.SetBounds(352, 2, 90, 32)
-        btnModeClaimAllPw.SetBounds(450, 2, 110, 32)
-        btnIngest.SetBounds(568, 2, 100, 32)
-        SetRunMode(MhcRunMode.Claim)
+        btnModeClaimAllPw.SetBounds(352, 2, 110, 32)
+        btnIngest.SetBounds(470, 2, 100, 32)
+        SetRunMode(MhcRunMode.ClaimPw)
     End Sub
 
     Private Async Sub SetRunMode(mode As MhcRunMode)
-        If mode <> MhcRunMode.Claim AndAlso _insurer <> "01" Then Return
+        If mode = MhcRunMode.Claim AndAlso (_insurer = "01" OrElse _insurer = "03" OrElse _insurer = "08") Then mode = MhcRunMode.ClaimPw
+        If mode <> MhcRunMode.Claim AndAlso _insurer <> "01" AndAlso Not ((_insurer = "03" OrElse _insurer = "08") AndAlso mode = MhcRunMode.ClaimPw) Then Return
         _runMode = mode
         PaintModeButton(btnModeClaim, mode = MhcRunMode.Claim, Color.FromArgb(27, 94, 32))
         PaintModeButton(btnModeClaimAllPw, mode = MhcRunMode.ClaimPw, Color.FromArgb(0, 105, 92))
@@ -601,30 +591,6 @@ Partial Public Class Form1
         End Using
     End Sub
 
-    Private Sub ChkRetClick(sender As Object, e As EventArgs)
-        If _insurer <> "03" OrElse _workers.Count = 0 OrElse _mhcStarted Then Return
-        If Threading.Volatile.Read(_chkRet) <> 0 OrElse Threading.Volatile.Read(_subRet) <> 0 OrElse Threading.Volatile.Read(_chkPro) <> 0 Then Return
-        If Not _mhcArmed OrElse _mhcQueue Is Nothing Then Return
-        Threading.Interlocked.Exchange(_chkRet, 1)
-        StartArmedMhcQueue()
-        If Not _mhcStarted Then
-            Threading.Interlocked.Exchange(_chkRet, 0)
-            RefreshStage()
-        End If
-    End Sub
-
-    Private Sub SubRetClick(sender As Object, e As EventArgs)
-        If _insurer <> "03" OrElse _workers.Count = 0 OrElse _mhcStarted Then Return
-        If Threading.Volatile.Read(_chkRet) <> 0 OrElse Threading.Volatile.Read(_subRet) <> 0 OrElse Threading.Volatile.Read(_chkPro) <> 0 Then Return
-        If Not _mhcArmed OrElse _mhcQueue Is Nothing Then Return
-        Threading.Interlocked.Exchange(_subRet, 1)
-        StartArmedMhcQueue()
-        If Not _mhcStarted Then
-            Threading.Interlocked.Exchange(_subRet, 0)
-            RefreshStage()
-        End If
-    End Sub
-
     Private Async Sub IngestClick(sender As Object, e As EventArgs)
         If _insurer <> "01" OrElse _workers.Count = 0 OrElse _mhcStarted OrElse _busy OrElse selectedMonth = 0 Then Return
         _busy = True
@@ -655,35 +621,6 @@ Partial Public Class Form1
         End Try
     End Sub
 
-    Private Async Sub ChkProClick(sender As Object, e As EventArgs)
-        If _insurer <> "03" OrElse _workers.Count = 0 OrElse _mhcStarted OrElse _busy Then Return
-        If Threading.Volatile.Read(_chkRet) <> 0 OrElse Threading.Volatile.Read(_subRet) <> 0 OrElse Threading.Volatile.Read(_chkPro) <> 0 Then Return
-        _busy = True
-        btnChkPro.Enabled = False
-        Try
-            Dim jobs = Await Task.Run(Function() BuildChkProJobs())
-            If jobs.Count = 0 Then
-                MessageBox.Show(Me, "No CHKPRO claims with a visit number.", "CHKPRO", MessageBoxButtons.OK, MessageBoxIcon.Information)
-                Return
-            End If
-            ArmClinicJobs(jobs)
-            Threading.Interlocked.Exchange(_chkPro, 1)
-            StartArmedMhcQueue()
-            If Not _mhcStarted Then
-                Threading.Interlocked.Exchange(_chkPro, 0)
-                _mhcArmed = False
-                _mhcQueue = Nothing
-            End If
-        Catch ex As Exception
-            Threading.Interlocked.Exchange(_chkPro, 0)
-            Logger.LogError("ChkPro", 0, "03A", Nothing, ex)
-            MessageBox.Show(Me, ex.Message, "CHKPRO", MessageBoxButtons.OK, MessageBoxIcon.Warning)
-        Finally
-            If Not _mhcStarted Then _busy = False
-            RefreshStage()
-        End Try
-    End Sub
-
     Private Function StoreOneLogin(number As String) As ManagedCareLogin
         If logins Is Nothing Then Return Nothing
         Return logins.FirstOrDefault(Function(l) l.StoreID = 1 AndAlso l.ManagedCareNumber = number AndAlso Not l.Inactive)
@@ -695,15 +632,11 @@ Partial Public Class Form1
         Dim applied = _workers.Count > 0
         Dim alive = Threading.Volatile.Read(_stopRequested) = 0
         If pnlWorkerCtrl IsNot Nothing Then pnlWorkerCtrl.Enabled = picked AndAlso idle
-        If btnModeClaim IsNot Nothing Then btnModeClaim.Enabled = applied
-        If btnModeClaimAllPw IsNot Nothing Then btnModeClaimAllPw.Enabled = applied AndAlso _insurer = "01"
+        If btnModeClaim IsNot Nothing Then btnModeClaim.Enabled = False
+        If btnModeClaimAllPw IsNot Nothing Then btnModeClaimAllPw.Enabled = applied AndAlso (_insurer = "01" OrElse _insurer = "03" OrElse _insurer = "08")
         If btnIngest IsNot Nothing Then btnIngest.Enabled = applied AndAlso _insurer = "01" AndAlso Not _mhcStarted AndAlso idle
         If btnStep IsNot Nothing Then btnStep.Enabled = alive AndAlso SteppedTrial() AndAlso Threading.Volatile.Read(_trialPwWaiting) <> 0
         If btnClaims IsNot Nothing Then btnClaims.Enabled = picked
-        Dim returnIdle = _insurer = "03" AndAlso applied AndAlso Not _mhcStarted AndAlso WorkerPoolIdle() AndAlso Threading.Volatile.Read(_chkRet) = 0 AndAlso Threading.Volatile.Read(_subRet) = 0 AndAlso Threading.Volatile.Read(_chkPro) = 0
-        If btnChkRet IsNot Nothing Then btnChkRet.Enabled = returnIdle
-        If btnSubRet IsNot Nothing Then btnSubRet.Enabled = returnIdle
-        If btnChkPro IsNot Nothing Then btnChkPro.Enabled = returnIdle
         Dim runReady = picked AndAlso applied AndAlso alive
         If btnPause IsNot Nothing Then btnPause.Enabled = runReady
         If btnStop IsNot Nothing Then btnStop.Enabled = runReady
@@ -765,7 +698,7 @@ Partial Public Class Form1
         btnClaimFHNAll.Text = "FHN"
         btnClaimFHNAll.BringToFront()
         PaintModeButton(btnClaimMHCAll, False, Color.FromArgb(27, 94, 32))
-        PaintModeButton(btnClaimFHNAll, False, Color.FromArgb(21, 101, 192))
+        PaintModeButton(btnClaimFHNAll, True, Color.FromArgb(21, 101, 192))
         If btnClaims IsNot Nothing Then
             btnClaims.Font = New Font("Source Sans Pro", 12.0!, FontStyle.Bold)
             btnClaims.TextAlign = ContentAlignment.MiddleCenter
@@ -844,15 +777,9 @@ Partial Public Class Form1
         Dim monthY = HeaderBandHeight + 8
         Dim insurerY = monthY + 48
         grpWorkers.SetBounds(8, insurerY + 48, ClientSize.Width - 16, workersH)
-        Dim chkW = 100
-        Dim subW = 100
-        Dim proW = 110
         Dim subsW = 130
         pnlWorkerCtrl.SetBounds(8, 20, Math.Max(200, grpWorkers.Width - 16), 36)
-        If btnChkRet IsNot Nothing Then btnChkRet.SetBounds(8, toolRowY, chkW, 36)
-        If btnSubRet IsNot Nothing Then btnSubRet.SetBounds(16 + chkW, toolRowY, subW, 36)
-        If btnChkPro IsNot Nothing Then btnChkPro.SetBounds(24 + chkW + subW, toolRowY, proW, 36)
-        If btnSubstitutes IsNot Nothing Then btnSubstitutes.SetBounds(32 + chkW + subW + proW, toolRowY, subsW, 36)
+        If btnSubstitutes IsNot Nothing Then btnSubstitutes.SetBounds(8, toolRowY, subsW, 36)
 
         Dim inner = grpWorkers.ClientSize.Width - 16
         Dim labelW = Math.Max(60, (inner - gap * (MhcChipColumns - 1)) \ MhcChipColumns)
@@ -970,9 +897,9 @@ Partial Public Class Form1
         If lblWorkerCount IsNot Nothing Then lblWorkerCount.Text = "1"
         Dim monthBtn = _selection.MonthButtons.ElementAtOrDefault(0)
         If monthBtn IsNot Nothing Then monthBtn.PerformClick()
-        If btnClaimMHCAll IsNot Nothing Then btnClaimMHCAll.PerformClick()
+        If btnClaimFHNAll IsNot Nothing Then btnClaimFHNAll.PerformClick()
         If btnApplyWorkers IsNot Nothing Then btnApplyWorkers.PerformClick()
-        If btnModeClaim IsNot Nothing Then btnModeClaim.PerformClick()
+        If btnModeClaimAllPw IsNot Nothing Then btnModeClaimAllPw.PerformClick()
         RefreshStage()
         Await Task.CompletedTask
     End Function

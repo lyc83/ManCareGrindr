@@ -194,6 +194,7 @@
     <Compile Include="Classes.vb" />
     <Compile Include="Classes\ClaimHandlerFactory.vb" />
     <Compile Include="Classes\FHNClaimHandler.vb" />
+    <Compile Include="Classes\FhnPwTrace.vb" />
     <Compile Include="Classes\RHIClaimHandler.vb" />
     <Compile Include="Classes\RhiPlay.vb" />
     <Compile Include="Classes\PlayDriver.vb" />

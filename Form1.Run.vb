@@ -1,4 +1,4 @@
-Imports System.Collections.Concurrent
+﻿Imports System.Collections.Concurrent
 Imports System.Data.SqlClient
 Imports ManCareGrindr.AspenChrome
 Imports OpenQA.Selenium
@@ -175,7 +175,10 @@ Private Async Function RefreshClaimsAllAsync(schemeNumber As String, Optional un
                     End Try
                 End If
                 Dim result As ClaimResult
-                If _runMode = MhcRunMode.ClaimPw Then
+                If schemeNumber IsNot Nothing AndAlso schemeNumber.StartsWith("03") Then
+                    full.TrialName = If(_runMode = MhcRunMode.ClaimPw, "ClaimPw", Nothing)
+                    result = full.Process(ac, login)
+                ElseIf _runMode = MhcRunMode.ClaimPw Then
                     Dim play = TryCast(ac.chrome, PlayDriver)
                     If play Is Nothing Then Throw New InvalidOperationException("CLAIMPW has no Playwright browser")
                     pwPage = New PlaywrightMhcPage(play)
@@ -290,7 +293,7 @@ Private Async Function RefreshClaimsAllAsync(schemeNumber As String, Optional un
         Do
             If _busy OrElse _mhcStarted OrElse selectedMonth = 0 OrElse _insurer = "" OrElse _workers.Count = 0 Then Return
             If _insurer = "08" Then
-                If _runMode <> MhcRunMode.Claim Then Return
+                If _runMode <> MhcRunMode.Claim AndAlso _runMode <> MhcRunMode.ClaimPw Then Return
                 Dim rhi = Await Task.Run(Function() BuildRhiLoginJob())
                 ArmClinicJobs(rhi)
                 _queueLoaded = True
@@ -304,8 +307,13 @@ Private Async Function RefreshClaimsAllAsync(schemeNumber As String, Optional un
                 Return
             End If
             If _runMode = MhcRunMode.ClaimPw Then
-                If _insurer <> "01" Then Return
-                Await PrepareMhcQueueAsync(schemesMHC)
+                If _insurer = "01" Then
+                    Await PrepareMhcQueueAsync(schemesMHC)
+                ElseIf _insurer = "03" Then
+                    Await PrepareMhcQueueAsync(FhnSchemes())
+                Else
+                    Return
+                End If
                 _queueLoaded = True
                 Return
             End If
@@ -338,7 +346,11 @@ Private Async Function RefreshClaimsAllAsync(schemeNumber As String, Optional un
 
     Private Async Sub SetInsurer(prefix As String)
         _insurer = prefix
-        If prefix <> "01" AndAlso (SteppedTrial() OrElse _runMode = MhcRunMode.ClaimPw) Then
+        If prefix = "01" OrElse prefix = "03" OrElse prefix = "08" Then
+            _runMode = MhcRunMode.ClaimPw
+            PaintModeButton(btnModeClaim, False, Color.FromArgb(27, 94, 32))
+            PaintModeButton(btnModeClaimAllPw, True, Color.FromArgb(0, 105, 92))
+        ElseIf prefix <> "01" AndAlso prefix <> "03" AndAlso prefix <> "08" AndAlso (SteppedTrial() OrElse _runMode = MhcRunMode.ClaimPw) Then
             _runMode = MhcRunMode.Claim
             PaintModeButton(btnModeClaim, True, Color.FromArgb(27, 94, 32))
             PaintModeButton(btnModeClaimAllPw, False, Color.FromArgb(0, 105, 92))
@@ -460,9 +472,11 @@ Private Async Function RefreshClaimsAllAsync(schemeNumber As String, Optional un
                                                        l.ManagedCareNumber = loginNumber AndAlso
                                                        Not l.Inactive)
         job.State = "Working"
+        job.LoggingIn = True
         job.Worker = workerIndex + 1
         job.ActiveScheme = "08B"
         RequestBoardRefresh()
+        ShowWorkerStatus(workerIndex, job.Code & "  08B" & vbCrLf & "logging in", Color.LightBlue)
         Threading.Interlocked.Exchange(_rhiClaimReady, 0)
         BeginInvoke(New Action(AddressOf RefreshStage))
         Dim session = If(workerIndex >= 0 AndAlso workerIndex < _rhi.Count, _rhi(workerIndex), Nothing)
@@ -475,6 +489,8 @@ Private Async Function RefreshClaimsAllAsync(schemeNumber As String, Optional un
             BeginInvoke(New Action(AddressOf RefreshStage))
             Return True
         End If
+        job.LoggingIn = False
+        RequestBoardRefresh()
         Dim list As List(Of ManagedCareClaim) = Nothing
         If job.Claims IsNot Nothing AndAlso job.Claims.ContainsKey("08B") Then list = job.Claims("08B")
         If list Is Nothing OrElse list.Count = 0 Then
@@ -564,16 +580,18 @@ Private Async Function RefreshClaimsAllAsync(schemeNumber As String, Optional un
                                                        l.ManagedCareNumber = loginNumber AndAlso
                                                        Not l.Inactive)
         job.State = "Working"
+        job.LoggingIn = True
         job.Worker = workerIndex + 1
         job.ActiveScheme = loginNumber
         ShowPlayWorkerLabel(workerIndex, ac, job.Code)
         RequestBoardRefresh()
-        ShowWorkerStatus(workerIndex, ClaimStatusText(job.Code, loginNumber, SchemeClaimCount(job, loginNumber), SchemeClaimCount(job, loginNumber)), Color.Khaki)
+        ShowWorkerStatus(workerIndex, ClaimStatusText(job.Code, loginNumber, SchemeClaimCount(job, loginNumber), SchemeClaimCount(job, loginNumber)), Color.LightBlue)
         If ac Is Nothing OrElse Not ac.IsOpen() Then
             KillWorker(workerIndex)
             Return False
         End If
         Try
+            If _insurer = "03" Then FhnPwTrace.Step(ac, Nothing, "login-call", "worker login", job.StoreId, loginNumber)
             If login Is Nothing OrElse Not login.LoginChrome(ac, True) Then
                 If ClaimAttemptAborted(workerIndex, generation, ac) Then Return False
                 If login IsNot Nothing AndAlso login.LastLoginError = "csrf" Then
@@ -597,6 +615,10 @@ Private Async Function RefreshClaimsAllAsync(schemeNumber As String, Optional un
             Return True
         End Try
 
+        job.LoggingIn = False
+        RequestBoardRefresh()
+        ShowWorkerStatus(workerIndex, ClaimStatusText(job.Code, loginNumber, SchemeClaimCount(job, loginNumber), SchemeClaimCount(job, loginNumber)), Color.Khaki)
+
         If _insurer = "04" Then
             Threading.Interlocked.Exchange(_pwsReady, 1)
             BeginInvoke(New Action(AddressOf RefreshStage))
@@ -607,10 +629,6 @@ Private Async Function RefreshClaimsAllAsync(schemeNumber As String, Optional un
             ShowWorkerStatus(workerIndex, job.Code & "  04B" & vbCrLf & "draft claim", Color.Lime)
             Return True
         End If
-
-        If Threading.Volatile.Read(_chkRet) <> 0 Then Return RunReturnedScan(workerIndex, job, generation, ac, loginNumber)
-        If Threading.Volatile.Read(_subRet) <> 0 Then Return RunReturnedSubmit(workerIndex, job, generation, ac, loginNumber)
-        If Threading.Volatile.Read(_chkPro) <> 0 Then Return RunChkPro(workerIndex, job, generation, ac, loginNumber)
 
         For Each scheme In job.Schemes.ToList()
             If Threading.Volatile.Read(_stopRequested) <> 0 Then
@@ -636,126 +654,6 @@ Private Async Function RefreshClaimsAllAsync(schemeNumber As String, Optional un
                 Return False
             End If
         Next
-        job.State = "Done"
-        job.ActiveScheme = ""
-        RequestBoardRefresh()
-        Return True
-    End Function
-
-    ' Same clinic job as a claim. The portal work is the returned-visit scan.
-    Private Function RunReturnedScan(workerIndex As Integer, job As ClinicJob, generation As Integer, ac As AspenChrome, scheme As String) As Boolean
-        job.ActiveScheme = scheme
-        RequestBoardRefresh()
-        Debug.WriteLine("ChkRet worker=" & (workerIndex + 1).ToString() & " clinic=" & job.Code & " store=" & job.StoreId.ToString() & " scheme=" & scheme & " scan")
-        Dim handler As New FHNClaimHandler()
-        Dim finished As Boolean
-        Try
-            finished = handler.CheckReturned(ac, job.StoreId, scheme,
-                                             Sub(done, total)
-                                                 ShowWorkerStatus(workerIndex, ClaimStatusText(job.Code, scheme, total, total - done), Color.Khaki)
-                                             End Sub,
-                                             Function(done, total)
-                                                 Return ReadyForNextClaim(job.StoreId, scheme, total, total - done, workerIndex, generation) = GateResult.Proceed
-                                             End Function)
-        Catch ex As Exception
-            Debug.WriteLine("ChkRet worker=" & (workerIndex + 1).ToString() & " clinic=" & job.Code & " failed " & ex.Message)
-            If ClaimAttemptAborted(workerIndex, generation, ac) Then Return False
-            Logger.LogError("ChkRet", job.StoreId, scheme, Nothing, ex)
-            handler.LogReturnScan(job.StoreId, scheme, ex.Message, 0, 0)
-            job.State = "Failed"
-            RequestBoardRefresh()
-            ShowWorkerStatus(workerIndex, ClaimStatusText(job.Code, scheme, job.Total, job.LeftCount), Color.Pink)
-            Return True
-        End Try
-        Debug.WriteLine("ChkRet worker=" & (workerIndex + 1).ToString() & " clinic=" & job.Code & " finished=" & finished.ToString())
-        If Not finished Then
-            If Threading.Volatile.Read(_stopRequested) <> 0 Then
-                job.State = "Stopped"
-                RequestBoardRefresh()
-            End If
-            Return False
-        End If
-        job.State = "Done"
-        job.ActiveScheme = ""
-        RequestBoardRefresh()
-        Return True
-    End Function
-
-    ' Same clinic job as a claim. Each returned visit gets its missing diagnoses, then Save and Submit.
-    Private Function RunReturnedSubmit(workerIndex As Integer, job As ClinicJob, generation As Integer, ac As AspenChrome, scheme As String) As Boolean
-        job.ActiveScheme = scheme
-        RequestBoardRefresh()
-        Debug.WriteLine("SubRet worker=" & (workerIndex + 1).ToString() & " clinic=" & job.Code & " store=" & job.StoreId.ToString() & " scheme=" & scheme & " year=" & selectedYear.ToString() & " month=" & selectedMonth.ToString())
-        Dim handler As New FHNClaimHandler()
-        Dim finished As Boolean
-        Try
-            finished = handler.SubmitReturned(ac, job.StoreId, scheme, selectedYear, selectedMonth,
-                                              Sub(done, total)
-                                                  ShowWorkerStatus(workerIndex, ClaimStatusText(job.Code, scheme, total, total - done), Color.Khaki)
-                                              End Sub,
-                                              Function(done, total)
-                                                  Return ReadyForNextClaim(job.StoreId, scheme, total, total - done, workerIndex, generation) = GateResult.Proceed
-                                              End Function)
-        Catch ex As Exception
-            Debug.WriteLine("SubRet worker=" & (workerIndex + 1).ToString() & " clinic=" & job.Code & " failed " & ex.Message)
-            If ClaimAttemptAborted(workerIndex, generation, ac) Then Return False
-            Logger.LogError("SubRet", job.StoreId, scheme, Nothing, ex)
-            job.State = "Failed"
-            RequestBoardRefresh()
-            ShowWorkerStatus(workerIndex, ClaimStatusText(job.Code, scheme, job.Total, job.LeftCount), Color.Pink)
-            Return True
-        End Try
-        Debug.WriteLine("SubRet worker=" & (workerIndex + 1).ToString() & " clinic=" & job.Code & " finished=" & finished.ToString())
-        If Not finished Then
-            If Threading.Volatile.Read(_stopRequested) <> 0 Then
-                job.State = "Stopped"
-                RequestBoardRefresh()
-            End If
-            Return False
-        End If
-        job.State = "Done"
-        job.ActiveScheme = ""
-        RequestBoardRefresh()
-        Return True
-    End Function
-
-    ' One new FHN visit for each CHKPRO claim that already has a TPAID.
-    Private Function RunChkPro(workerIndex As Integer, job As ClinicJob, generation As Integer, ac As AspenChrome, scheme As String) As Boolean
-        job.ActiveScheme = scheme
-        RequestBoardRefresh()
-        Debug.WriteLine("ChkPro worker=" & (workerIndex + 1).ToString() & " clinic=" & job.Code & " store=" & job.StoreId.ToString() & " scheme=" & scheme)
-        Dim handler As New FHNClaimHandler()
-        Dim reported = 0
-        Dim finished As Boolean
-        Try
-            finished = handler.SubmitChkPro(ac, job.StoreId, scheme,
-                                            Sub(done, total)
-                                                While reported < done
-                                                    NoteBoardClaimDone(job.StoreId)
-                                                    reported += 1
-                                                End While
-                                                ShowWorkerStatus(workerIndex, ClaimStatusText(job.Code, scheme, total, total - done), Color.Khaki)
-                                            End Sub,
-                                            Function(done, total)
-                                                Return ReadyForNextClaim(job.StoreId, scheme, total, total - done, workerIndex, generation) = GateResult.Proceed
-                                            End Function)
-        Catch ex As Exception
-            Debug.WriteLine("ChkPro worker=" & (workerIndex + 1).ToString() & " clinic=" & job.Code & " failed " & ex.Message)
-            If ClaimAttemptAborted(workerIndex, generation, ac) Then Return False
-            Logger.LogError("ChkPro", job.StoreId, scheme, Nothing, ex)
-            job.State = "Failed"
-            RequestBoardRefresh()
-            ShowWorkerStatus(workerIndex, ClaimStatusText(job.Code, scheme, job.Total, job.LeftCount), Color.Pink)
-            Return True
-        End Try
-        Debug.WriteLine("ChkPro worker=" & (workerIndex + 1).ToString() & " clinic=" & job.Code & " finished=" & finished.ToString())
-        If Not finished Then
-            If Threading.Volatile.Read(_stopRequested) <> 0 Then
-                job.State = "Stopped"
-                RequestBoardRefresh()
-            End If
-            Return False
-        End If
         job.State = "Done"
         job.ActiveScheme = ""
         RequestBoardRefresh()

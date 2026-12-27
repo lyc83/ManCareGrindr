@@ -7,7 +7,6 @@ Partial Public Class ManagedCareClaim
 
     Public Property Watch As ClaimWatch
     Public Property Trial As Boolean
-    Public Property ForceNewVisit As Boolean
     ' A stepped trial waits here after Compute. Return true to submit.
     Public Property BeforeSubmit As Func(Of Boolean)
     Public Property TrialName As String
@@ -60,6 +59,25 @@ Partial Public Class ManagedCareClaim
                     MarkClaimFailed("Login failed")
                     Return ClaimResult.Failed
                 End If
+            End If
+
+            Dim fhn = TryCast(handler, FHNClaimHandler)
+            If fhn IsNot Nothing Then
+                FhnPwTrace.Step(ac, Me, "claim-start", "select then fill")
+                If Watch IsNot Nothing AndAlso Watch.Hold("Select patient") Then Return ClaimResult.Stopped
+                If fhn.SelectPatient(ac, Me) <> SelectPatientResult.Success Then
+                    FhnPwTrace.Fail(ac, Me, "claim-select", "select failed")
+                    Return ClaimResult.Failed
+                End If
+                Dim fhnResult = fhn.FillClaim(ac, Me)
+                If fhnResult = ClaimResult.Success Then
+                    fhn.IngestVisitId(ac, Me)
+                    MarkClaimDone()
+                    FhnPwTrace.Step(ac, Me, "claim-done", "visit=" & If(TPAID, ""))
+                Else
+                    FhnPwTrace.Fail(ac, Me, "claim-fill", "fill failed")
+                End If
+                Return fhnResult
             End If
 
             Dim sel As SelectPatientResult

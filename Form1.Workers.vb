@@ -1,4 +1,4 @@
-Imports System.Collections.Concurrent
+﻿Imports System.Collections.Concurrent
 Imports System.Data.SqlClient
 Imports ManCareGrindr.AspenChrome
 Imports OpenQA.Selenium
@@ -30,6 +30,18 @@ Private Sub StartACBs()
 
     Private Function NewACB(storeID As Integer) As AspenChrome
         Return New AspenChrome("", Me.Width, ssY - Me.Height, ssX - Me.Width, 0, storeID)
+    End Function
+
+    Private Function NewPlayWorker(workerIndex As Integer) As AspenChrome
+        Dim rect = WorkerTileRect(workerIndex)
+        Dim ac = New AspenChrome(PlayDriver.Launch(rect.X, rect.Y, rect.Width, rect.Height, workerIndex))
+        NoteDebugPort(workerIndex)
+        ShowPlayWorkerLabel(workerIndex, ac, "")
+        Return ac
+    End Function
+
+    Private Function OpenPlaywrightWorkers() As Boolean
+        Return _insurer = "01" OrElse _insurer = "03" OrElse _insurer = "08" OrElse _runMode = MhcRunMode.ClaimPw
     End Function
 
     Private Function WorkerScreen() As Screen
@@ -474,9 +486,6 @@ Private Sub StartACBs()
         For i = 0 To _workerNeedsLaunch.GetUpperBound(0)
             Threading.Interlocked.Exchange(_workerNeedsLaunch(i), 0)
         Next
-        Threading.Interlocked.Exchange(_chkRet, 0)
-        Threading.Interlocked.Exchange(_subRet, 0)
-        Threading.Interlocked.Exchange(_chkPro, 0)
         Threading.Interlocked.Exchange(_ingest, 0)
         Try
             BeginInvoke(New Action(AddressOf RefreshStage))
@@ -678,13 +687,39 @@ Private Sub StartACBs()
         ElseIf target > _workers.Count Then
             Dim first = _workers.Count
             Dim opened(target - first - 1) As AspenChrome
+            Dim openedRhi(target - first - 1) As RhiPlay
+            For i = 0 To opened.Length - 1
+                Threading.Interlocked.Exchange(_workerReplacing(first + i), 1)
+                Threading.Interlocked.Exchange(_workerDead(first + i), 0)
+                _workers.Add(Nothing)
+            Next
+            Dim rhi = (_insurer = "08")
+            Dim play = OpenPlaywrightWorkers()
             Parallel.For(0, opened.Length, Sub(i)
-                                               Dim ac = NewACB(0)
-                                               ac.CreateAndTitleNewTab("W" & (first + i + 1))
+                                               Dim slot = first + i
+                                               Dim ac As AspenChrome = Nothing
+                                               If rhi Then
+                                                   Dim rect = WorkerTileRect(slot)
+                                                   openedRhi(i) = RhiPlay.Launch(rect.X, rect.Y, rect.Width, rect.Height, slot)
+                                                   NoteDebugPort(slot)
+                                               ElseIf play Then
+                                                   ac = NewPlayWorker(slot)
+                                               Else
+                                                   ac = NewACB(0)
+                                                   ac.CreateAndTitleNewTab("W" & (slot + 1))
+                                               End If
                                                opened(i) = ac
                                            End Sub)
-            _workers.AddRange(opened)
             EnsureRhiList()
+            For i = 0 To opened.Length - 1
+                Dim slot = first + i
+                _workers(slot) = opened(i)
+                If openedRhi(i) IsNot Nothing Then _rhi(slot) = openedRhi(i)
+                If opened(i) IsNot Nothing OrElse openedRhi(i) IsNot Nothing Then
+                    Threading.Interlocked.Exchange(_workerDead(slot), 0)
+                End If
+                Threading.Interlocked.Exchange(_workerReplacing(slot), 0)
+            Next
         End If
         RebuildWorkerLabels()
         TileWorkers()

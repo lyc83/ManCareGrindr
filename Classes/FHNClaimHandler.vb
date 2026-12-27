@@ -23,15 +23,26 @@ Public Class FHNClaimHandler
     End Function
 
     Public Function Login(ac As AspenChrome, loginInfo As ManagedCareLogin) As Boolean Implements IClaimHandler.Login
-        If loginInfo Is Nothing OrElse ac Is Nothing Then Return False
+        If loginInfo Is Nothing OrElse ac Is Nothing Then
+            FhnPwTrace.Fail(ac, Nothing, "login", "missing login or browser", If(loginInfo Is Nothing, 0, loginInfo.StoreID), If(loginInfo Is Nothing, "03", loginInfo.ManagedCareNumber))
+            Return False
+        End If
         Dim toLoad As String = If(loginInfo.ManagedCareNumber, "")
-        If toLoad <> "" AndAlso ac.loadedPortal = toLoad Then Return True
+        FhnPwTrace.Step(ac, Nothing, "login-start", "scheme=" & toLoad, loginInfo.StoreID, toLoad)
+        If toLoad <> "" AndAlso ac.loadedPortal = toLoad Then
+            FhnPwTrace.Step(ac, Nothing, "login-skip", "already loaded", loginInfo.StoreID, toLoad)
+            Return True
+        End If
 
         Dim detail As ManagedCareDetail = loginInfo.Scheme?.ManagedCareDetail
-        If detail Is Nothing OrElse String.IsNullOrWhiteSpace(detail.LoginURL) Then Return False
+        If detail Is Nothing OrElse String.IsNullOrWhiteSpace(detail.LoginURL) Then
+            FhnPwTrace.Fail(ac, Nothing, "login", "missing login detail", loginInfo.StoreID, toLoad)
+            Return False
+        End If
 
         ac.Clear()
-        ac.Nav(detail.LoginURL)
+        Dim navOk = ac.Nav(detail.LoginURL)
+        FhnPwTrace.Step(ac, Nothing, "login-nav", "ok=" & navOk.ToString(), loginInfo.StoreID, toLoad)
 
         Dim weID As New ManagedCareWebElement(detail.LoginIDElement)
         Dim wePW As New ManagedCareWebElement(detail.LoginPwdElement)
@@ -43,21 +54,91 @@ Public Class FHNClaimHandler
         If loginInfo.Password <> "" AndAlso wePW.Name <> "" Then
             ac.setValue(wePW.Type, wePW.Name, loginInfo.Password)
         End If
-        ac.click(weSub.Type, weSub.Name)
-        Sleep(3)
+        FhnPwTrace.Detail(ac, Nothing, "login-fields", "idField=" & weID.Name & " pwField=" & wePW.Name & " submit=" & weSub.Name, loginInfo.StoreID, toLoad)
+        Dim loginClicked = ac.click(weSub.Type, weSub.Name)
+        WaitForFhnReady(ac)
+        FhnPwTrace.Step(ac, Nothing, "login-click", "clicked=" & loginClicked.ToString(), loginInfo.StoreID, toLoad)
 
-        ac.click(iType.ID, "appLoginOtp_0")
+        Dim otpClicked = ac.click(iType.ID, "appLoginOtp_0")
+        WaitForFhnReady(ac)
+        FhnPwTrace.Step(ac, Nothing, "login-otp-request", "clicked=" & otpClicked.ToString(), loginInfo.StoreID, toLoad)
 
         Dim auth As String = ac.getText(iType.ClassName, "LastMsg").RemoveWhiteSpace
-        If auth = "Authentication Fail." Then Return False
+        FhnPwTrace.Detail(ac, Nothing, "login-auth", "lastMsg=" & auth, loginInfo.StoreID, toLoad)
+        If auth = "Authentication Fail." Then
+            FhnPwTrace.Fail(ac, Nothing, "login", "authentication fail", loginInfo.StoreID, toLoad)
+            Return False
+        End If
         ac.click(iType.Name, "CancelAction", True)
         ac.click(iType.ID, "details-button", True)
         ac.click(iType.ID, "proceed-link", True)
 
         Dim success As Boolean = OTPService.SubmitLoginOtp(ac, toLoad, loginInfo.StoreID)
         ac.AcceptAlert()
+        If success Then success = WaitForFhnLoginLanding(ac, loginInfo.StoreID, toLoad)
         If success Then ac.loadedPortal = toLoad
+        If success Then
+            FhnPwTrace.Step(ac, Nothing, "login-ok", "otp accepted", loginInfo.StoreID, toLoad)
+        Else
+            FhnPwTrace.Fail(ac, Nothing, "login", "otp failed", loginInfo.StoreID, toLoad)
+        End If
         Return success
+    End Function
+
+    Private Function WaitForFhnLoginLanding(ac As AspenChrome, storeId As Integer, scheme As String) As Boolean
+        Dim sw = Stopwatch.StartNew()
+        For i As Integer = 1 To 40
+            Dim state = ""
+            Try
+                Dim raw = ac.jsExecute("return (location.href||'') + '|' + (document.readyState||'') + '|' + (document.body ? '1' : '0') + '|' + ((document.querySelector('#headerBar')||{}).innerText||'');")
+                If raw IsNot Nothing Then state = raw.ToString()
+            Catch ex As Exception
+                state = "wait-error " & ex.Message
+            End Try
+            Dim landed = state.Contains("|complete|1|") OrElse state.Contains("|interactive|1|")
+            Dim stillOtp = state.IndexOf("mfa_loginRetrieveOtp", StringComparison.OrdinalIgnoreCase) >= 0 OrElse state.IndexOf("/app_login", StringComparison.OrdinalIgnoreCase) >= 0
+            Dim welcome = state.IndexOf("Welcome", StringComparison.OrdinalIgnoreCase) >= 0
+            If landed AndAlso Not stillOtp AndAlso welcome Then
+                FhnPwTrace.Step(ac, Nothing, "login-landed", "ms=" & sw.ElapsedMilliseconds.ToString(), storeId, scheme)
+                Return True
+            End If
+            Sleep(2)
+        Next
+        FhnPwTrace.Fail(ac, Nothing, "login-landed", "post-OTP page did not finish", storeId, scheme)
+        Return False
+    End Function
+
+    Private Function FhnReadyState(ac As AspenChrome) As String
+        Try
+            Dim raw = ac.jsExecute("return (document.readyState||'') + '|' + (document.body ? '1' : '0') + '|' + (location.href||'');")
+            If raw Is Nothing Then Return ""
+            Return raw.ToString()
+        Catch ex As Exception
+            Return "wait-error " & ex.Message
+        End Try
+    End Function
+
+    Private Function WaitForFhnReady(ac As AspenChrome, Optional polls As Integer = 40) As Boolean
+        For i As Integer = 1 To polls
+            Dim state = FhnReadyState(ac)
+            If (state.StartsWith("complete|1|") OrElse state.StartsWith("interactive|1|")) AndAlso Not state.EndsWith("|") Then Return True
+            Sleep(2)
+        Next
+        Return False
+    End Function
+
+    Private Function WaitForFhnTitle(ac As AspenChrome, ParamArray needles As String()) As String
+        For i As Integer = 1 To 40
+            WaitForFhnReady(ac, 5)
+            Dim title = ac.getText(iType.ID, "pageTitle")
+            If title <> "" Then
+                For Each needle In needles
+                    If title.IndexOf(needle, StringComparison.OrdinalIgnoreCase) >= 0 Then Return title
+                Next
+            End If
+            Sleep(2)
+        Next
+        Return ac.getText(iType.ID, "pageTitle")
     End Function
 
     Public Function SelectPatient(ac As AspenChrome, claim As ManagedCareClaim) As SelectPatientResult Implements IClaimHandler.SelectPatient
@@ -84,7 +165,9 @@ Public Class FHNClaimHandler
         claim.Watch?.CheckAbort()
         Dim sw = Stopwatch.StartNew()
         ac.Nav(URL_FHN_PATIENTLIST)
+        WaitForFhnReady(ac)
         NoteFhn(ac, claim, "patient-open", "patient_list", durationMs:=FhnMs(sw))
+        FhnPwTrace.Step(ac, claim, "select-open", "patient_list")
         Logger.Log("03A", claim.StoreID, $"Searching - Patient {claim.NRIC} / {claim.MemberID} ({claim.PatientName})")
 
         Dim patientIDs As String() = {claim.NRIC, claim.MemberID}
@@ -107,6 +190,7 @@ Public Class FHNClaimHandler
             Next
             If Not idReady Then
                 NoteFhn(ac, claim, "patient-miss", "kind=" & idKind & " no-field", durationMs:=FhnMs(sw))
+                FhnPwTrace.Fail(ac, claim, "select-field", "kind=" & idKind & " no-field")
                 errMsg &= pID & ":no-field"
                 Continue For
             End If
@@ -122,8 +206,10 @@ Public Class FHNClaimHandler
 
             sw.Restart()
             Dim submitted = ac.click(iType.ID, "patientSearch_0")
+            WaitForFhnReady(ac)
             NoteFhn(ac, claim, "patient-verify", "kind=" & idKind & " clicked=" & submitted, durationMs:=FhnMs(sw))
             NoteFhn(ac, claim, "patient-result", "kind=" & idKind, body:=FhnPatientSnap(ac))
+            FhnPwTrace.Step(ac, claim, "select-verify", "kind=" & idKind & " clicked=" & submitted.ToString())
 
             Dim ID_SELECT_COMPANY As String = "patientRetrieve_0"
             Dim XP_REGISTER_PATIENT As String = "//input[@type='submit' and @value='Register']"
@@ -134,44 +220,40 @@ Public Class FHNClaimHandler
                     NoteFhn(ac, claim, "patient-hit", "register kind=" & idKind & " i=" & i)
                     Logger.Log("03A", claim.StoreID, $"Register - By {pID}")
                     ac.click(iType.XPath, XP_REGISTER_PATIENT, True)
+                    WaitForFhnReady(ac)
+                    FhnPwTrace.Step(ac, claim, "select-register", "kind=" & idKind)
 
                     Dim dupe As String = ac.getText(iType.ID, "duplicatePatientCheckDialog")
                     If dupe.Contains("duplicate") Then
-                        If claim.ForceNewVisit Then
-                            Dim okClicked = ac.click(iType.XPath, "//div[@id='duplicatePatientCheckDialog']/parent::div//div[contains(@class,'ui-dialog-buttonset')]/button[normalize-space(.)='OK']")
-                            Logger.Log("03A", claim.StoreID, "Register - duplicate, new visit OK=" & okClicked.ToString())
-                            NoteFhn(ac, claim, "patient-dupe", "ok=" & okClicked.ToString())
-                            For waitOk As Integer = 1 To 15
-                                Dim landed = ac.getText(iType.ID, "pageTitle")
-                                If landed.Contains("Edit Visit") OrElse landed.Contains("View Visit") Then Exit For
-                                Sleep(5)
-                            Next
-                        Else
-                            Dim dupeVisitInfo As String = dupe.RegexFirstCapGrp("\[(.*?)\]")
-                            If dupeVisitInfo IsNot Nothing Then
-                                Dim dupeVisitNumber = dupeVisitInfo.Split(",")(0)
-                                Logger.Log("03A", claim.StoreID, $"Register - Found duplicate - {dupeVisitNumber}")
-                                ac.Nav($"https://doctor.fhn3.com/visit_retrieve?visit.visitId={dupeVisitNumber}")
-                            End If
+                        Dim dupeVisitInfo As String = dupe.RegexFirstCapGrp("\[(.*?)\]")
+                        If dupeVisitInfo IsNot Nothing Then
+                            Dim dupeVisitNumber = dupeVisitInfo.Split(",")(0)
+                            Logger.Log("03A", claim.StoreID, $"Register - Found duplicate - {dupeVisitNumber}")
+                            ac.Nav($"https://doctor.fhn3.com/visit_retrieve?visit.visitId={dupeVisitNumber}")
+                            WaitForFhnReady(ac)
                         End If
                     End If
 
-                    Dim title As String = ac.getText(iType.ID, "pageTitle")
+                    Dim title As String = WaitForFhnTitle(ac, "Edit Visit", "View Visit")
                     If title.Contains("Edit Visit") Then
-                        Logger.Log("03A", claim.StoreID, "Register - Success")
-                        Return True
-                    ElseIf title.Contains("View Visit") Then
-                        If claim.ForceNewVisit Then
-                            Logger.Log("03A", claim.StoreID, "Register - duplicate stayed on the old visit")
+                        If Not FhnLeaveRegisterPage(ac, claim, title) Then
+                            Logger.Log("03A", claim.StoreID, "Register - Failed retrieve")
+                            FhnPwTrace.Fail(ac, claim, "select-retrieve", "could not open retrieve for " & title)
                             Return False
                         End If
+                        Logger.Log("03A", claim.StoreID, "Register - Success")
+                        FhnPwTrace.Step(ac, claim, "select-ok", "edit visit")
+                        Return True
+                    ElseIf title.Contains("View Visit") Then
                         claim.TPAID = ac.getText(iType.ID, "pageTitle").RegexFirstCapGrp("View Visit: (.*)").RemoveWhiteSpace
                         claim.Amount = GetFhnClaimAmount(ac)
                         claim.MarkClaimDone()
                         Logger.Log("03A", claim.StoreID, "Register - Failed 001")
+                        FhnPwTrace.Fail(ac, claim, "select-view", "landed on view visit")
                         Return False
                     Else
                         Logger.Log("03A", claim.StoreID, "Register - Failed 002")
+                        FhnPwTrace.Fail(ac, claim, "select-title", "title=" & title)
                         Return False
                     End If
 
@@ -182,8 +264,8 @@ Public Class FHNClaimHandler
                     End If
                     Logger.Log("03A", claim.StoreID, "Register - Need select Company")
                     FhnSelectCompany(ac, claim)
+                    WaitForFhnReady(ac)
                 Else
-                    ac.scrollToBottomLeft()
                     Sleep(2)
                 End If
             Next
@@ -195,6 +277,7 @@ Public Class FHNClaimHandler
         errMsg = CleanFhnErrorMessage(errMsg)
         If errMsg = "" Then errMsg = "Unknown Error"
         claim.MarkClaimFailed(errMsg)
+        FhnPwTrace.Fail(ac, claim, "select-fail", errMsg)
         Return False
     End Function
 
@@ -222,12 +305,8 @@ Public Class FHNClaimHandler
     End Sub
 
     Private Function GetFhnClaimAmount(ac As AspenChrome) As Decimal
-        Dim tables = ac.getElements(iType.TagName, "table")
-        For Each tbl In tables
-            Dim str As String = tbl.GetAttribute("innerHTML").Replace(vbCrLf, "").Replace(" ", "")
-            Dim amount As String = str.RegexFirstCapGrp("ClaimAmount<\/td><tdclass=""tdValueR"">(.*?)<\/td>")
-            If IsNumeric(amount) Then Return CDec(amount)
-        Next
+        Dim amount As String = ac.getTextParseTags(iType.XPath, "//td[@class='tdLabel' and normalize-space()='Claim Amount']/following-sibling::td[@class='tdValueR'][1]")
+        If IsNumeric(amount) Then Return CDec(amount)
         Return 0
     End Function
 
@@ -245,6 +324,7 @@ Public Class FHNClaimHandler
 
     Private Function FhnFillClaimInternal(ac As AspenChrome, claim As ManagedCareClaim) As Integer
         Logger.Log("03A", claim.StoreID, "FillClaim - Start")
+        FhnPwTrace.Step(ac, claim, "fill-start", "begin")
 
         Dim claimableEntries = claim.InvoiceItemEntries.
             Where(Function(x) Not unclaimableItemIDs.Contains(x.ItemID) AndAlso x.Item.IsManagedCare).ToList()
@@ -252,11 +332,12 @@ Public Class FHNClaimHandler
         Dim missing As String = "Not Claimable - "
         missing &= GetStrMissing(claimableEntries.Where(Function(x) x.ItemType = 0 AndAlso x.Quantity > 0 AndAlso x.DrugFHN Is Nothing).ToList())
         Dim drugs = claimableEntries.Where(Function(x) x.ItemType = ItemType.Medication AndAlso x.Quantity > 0 AndAlso x.DrugFHN IsNot Nothing).ToList()
-        missing &= GetStrMissing(claimableEntries.Where(Function(x) {5, 9}.Contains(x.ItemType) AndAlso x.Quantity > 0 AndAlso x.ProcFHN Is Nothing).ToList())
+        missing &= GetStrMissing(claimableEntries.Where(Function(x) {5, 9}.Contains(x.ItemType) AndAlso x.Quantity > 0 AndAlso x.ProcFHN Is Nothing AndAlso FhnExpectsClaim(x)).ToList())
         Dim procs = claimableEntries.Where(Function(x) (x.ItemType = ItemType.Procedure Or x.ItemType = ItemType.Investigation) AndAlso x.Quantity > 0 AndAlso x.ProcFHN IsNot Nothing).ToList()
 
         If claim.Visit.VisitDiagnoses Is Nothing Then
             claim.MarkClaimFailed("No Diagnoses Selected!")
+            FhnPwTrace.Fail(ac, claim, "fill-dx", "no diagnoses")
             Return 0
         End If
 
@@ -268,6 +349,7 @@ Public Class FHNClaimHandler
         Next
         If missingDiagnoses <> "" Then
             claim.MarkClaimFailed(missingDiagnoses)
+            FhnPwTrace.Fail(ac, claim, "fill-dx", missingDiagnoses)
             Return 0
         End If
 
@@ -282,34 +364,37 @@ Public Class FHNClaimHandler
         Dim success As Boolean = False
         Dim hook As String = InstallFhnHook(ac)
         NoteFhn(ac, claim, "fill-start", "hook=" & hook & " " & FhnPageNote(ac), body:=FhnPageFacts(ac))
+        Dim isBlue As Boolean = False
+        If Not FhnBlueCheck(ac, claim, isBlue) Then Return 0
         For retry As Integer = 1 To 3
             InstallFhnHook(ac)
             claim.Watch?.CheckAbort()
             Dim failures As Integer = 0
             FhnFillDiagnosis(ac, claim, diagList)
             FlushFhnCalls(ac, claim, "diagnosis")
-            ac.scrollToBottomLeft()
             If retry = 1 Then claim.Watch?.Hold("Drugs")
             claim.Watch?.CheckAbort()
-            If Not FhnFillDrugs(ac, claim, drugs) Then failures += 1
+            If Not FhnFillDrugs(ac, claim, drugs, retry, isBlue) Then failures += 1
             FlushFhnCalls(ac, claim, "drugs")
-            ac.scrollToBottomLeft()
             If retry = 1 Then claim.Watch?.Hold("Procedures")
             claim.Watch?.CheckAbort()
-            If Not FhnFillProcedures(ac, claim, procs) Then failures += 1
+            If Not FhnFillProcedures(ac, claim, procs, isBlue) Then failures += 1
             FlushFhnCalls(ac, claim, "procedures")
-            ac.scrollToBottomLeft()
+            FhnPwTrace.Detail(ac, claim, "fill-retry", "retry=" & retry.ToString() & " failures=" & failures.ToString())
             If failures > 0 Then
                 NoteFhn(ac, claim, "refresh", "retry=" & retry & " failures=" & failures)
                 FlushFhnCalls(ac, claim, "before-refresh")
-                ac.Refresh()
+                FhnReloadSameVisit(ac, claim)
             Else
                 success = True
                 Exit For
             End If
         Next
 
-        If Not success Then Return 0
+        If Not success Then
+            FhnPwTrace.Fail(ac, claim, "fill-retry", "three fill attempts failed")
+            Return 0
+        End If
 
         Dim conTotal As Decimal = ac.getValue(iType.ID, "patientContractConsultPrice")
         Dim medTotal As Decimal = FhnGetDrugTotal(ac, drugs.Count)
@@ -317,33 +402,23 @@ Public Class FHNClaimHandler
 
         If conTotal + medTotal + prcTotal < 12 Then
             NoteFhn(ac, claim, "consult-floor", "con=" & conTotal & " med=" & medTotal & " prc=" & prcTotal)
-            ac.Refresh()
-            InstallFhnHook(ac)
             Dim zeroConsultSelected As Boolean = False
             While Not zeroConsultSelected
                 zeroConsultSelected = ac.selectDropOption(iType.ID, "patientContractConsultPrice", "0")
             End While
             FhnFillDiagnosis(ac, claim, diagList)
-            Dim nameCommit = FhnCommitAutocomplete(ac, "visit.inHseSvcList[0].name", "Consultation Only", 1000)
-            Dim setCost As String = ac.getValue(iType.Name, "visit.inHseSvcList[0].contractCost")
-            If setCost = "" Then
-                NoteFhn(ac, claim, "consult-floor", "inhouse cost still empty after Consultation Only " & nameCommit)
-                ac.Refresh()
-                InstallFhnHook(ac)
-                FhnFillDiagnosis(ac, claim, diagList)
-            Else
-                Dim wrote = FhnWriteInput(ac, "visit.inHseSvcList[0].contractCost", "12")
-                NoteFhn(ac, claim, "consult-floor", "wrote inhouse contractCost 12, portal had " & setCost & " " & nameCommit & " write=" & wrote)
-            End If
+            FhnEnsureConsultationOnly(ac, claim)
             FlushFhnCalls(ac, claim, "consult-floor")
         End If
 
         claim.Watch?.Hold("Submit")
         claim.Watch?.CheckAbort()
-        ac.scrollToBottomLeft()
-        ac.click(iType.ID, "saveVisitButton")
-        ac.scrollToBottomLeft()
-        ac.click(iType.ID, "visitActionSubmit")
+        Dim saved = ac.click(iType.ID, "saveVisitButton")
+        WaitForFhnTitle(ac, "View Visit")
+        FhnPwTrace.Step(ac, claim, "save-click", "clicked=" & saved.ToString())
+        Dim submittedVisit = ac.click(iType.ID, "visitActionSubmit")
+        WaitForFhnReady(ac)
+        FhnPwTrace.Step(ac, claim, "submit-click", "clicked=" & submittedVisit.ToString())
         NoteFhn(ac, claim, "save-click", "saveVisitButton then visitActionSubmit", body:=FhnPageFacts(ac))
 
         Dim message As String = ""
@@ -353,6 +428,7 @@ Public Class FHNClaimHandler
             message = ac.getText(iType.XPath, "//*[@id='main']/table/tbody/tr/td/div[1]/ul/li/span")
             If message <> lastMessage AndAlso message <> "" Then
                 NoteFhn(ac, claim, "save-poll", "i=" & i & " " & message)
+                FhnPwTrace.Detail(ac, claim, "submit-poll", "i=" & i.ToString() & " " & message)
                 lastMessage = message
             End If
             If message.Contains("submitted successfully") Then
@@ -365,35 +441,43 @@ Public Class FHNClaimHandler
         NoteFhn(ac, claim, "save-result", "success=" & submitSuccess & " " & message)
 
         If submitSuccess Then
+            WaitForFhnTitle(ac, "View Visit")
             claim.TPAID = ac.getText(iType.ID, "pageTitle").RegexFirstCapGrp("View Visit: (.*)").RemoveWhiteSpace
             claim.Amount = GetFhnClaimAmount(ac)
             If missing <> "Not Claimable - " Then claim.Remarks &= missing
             claim.MarkClaimDone()
+            FhnPwTrace.Step(ac, claim, "submit-ok", "visit=" & If(claim.TPAID, "") & " amount=" & If(claim.Amount.HasValue, claim.Amount.Value.ToString(), ""))
             Return 1
         Else
             Dim notice As String = ac.getTextParseTags(iType.ClassName, "noticeMessage")
             If notice <> "" Then claim.MarkClaimFailed(notice)
+            FhnPwTrace.Fail(ac, claim, "submit-fail", If(notice <> "", notice, message))
             Return 0
         End If
     End Function
 
     Private Sub FhnFillDiagnosis(ac As AspenChrome, claim As ManagedCareClaim, diagList As List(Of DiagnosisFHN))
         Dim hasChronic As Boolean = False
-        Dim firstDiag As Boolean = True
         For i = 0 To diagList.Count - 1
-            If Not firstDiag Then
-                Dim added = FhnAddRow(ac, "diagCount", "diagDescr_" & i.ToString(), $"visit.diagnosisList[{i}].descr")
-                NoteFhn(ac, claim, "diag-add", "called=" & added & " index=" & i, diagList(i).Code)
+            If diagList(i).DiagType IsNot Nothing AndAlso diagList(i).DiagType.Contains("Chronic") Then hasChronic = True
+            If FhnDiagnosisAlreadyOnVisit(ac, diagList(i).Code) Then
+                FhnPwTrace.Detail(ac, claim, "fill-diag", "code=" & diagList(i).Code & " skip=already-on-visit")
+                Continue For
             End If
-            If diagList(i).DiagType.Contains("Chronic") Then hasChronic = True
+            Dim row = FhnNextEmptyDiagnosisRow(ac)
+            If row < 0 Then
+                row = FhnDiagRowCount(ac)
+                Dim added = FhnAddRow(ac, "diagCount", "diagDescr_" & row.ToString(), $"visit.diagnosisList[{row}].descr")
+                NoteFhn(ac, claim, "diag-add", "called=" & added & " index=" & row, diagList(i).Code)
+            End If
             Dim sw = Stopwatch.StartNew()
             Dim wantChronic = diagList(i).DiagType IsNot Nothing AndAlso diagList(i).DiagType.Contains("Chronic")
-            Dim probe = FhnProbeWriteDiagnosis(ac, i, diagList(i).Code, wantChronic)
-            Dim icdNow = ac.getValue(iType.Name, $"visit.diagnosisList[{i}].icdId")
+            Dim probe = FhnProbeWriteDiagnosis(ac, row, diagList(i).Code, wantChronic)
+            Dim icdNow = ac.getValue(iType.Name, $"visit.diagnosisList[{row}].icdId")
             Dim committed = ""
             If String.IsNullOrWhiteSpace(icdNow) Then
-                committed = FhnCommitAutocomplete(ac, $"visit.diagnosisList[{i}].descr", diagList(i).Code, 1000)
-                icdNow = ac.getValue(iType.Name, $"visit.diagnosisList[{i}].icdId")
+                committed = FhnCommitAutocomplete(ac, $"visit.diagnosisList[{row}].descr", diagList(i).Code, 1000)
+                icdNow = ac.getValue(iType.Name, $"visit.diagnosisList[{row}].icdId")
             End If
             NoteFhn(ac, claim, "diag-set",
                     "ms=" & sw.ElapsedMilliseconds &
@@ -403,52 +487,150 @@ Public Class FHNClaimHandler
                     " type=" & diagList(i).DiagType,
                     diagList(i).Code,
                     durationMs:=CInt(Math.Min(sw.ElapsedMilliseconds, Integer.MaxValue)))
+            FhnPwTrace.Detail(ac, claim, "fill-diag", "code=" & diagList(i).Code & " icdId=" & icdNow & " probe=" & probe)
             FlushFhnCalls(ac, claim, "diagnosis")
-            firstDiag = False
         Next
         If hasChronic Then ac.selectDropOption(iType.Name, "visit.illType.value", "002")
     End Sub
 
-    Private Function FhnFillDrugs(ac As AspenChrome, claim As ManagedCareClaim, drugs As List(Of InvoiceItemEntry)) As Boolean
+    Private Function FhnDiagRowCount(ac As AspenChrome) As Integer
+        Dim raw = ac.getValue(iType.ID, "diagCount")
+        Dim n As Integer
+        If Integer.TryParse(raw, n) AndAlso n > 0 Then Return n
+        Return 1
+    End Function
+
+    Private Function FhnDiagnosisAlreadyOnVisit(ac As AspenChrome, code As String) As Boolean
+        If String.IsNullOrWhiteSpace(code) Then Return False
+        Dim want = code.Trim().ToUpperInvariant()
+        For row = 0 To FhnDiagRowCount(ac) - 1
+            Dim descr = If(ac.getValue(iType.Name, $"visit.diagnosisList[{row}].descr"), "")
+            Dim padded = " / " & descr.ToUpperInvariant() & " / "
+            If padded.Contains(" / " & want & " / ") Then Return True
+        Next
+        Return False
+    End Function
+
+    Private Function FhnNextEmptyDiagnosisRow(ac As AspenChrome) As Integer
+        For row = 0 To FhnDiagRowCount(ac) - 1
+            Dim descr = If(ac.getValue(iType.Name, $"visit.diagnosisList[{row}].descr"), "")
+            Dim icdNow = If(ac.getValue(iType.Name, $"visit.diagnosisList[{row}].icdId"), "")
+            If descr.Trim() = "" AndAlso icdNow.Trim() = "" Then Return row
+        Next
+        Return -1
+    End Function
+
+    Private Sub FhnEnsureConsultationOnly(ac As AspenChrome, claim As ManagedCareClaim)
+        Dim count = FhnInHseRowCount(ac)
+        Dim row = -1
+        For i = 0 To count - 1
+            Dim nameVal = If(ac.getValue(iType.Name, $"visit.inHseSvcList[{i}].name"), "")
+            Dim serviceId = If(ac.getValue(iType.Name, $"visit.inHseSvcList[{i}].serviceId"), "")
+            If nameVal.IndexOf("Consultation Only", StringComparison.OrdinalIgnoreCase) >= 0 AndAlso serviceId.Trim() <> "" Then
+                NoteFhn(ac, claim, "consult-floor", "Consultation Only already on row " & i.ToString())
+                Return
+            End If
+            If row < 0 AndAlso nameVal.Trim() = "" AndAlso serviceId.Trim() = "" Then row = i
+            If row < 0 AndAlso nameVal.IndexOf("Consultation Only", StringComparison.OrdinalIgnoreCase) >= 0 Then row = i
+        Next
+        If row < 0 Then
+            row = count
+            Dim added = FhnAddRow(ac, "inHseSvcCount", "inHseSvcName_" & row.ToString(), $"visit.inHseSvcList[{row}].name")
+            NoteFhn(ac, claim, "consult-floor", "add Consultation Only row=" & row.ToString() & " " & added)
+        End If
+        Dim nameCommit = FhnCommitAutocomplete(ac, $"visit.inHseSvcList[{row}].name", "Consultation Only", 1000)
+        Dim setCost As String = ac.getValue(iType.Name, $"visit.inHseSvcList[{row}].contractCost")
+        If setCost = "" Then
+            Dim wroteEmpty = FhnWriteInput(ac, $"visit.inHseSvcList[{row}].contractCost", "12")
+            NoteFhn(ac, claim, "consult-floor", "inhouse cost empty after Consultation Only " & nameCommit & " write=" & wroteEmpty)
+        Else
+            Dim wrote = FhnWriteInput(ac, $"visit.inHseSvcList[{row}].contractCost", "12")
+            NoteFhn(ac, claim, "consult-floor", "wrote inhouse contractCost 12, portal had " & setCost & " " & nameCommit & " write=" & wrote)
+        End If
+    End Sub
+
+    Private Function FhnInHseRowCount(ac As AspenChrome) As Integer
+        Dim raw = ac.getValue(iType.ID, "inHseSvcCount")
+        Dim n As Integer
+        If Integer.TryParse(raw, n) AndAlso n > 0 Then Return n
+        Return 1
+    End Function
+
+    Private Function FhnFillDrugs(ac As AspenChrome, claim As ManagedCareClaim, drugs As List(Of InvoiceItemEntry), retry As Integer, isBlue As Boolean) As Boolean
         Dim isDrugFormulary As Boolean = ac.getValue(iType.ID, "isDrugFormulary")
-        Dim isBlue As Boolean = (ac.getValue(iType.Name, "visit.scheme.contractColour") = "#4096EE")
         Dim partnerName As String = ac.getValue(iType.Name, "visit.patient.partner.name")
 
         Dim hasMedicationExemptions As Boolean = partnerName IsNot Nothing AndAlso partnerName.Contains("Singapore Life")
 
         Dim drugsDone As New List(Of String)
+        Dim lastSeq As Integer = 0
+        FhnPwTrace.DrugFill(ac, claim, "drug-list",
+                        "retry=" & retry.ToString() &
+                        " count=" & If(drugs Is Nothing, 0, drugs.Count).ToString() &
+                        " formulary=" & isDrugFormulary.ToString() &
+                        " blue=" & isBlue.ToString() &
+                        " partner=" & If(partnerName, "") &
+                        " systemPrice=" & ac.getValue(iType.ID, "isSystemPrice") &
+                        " visitDate=" & ac.getValue(iType.ID, "visitDate") &
+                        " " & FhnDrugProbe(ac, 0))
 
         For Each drug In drugs
             Dim df As DrugFHN = drug.DrugFHN
-            If hasMedicationExemptions AndAlso {"DANZ", "SYLEF90", "GORAS"}.Contains(drug.ItemCode) Then Continue For
-            If drugsDone.Contains(df.DrugCode) Then Continue For
+            If hasMedicationExemptions AndAlso {"DANZ", "SYLEF90", "GORAS"}.Contains(drug.ItemCode) Then
+                FhnPwTrace.DrugFill(ac, claim, "drug-skip", "retry=" & retry.ToString() & " reason=singapore-life item=" & drug.ItemCode)
+                Continue For
+            End If
+            If df Is Nothing Then
+                FhnPwTrace.DrugFill(ac, claim, "drug-skip", "retry=" & retry.ToString() & " reason=no-map item=" & If(drug.ItemCode, ""))
+                Continue For
+            End If
+            If drugsDone.Contains(df.DrugCode) Then
+                FhnPwTrace.DrugFill(ac, claim, "drug-skip", "retry=" & retry.ToString() & " reason=duplicate code=" & df.DrugCode & " item=" & drug.ItemCode)
+                Continue For
+            End If
 
-            Dim unitprice As Decimal = MaxOf(df.UnitPrice, df.MaxPrice, drug.UnitPrice / drug.ConversionFHN) * If(isBlue, 1.1, 1.0)
+            Dim unitprice As Decimal = MaxOf(df.UnitPrice, df.MaxPrice, drug.UnitPrice / drug.ConversionFHN) * If(isBlue, 1.15, 1.0)
             Dim totalQty As Integer = drugs.Where(Function(d) d.DrugFHN.DrugCode = df.DrugCode).Sum(Function(d) d.Quantity)
             Dim correctedQty As Integer = FhnQty(drug.ItemCode, totalQty, drug.ConversionFHN)
             Dim subTotal As Decimal = Math.Floor(unitprice * correctedQty * 10) / 10
 
-            If correctedQty = 0 Then Continue For
+            If correctedQty = 0 Then
+                FhnPwTrace.DrugFill(ac, claim, "drug-skip", "retry=" & retry.ToString() & " reason=qty0 item=" & drug.ItemCode & " code=" & df.DrugCode)
+                Continue For
+            End If
 
             Dim rowNo As Integer = drugsDone.Count
+            FhnPwTrace.DrugFill(ac, claim, "drug-begin",
+                            "retry=" & retry.ToString() &
+                            " row=" & rowNo.ToString() &
+                            " item=" & drug.ItemCode &
+                            " code=" & df.DrugCode &
+                            " name=" & df.DrugName &
+                            " clinicQty=" & drug.Quantity.ToString() &
+                            " totalQty=" & totalQty.ToString() &
+                            " conv=" & drug.ConversionFHN.ToString() &
+                            " qty=" & correctedQty.ToString() &
+                            " unitPrice=" & unitprice.ToString(CultureInfo.InvariantCulture) &
+                            " localSub=" & subTotal.ToString(CultureInfo.InvariantCulture) &
+                            " mapUnit=" & df.UnitPrice.ToString() &
+                            " mapMax=" & df.MaxPrice.ToString() &
+                            " " & FhnDrugProbe(ac, rowNo))
             If rowNo > 0 Then
                 Dim added = FhnAddRow(ac, "drugCount", "drugName_" & rowNo.ToString(), $"visit.drugList[{rowNo}].name")
                 NoteFhn(ac, claim, "drug-add", "called=" & added & " row=" & rowNo, df.DrugName, CStr(correctedQty))
+                FhnPwTrace.DrugFill(ac, claim, "drug-add", "retry=" & retry.ToString() & " row=" & rowNo.ToString() & " added=" & added & " " & FhnDrugProbe(ac, rowNo))
             End If
 
             If rowNo = 0 Then
                 NoteFhn(ac, claim, "drug-dom", "before first drug", body:=FhnDom(ac))
+                FhnPwTrace.DrugFill(ac, claim, "drug-dom", "retry=" & retry.ToString() & " " & FhnDom(ac))
             End If
 
             Dim sw = Stopwatch.StartNew()
             Dim nameField = $"visit.drugList[{rowNo}].name"
-            Dim try1 = FhnCommitAutocomplete(ac, nameField, df.DrugName, 600)
+            Dim try1 = FhnCommitAutocomplete(ac, nameField, df.DrugName, 5000, claim, rowNo, 1)
             Dim nameId = ac.getValue(iType.Name, $"visit.drugList[{rowNo}].drugId")
             Dim try2 = ""
-            If String.IsNullOrWhiteSpace(nameId) Then
-                try2 = FhnCommitAutocomplete(ac, nameField, df.DrugName, 600)
-                nameId = ac.getValue(iType.Name, $"visit.drugList[{rowNo}].drugId")
-            End If
             NoteFhn(ac, claim, "drug-name",
                     "ms=" & sw.ElapsedMilliseconds &
                     " try1=" & try1 &
@@ -460,6 +642,15 @@ Public Class FHNClaimHandler
                     df.DrugName, CStr(correctedQty), nameId,
                     durationMs:=CInt(Math.Min(sw.ElapsedMilliseconds, Integer.MaxValue)),
                     body:=FhnRowSnap(ac, rowNo))
+            FhnPwTrace.DrugFill(ac, claim, "drug-name",
+                            "retry=" & retry.ToString() &
+                            " row=" & rowNo.ToString() &
+                            " ms=" & sw.ElapsedMilliseconds.ToString() &
+                            " try1=" & try1 &
+                            " try2=" & try2 &
+                            " drugId=" & If(nameId, "") &
+                            " " & FhnDrugProbe(ac, rowNo))
+            FhnLogDrugCalls(ac, claim, retry, rowNo, lastSeq)
             If String.IsNullOrWhiteSpace(nameId) Then
                 NoteFhn(ac, claim, "drug-wait",
                         "polls=0 ms=" & sw.ElapsedMilliseconds & " timedOut=true no-id",
@@ -467,6 +658,15 @@ Public Class FHNClaimHandler
                         durationMs:=CInt(Math.Min(sw.ElapsedMilliseconds, Integer.MaxValue)),
                         body:=FhnRowSnap(ac, rowNo))
                 FlushFhnCalls(ac, claim, "drug")
+                FhnPwTrace.Fail(ac, claim, "drug-fail",
+                                "retry=" & retry.ToString() &
+                                " row=" & rowNo.ToString() &
+                                " reason=no-id item=" & drug.ItemCode &
+                                " code=" & df.DrugCode &
+                                " name=" & df.DrugName &
+                                " try1=" & try1 &
+                                " try2=" & try2 &
+                                " " & FhnDrugProbe(ac, rowNo))
                 Return False
             End If
 
@@ -489,6 +689,15 @@ Public Class FHNClaimHandler
                     ac.getValue(iType.Name, $"visit.drugList[{rowNo}].drugId"),
                     durationMs:=CInt(Math.Min(qtyMs, Integer.MaxValue)),
                     body:=FhnRowSnap(ac, rowNo))
+            FhnPwTrace.DrugFill(ac, claim, "drug-qty",
+                            "retry=" & retry.ToString() &
+                            " row=" & rowNo.ToString() &
+                            " ms=" & qtyMs.ToString() &
+                            " tabbed=" & tabbed.ToString() &
+                            " qtyRead=" & qtyRead &
+                            " wroteAmount=" & wroteAmount &
+                            " priceKick=" & priceKick &
+                            " " & FhnDrugProbe(ac, rowNo))
 
             sw.Restart()
             Dim sleepcount As Integer = 0
@@ -496,6 +705,13 @@ Public Class FHNClaimHandler
             While pricePending AndAlso ac.getValue(iType.Name, $"visit.drugList[{rowNo}].contractCost") = ""
                 Sleep(1)
                 sleepcount += 1
+                FhnPwTrace.DrugFill(ac, claim, "drug-price-poll",
+                                "retry=" & retry.ToString() &
+                                " row=" & rowNo.ToString() &
+                                " poll=" & sleepcount.ToString() &
+                                " contract=" & ac.getValue(iType.Name, $"visit.drugList[{rowNo}].contractCost") &
+                                " cost=" & ac.getValue(iType.Name, $"visit.drugList[{rowNo}].cost") &
+                                " " & FhnDrugProbe(ac, rowNo))
                 If sleepcount >= 35 Then Exit While
             End While
             Dim amountNow = ac.getValue(iType.Name, $"visit.drugList[{rowNo}].contractCost")
@@ -503,6 +719,7 @@ Public Class FHNClaimHandler
                 wroteAmount = FhnWriteDrugAmount(ac, rowNo, CStr(subTotal))
                 amountNow = ac.getValue(iType.Name, $"visit.drugList[{rowNo}].contractCost")
             End If
+            FhnLogDrugCalls(ac, claim, retry, rowNo, lastSeq)
             If amountNow = "" Then
                 NoteFhn(ac, claim, "drug-wait",
                         "polls=" & sleepcount & " ms=" & sw.ElapsedMilliseconds & " timedOut=true",
@@ -513,6 +730,16 @@ Public Class FHNClaimHandler
                         CInt(Math.Min(sw.ElapsedMilliseconds, Integer.MaxValue)),
                         body:=FhnRowSnap(ac, rowNo))
                 FlushFhnCalls(ac, claim, "drug")
+                FhnPwTrace.Fail(ac, claim, "drug-fail",
+                                "retry=" & retry.ToString() &
+                                " row=" & rowNo.ToString() &
+                                " reason=no-price item=" & drug.ItemCode &
+                                " code=" & df.DrugCode &
+                                " name=" & df.DrugName &
+                                " polls=" & sleepcount.ToString() &
+                                " priceKick=" & priceKick &
+                                " wroteAmount=" & wroteAmount &
+                                " " & FhnDrugProbe(ac, rowNo))
                 Return False
             End If
             NoteFhn(ac, claim, "drug-wait",
@@ -524,21 +751,30 @@ Public Class FHNClaimHandler
                     CInt(Math.Min(sw.ElapsedMilliseconds, Integer.MaxValue)),
                     body:=FhnRowSnap(ac, rowNo))
             FlushFhnCalls(ac, claim, "drug")
+            FhnPwTrace.DrugFill(ac, claim, "drug-ok",
+                            "retry=" & retry.ToString() &
+                            " row=" & rowNo.ToString() &
+                            " code=" & df.DrugCode &
+                            " qty=" & correctedQty.ToString() &
+                            " cost=" & amountNow &
+                            " polls=" & sleepcount.ToString() &
+                            " " & FhnDrugProbe(ac, rowNo))
+            FhnPwTrace.Detail(ac, claim, "fill-drug", "code=" & df.DrugCode & " qty=" & correctedQty.ToString() & " cost=" & amountNow)
 
             drugsDone.Add(df.DrugCode)
         Next
+        FhnPwTrace.DrugFill(ac, claim, "drug-done", "retry=" & retry.ToString() & " filled=" & drugsDone.Count.ToString())
         Return True
     End Function
 
 
-    Private Function FhnFillProcedures(ac As AspenChrome, claim As ManagedCareClaim, procs As List(Of InvoiceItemEntry)) As Boolean
-        Dim isBlue As Boolean = (ac.getValue(iType.Name, "visit.scheme.contractColour") = "#4096EE")
+    Private Function FhnFillProcedures(ac As AspenChrome, claim As ManagedCareClaim, procs As List(Of InvoiceItemEntry), isBlue As Boolean) As Boolean
 
         For i = 0 To procs.Count - 1
             Dim ie = procs(i)
             Dim pf = ie.ProcFHN
             Dim qtyText = CInt(ie.Quantity).ToString(CultureInfo.InvariantCulture)
-            Dim unitprice As Decimal = MaxOf(pf.UnitPrice, ie.UnitPrice) * 1.1
+            Dim unitprice As Decimal = MaxOf(pf.UnitPrice, ie.UnitPrice) * If(isBlue, 1.15, 1.1)
             Dim subTotal As Decimal = Math.Floor(unitprice * CInt(ie.Quantity) * 100) / 100
             Dim amountText = subTotal.ToString(CultureInfo.InvariantCulture)
             If i > 0 Then
@@ -611,6 +847,7 @@ Public Class FHNClaimHandler
                     CInt(Math.Min(sw.ElapsedMilliseconds, Integer.MaxValue)),
                     body:=FhnInHseSnap(ac, i))
             FlushFhnCalls(ac, claim, "procedure")
+            FhnPwTrace.Detail(ac, claim, "fill-proc", "name=" & pf.ProcName & " qty=" & qtyText & " cost=" & amountNow)
         Next
         Return True
     End Function
@@ -645,6 +882,17 @@ Public Class FHNClaimHandler
     Private Function GetStrMissing(items As List(Of InvoiceItemEntry)) As String
         If items Is Nothing OrElse items.Count = 0 Then Return ""
         Return String.Join(" ", items.Select(Function(x) $"{x.ItemCode}-{x.ItemName}"))
+    End Function
+
+    Private Function FhnExpectsClaim(ie As InvoiceItemEntry) As Boolean
+        If ie Is Nothing OrElse ie.ItemType <> ItemType.Investigation Then Return True
+        Dim item = ie.Item
+        If item Is Nothing Then Return True
+        If item.DeptCategoryDetailID = 35 Then Return True
+        If String.Equals(item.ItemCode, "P-KETO", StringComparison.OrdinalIgnoreCase) Then Return True
+        If String.Equals(item.ItemCode, "P-FBS", StringComparison.OrdinalIgnoreCase) Then Return True
+        If item.DeptCategoryID = 32 OrElse item.DeptCategoryID = 33 Then Return False
+        Return True
     End Function
 
 #End Region
@@ -769,29 +1017,88 @@ Public Class FHNClaimHandler
     ' Types the value so the box's own onkeyup starts the catalogue search, then presses
     ' Down+Enter once a menu row is visible. Cap is the old fixed sleep. If the menu
     ' count cannot be read, Down+Enter still happens at the cap.
-    Private Function FhnCommitAutocomplete(ac As AspenChrome, fieldName As String, value As String, capMs As Integer) As String
+    Private Function FhnCommitAutocomplete(ac As AspenChrome, fieldName As String, value As String, capMs As Integer,
+                                          Optional claim As ManagedCareClaim = Nothing,
+                                          Optional rowNo As Integer = -1,
+                                          Optional tryNo As Integer = 0) As String
+        Dim drugLog As Boolean = claim IsNot Nothing AndAlso fieldName.StartsWith("visit.drugList[")
         Dim elem = ac.findElement(iType.Name, fieldName)
-        If elem Is Nothing Then Return "missing"
+        If elem Is Nothing Then
+            If drugLog Then FhnPwTrace.DrugFill(ac, claim, "drug-ac", "row=" & rowNo.ToString() & " try=" & tryNo.ToString() & " missing-field=" & fieldName)
+            Return "missing"
+        End If
+        If drugLog Then
+            FhnPwTrace.DrugFill(ac, claim, "drug-ac",
+                            "row=" & rowNo.ToString() & " try=" & tryNo.ToString() &
+                            " stage=before-clear want=" & If(value, "") &
+                            " " & FhnDrugProbe(ac, rowNo))
+        End If
         Try
             ac.jsExecute("if (window.jQuery) jQuery('ul.ui-autocomplete').hide();")
             elem.SendKeys(OpenQA.Selenium.Keys.Control + "A")
             elem.SendKeys(OpenQA.Selenium.Keys.Delete)
+            If drugLog Then
+                FhnPwTrace.DrugFill(ac, claim, "drug-ac",
+                                "row=" & rowNo.ToString() & " try=" & tryNo.ToString() &
+                                " stage=after-clear " & FhnDrugProbe(ac, rowNo))
+            End If
             elem.SendKeys(If(value, ""))
+            If drugLog Then
+                FhnPwTrace.DrugFill(ac, claim, "drug-ac",
+                                "row=" & rowNo.ToString() & " try=" & tryNo.ToString() &
+                                " stage=after-type " & FhnDrugProbe(ac, rowNo))
+            End If
         Catch ex As Exception
+            If drugLog Then FhnPwTrace.DrugFill(ac, claim, "drug-ac", "row=" & rowNo.ToString() & " try=" & tryNo.ToString() & " stage=type-err " & ex.Message)
             Return "ERR " & ex.Message
         End Try
 
         Dim sw = Stopwatch.StartNew()
         Dim items As Integer = 0
         Dim readable As Boolean = False
+        Dim polls As Integer = 0
         Do
+            polls += 1
             Dim n As Integer
             If Integer.TryParse(FhnVisibleMenuCount(ac), n) Then
                 readable = True
                 items = n
-                If items > 0 Then Exit Do
             End If
-            If sw.ElapsedMilliseconds >= capMs Then Exit Do
+            If drugLog Then
+                FhnPwTrace.DrugFill(ac, claim, "drug-ac-poll",
+                                "row=" & rowNo.ToString() &
+                                " try=" & tryNo.ToString() &
+                                " poll=" & polls.ToString() &
+                                " ms=" & sw.ElapsedMilliseconds.ToString() &
+                                " menu=" & items.ToString() &
+                                " readable=" & readable.ToString() &
+                                " " & FhnDrugProbe(ac, rowNo))
+            End If
+            If readable AndAlso items > 0 Then
+                If drugLog Then
+                    FhnPwTrace.DrugFill(ac, claim, "drug-menu-pop",
+                                    "row=" & rowNo.ToString() &
+                                    " try=" & tryNo.ToString() &
+                                    " ms=" & sw.ElapsedMilliseconds.ToString() &
+                                    " polls=" & polls.ToString() &
+                                    " menu=" & items.ToString() &
+                                    " cap=" & capMs.ToString())
+                End If
+                Exit Do
+            End If
+            If sw.ElapsedMilliseconds >= capMs Then
+                If drugLog Then
+                    FhnPwTrace.DrugFill(ac, claim, "drug-menu-timeout",
+                                    "row=" & rowNo.ToString() &
+                                    " try=" & tryNo.ToString() &
+                                    " ms=" & sw.ElapsedMilliseconds.ToString() &
+                                    " polls=" & polls.ToString() &
+                                    " menu=" & items.ToString() &
+                                    " cap=" & capMs.ToString() &
+                                    " " & FhnDrugProbe(ac, rowNo))
+                End If
+                Exit Do
+            End If
             System.Threading.Thread.Sleep(50)
         Loop
 
@@ -802,8 +1109,19 @@ Public Class FHNClaimHandler
                 elem.SendKeys(OpenQA.Selenium.Keys.Enter)
                 committed = True
             Catch ex As Exception
+                If drugLog Then FhnPwTrace.DrugFill(ac, claim, "drug-ac", "row=" & rowNo.ToString() & " try=" & tryNo.ToString() & " stage=commit-err " & ex.Message)
                 Return "menu=" & items & " ms=" & sw.ElapsedMilliseconds & " ERR " & ex.Message
             End Try
+        End If
+        If drugLog Then
+            FhnPwTrace.DrugFill(ac, claim, "drug-ac",
+                            "row=" & rowNo.ToString() &
+                            " try=" & tryNo.ToString() &
+                            " stage=after-commit committed=" & committed.ToString() &
+                            " menu=" & items.ToString() &
+                            " polls=" & polls.ToString() &
+                            " ms=" & sw.ElapsedMilliseconds.ToString() &
+                            " " & FhnDrugProbe(ac, rowNo))
         End If
         Return "menu=" & items & " committed=" & committed & " ms=" & sw.ElapsedMilliseconds & " cap=" & capMs
     End Function
@@ -928,10 +1246,31 @@ Public Class FHNClaimHandler
             "})()")
     End Function
 
+    ' FFS is the blue criterion. Colour #4096EE is only the check against that criterion.
+    Private Function FhnBlueCheck(ac As AspenChrome, claim As ManagedCareClaim, ByRef isBlue As Boolean) As Boolean
+        Dim descr = If(ac.getValue(iType.Name, "visit.scheme.contractType.descr", True), "").Trim()
+        Dim colour = If(ac.getValue(iType.Name, "visit.scheme.contractColour"), "").Trim()
+        Dim isFfs = String.Equals(descr, "Fee-for-Service (FFS)", StringComparison.OrdinalIgnoreCase)
+        Dim colourBlue = String.Equals(colour, "#4096EE", StringComparison.OrdinalIgnoreCase)
+        isBlue = isFfs
+        If descr = "" OrElse colour = "" OrElse isFfs <> colourBlue Then
+            Dim remark = "Blue check failed - contractDescr=" & descr & " colour=" & colour
+            claim.MarkClaimFailed(remark)
+            FhnPwTrace.Fail(ac, claim, "blue-check", remark)
+            Return False
+        End If
+        FhnPwTrace.Detail(ac, claim, "blue-check", "ok ffs=" & isFfs.ToString() & " colour=" & colour)
+        Return True
+    End Function
+
     Private Function FhnPageNote(ac As AspenChrome) As String
         Return "formulary=" & ac.getValue(iType.ID, "isDrugFormulary") &
                " systemPrice=" & ac.getValue(iType.ID, "isSystemPrice") &
                " colour=" & ac.getValue(iType.Name, "visit.scheme.contractColour") &
+               " contractType=" & ac.getValue(iType.Name, "visit.scheme.contractType.value", True) &
+               " contractDescr=" & ac.getValue(iType.Name, "visit.scheme.contractType.descr", True) &
+               " schemeType=" & ac.getValue(iType.Name, "visit.scheme.type.value", True) &
+               " schemeName=" & ac.getValue(iType.Name, "visit.scheme.name", True) &
                " partner=" & ac.getValue(iType.ID, "partnerId") &
                " company=" & ac.getValue(iType.ID, "companyId") &
                " date=" & ac.getValue(iType.ID, "visitDate") &
@@ -955,6 +1294,10 @@ Public Class FHNClaimHandler
             "drugFormulary:v('isDrugFormulary')," &
             "supplementFormulary:v('isSupplementFormulary')," &
             "colour:(document.getElementsByName('visit.scheme.contractColour')[0]||{}).value||''," &
+            "contractType:(document.getElementsByName('visit.scheme.contractType.value')[0]||{}).value||''," &
+            "contractDescr:(document.getElementsByName('visit.scheme.contractType.descr')[0]||{}).value||''," &
+            "schemeType:(document.getElementsByName('visit.scheme.type.value')[0]||{}).value||''," &
+            "schemeName:(document.getElementsByName('visit.scheme.name')[0]||{}).value||''," &
             "qtyOnkeyup:attr('drugQty_0','onkeyup').slice(0,180)," &
             "nameOnkeyup:attr('drugName_0','onkeyup').slice(0,80)," &
             "contractReadonly:cc?!!cc.readOnly:'MISSING'," &
@@ -979,6 +1322,46 @@ Public Class FHNClaimHandler
             Return ""
         End Try
     End Function
+
+    Private Function FhnCurrentUrl(ac As AspenChrome) As String
+        Try
+            Dim raw = ac.jsExecute("return location.href||''")
+            If raw Is Nothing Then Return ""
+            Return raw.ToString()
+        Catch
+            Return ""
+        End Try
+    End Function
+
+    Private Function FhnVisitIdFromTitle(title As String) As String
+        If String.IsNullOrWhiteSpace(title) Then Return ""
+        Return title.RegexFirstCapGrp("(?:Edit|View) Visit:\s*(.*)").RemoveWhiteSpace()
+    End Function
+
+    ' Register leaves the browser on /visit_register. Reloading that URL creates a new visit.
+    Private Function FhnLeaveRegisterPage(ac As AspenChrome, claim As ManagedCareClaim, title As String) As Boolean
+        Dim url = FhnCurrentUrl(ac)
+        If url.IndexOf("visit_register", StringComparison.OrdinalIgnoreCase) < 0 Then Return True
+        Dim visitId = FhnVisitIdFromTitle(title)
+        If visitId = "" Then visitId = FhnVisitId(ac)
+        If visitId = "" Then Return False
+        ac.Nav($"https://doctor.fhn3.com/visit_retrieve?visit.visitId={visitId}")
+        WaitForFhnReady(ac)
+        Dim landed = WaitForFhnTitle(ac, "Edit Visit", "View Visit")
+        FhnPwTrace.Step(ac, claim, "select-retrieve", "visit=" & visitId & " title=" & landed)
+        Return landed.IndexOf("Edit Visit", StringComparison.OrdinalIgnoreCase) >= 0 AndAlso landed.Contains(visitId)
+    End Function
+
+    Private Sub FhnReloadSameVisit(ac As AspenChrome, claim As ManagedCareClaim)
+        Dim url = FhnCurrentUrl(ac)
+        If url.IndexOf("visit_register", StringComparison.OrdinalIgnoreCase) >= 0 Then
+            Dim title = ac.getText(iType.ID, "pageTitle")
+            FhnLeaveRegisterPage(ac, claim, title)
+        Else
+            ac.Refresh()
+            WaitForFhnReady(ac)
+        End If
+    End Sub
 
     Private Function InstallFhnHook(ac As AspenChrome) As String
         Try
@@ -1034,6 +1417,83 @@ Public Class FHNClaimHandler
             "return parts.join('; ').slice(0,1800);" &
             "})()")
     End Function
+
+    Private Function FhnDrugProbe(ac As AspenChrome, rowNo As Integer) As String
+        Return FhnJs(ac,
+            "return (function(){" &
+            "var n=" & rowNo.ToString() & ";" &
+            "var g=function(name){var el=document.getElementsByName(name)[0]; if(!el) return ''; return String(el.value||'');};" &
+            "var base='visit.drugList['+n+']';" &
+            "var menus=[]; var vis=0; var all=0; var nores='';" &
+            "if(window.jQuery){" &
+            "  jQuery('ul.ui-autocomplete').each(function(){" &
+            "    var visMenu=jQuery(this).is(':visible');" &
+            "    jQuery(this).find('li').each(function(){" &
+            "      all++;" &
+            "      var t=jQuery.trim(jQuery(this).text()).replace(/\s+/g,' ');" &
+            "      if(visMenu && jQuery(this).is(':visible') && t) vis++;" &
+            "      if(menus.length<8) menus.push((visMenu?'V:':'H:')+t.slice(0,60));" &
+            "      if(/no search results/i.test(t)) nores=t;" &
+            "    });" &
+            "  });" &
+            "}" &
+            "var nameEl=document.getElementsByName(base+'.name')[0];" &
+            "var loading=nameEl && nameEl.className && nameEl.className.indexOf('ui-autocomplete-loading')>=0;" &
+            "var widget=false;" &
+            "try{widget=!!(window.jQuery && nameEl && (jQuery(nameEl).data('ui-autocomplete')||jQuery(nameEl).data('autocomplete')));}catch(e){}" &
+            "var ae=document.activeElement;" &
+            "return 'name='+g(base+'.name')+" &
+            "' drugId='+g(base+'.drugId')+" &
+            "' qty='+g(base+'.qty')+" &
+            "' unit='+g(base+'.unit.descr')+" &
+            "' contract='+g(base+'.contractCost')+" &
+            "' cost='+g(base+'.cost')+" &
+            "' visMenu='+vis+' allMenu='+all+" &
+            "' noResults='+(nores||'')+" &
+            "' loading='+loading+" &
+            "' widget='+widget+" &
+            "' jquery='+(!!window.jQuery)+" &
+            "' active='+(ae?(ae.id||ae.name||ae.tagName||''):'')+" &
+            "' menu='+menus.join(' | ');" &
+            "})();")
+    End Function
+
+    Private Sub FhnLogDrugCalls(ac As AspenChrome, claim As ManagedCareClaim, retry As Integer, rowNo As Integer, ByRef lastSeq As Integer)
+        Try
+            Dim raw = ac.jsExecute("return JSON.stringify(window.__fhnCalls||[]);")
+            If raw Is Nothing OrElse raw.ToString() = "" Then Return
+            Dim rows = Newtonsoft.Json.Linq.JArray.Parse(raw.ToString())
+            For Each token In rows
+                Dim o = TryCast(token, Newtonsoft.Json.Linq.JObject)
+                If o Is Nothing Then Continue For
+                Dim seq As Integer = 0
+                Integer.TryParse(If(o.Value(Of String)("seq"), "0"), seq)
+                If seq <= lastSeq Then Continue For
+                lastSeq = seq
+                Dim kind = If(o.Value(Of String)("kind"), "")
+                If kind <> "keyup" AndAlso kind <> "drug_populate" AndAlso kind <> "drug_populatePrice" AndAlso kind <> "price-fn" Then Continue For
+                FhnPwTrace.DrugFill(ac, claim, "drug-call",
+                                "retry=" & retry.ToString() &
+                                " row=" & rowNo.ToString() &
+                                " seq=" & seq.ToString() &
+                                " kind=" & kind &
+                                " status=" & If(o.Value(Of String)("status"), "") &
+                                " ms=" & If(o.Value(Of String)("ms"), "") &
+                                " drugId=" & If(o.Value(Of String)("drugId"), "") &
+                                " qty=" & If(o.Value(Of String)("qty"), "") &
+                                " hits=" & If(o.Value(Of String)("hitCount"), "") &
+                                " name=" & If(o.Value(Of String)("drugName"), "") &
+                                " contract=" & If(o.Value(Of String)("contractPrice"), "") &
+                                " price=" & If(o.Value(Of String)("price"), "") &
+                                " bytes=" & If(o.Value(Of String)("bytes"), "") &
+                                " note=" & If(o.Value(Of String)("note"), "") &
+                                " url=" & If(o.Value(Of String)("url"), "") &
+                                " body=" & If(o.Value(Of String)("body"), ""))
+            Next
+        Catch ex As Exception
+            FhnPwTrace.DrugFill(ac, claim, "drug-call", "retry=" & retry.ToString() & " row=" & rowNo.ToString() & " peek-err=" & ex.Message)
+        End Try
+    End Sub
 
     Private Function FhnRowSnap(ac As AspenChrome, rowNo As Integer) As String
         Return FhnJs(ac,
@@ -1355,908 +1815,6 @@ Public Class FHNClaimHandler
         })
     End Function
 
-    Private Const URL_FHN_VISITLIST As String = "https://doctor.fhn3.com/visit_list"
-    Private Const URL_FHN_RETURNED As String = "visit_search?queryStr={{visitId=}{fromDate=}{toDate=}{patientName:}{patientNatlIdn=}{patientHealthCardIdn=}{companyName:}{visitStatus=002}}&_search=false&rows=1000&page=1&sidx=visit_id&sord=desc"
-
-    Public Sub LogReturnScan(storeId As Integer, scheme As String, note As String, records As Integer, listed As Integer)
-        Dim detail = If(note, "").Trim()
-        If detail <> "" Then detail &= " "
-        detail &= "records=" & records.ToString() & " listed=" & listed.ToString()
-        InsertReturnCall(storeId, scheme, "", "return-scan", "scan", "", "", "", "", "", detail, -1, listed, URL_FHN_RETURNED)
-    End Sub
-
-    Public Function CheckReturned(ac As AspenChrome, storeId As Integer, scheme As String, progress As Action(Of Integer, Integer), keepGoing As Func(Of Integer, Integer, Boolean)) As Boolean
-        ChkDebug(storeId, scheme, "start")
-        If Not KeepScanning(keepGoing, 0, 0) Then
-            ChkDebug(storeId, scheme, "stopped before list")
-            Return False
-        End If
-        If ac Is Nothing OrElse Not ac.IsOpen() Then
-            ChkDebug(storeId, scheme, "window closed before list")
-            LogReturnScan(storeId, scheme, "window closed", 0, 0)
-            Return False
-        End If
-        ChkDebug(storeId, scheme, "wait login 1s " & ChkPage(ac))
-        AspenChrome.Sleep(10)
-        ChkDebug(storeId, scheme, "after login 1s " & ChkPage(ac))
-        ChkDebug(storeId, scheme, "open " & URL_FHN_VISITLIST)
-        If Not ac.Nav(URL_FHN_VISITLIST) Then
-            ChkDebug(storeId, scheme, "visit_list failed " & ChkPage(ac))
-            LogReturnScan(storeId, scheme, "visit_list failed", 0, 0)
-            Return True
-        End If
-        Dim here = ChkPage(ac)
-        Dim onList = here.IndexOf("visit_list", StringComparison.OrdinalIgnoreCase) >= 0
-        If Not onList Then
-            ChkDebug(storeId, scheme, "still " & here & ", open visit_list again")
-            ac.Nav(URL_FHN_VISITLIST)
-            here = ChkPage(ac)
-            onList = here.IndexOf("visit_list", StringComparison.OrdinalIgnoreCase) >= 0
-        End If
-        ChkDebug(storeId, scheme, "on visit_list=" & onList.ToString() & " " & here)
-        ChkDebug(storeId, scheme, "hold 1s " & ChkPage(ac))
-        AspenChrome.Sleep(10)
-        ChkDebug(storeId, scheme, "after 1s " & ChkPage(ac))
-
-        Dim raw As String = ""
-        ChkDebug(storeId, scheme, "search " & URL_FHN_RETURNED)
-        Try
-            raw = ac.FetchText(URL_FHN_RETURNED)
-        Catch ex As Exception
-            ChkDebug(storeId, scheme, "search failed " & ex.Message)
-            LogReturnScan(storeId, scheme, "search failed " & ex.Message, 0, 0)
-            Return True
-        End Try
-        If raw Is Nothing Then raw = ""
-        raw = raw.Trim().TrimStart(ChrW(&HFEFF))
-        ChkDebug(storeId, scheme, "search bytes=" & raw.Length.ToString() & " " & ChkPreview(raw))
-        If raw = "" OrElse raw(0) <> "{"c Then
-            Dim preview = ChkPreview(raw)
-            If preview.Length > 160 Then preview = preview.Substring(0, 160)
-            LogReturnScan(storeId, scheme, "not json " & preview, 0, 0)
-            ChkDebug(storeId, scheme, "not json, clinic done")
-            Return True
-        End If
-
-        Dim root As JObject
-        Try
-            root = JObject.Parse(raw)
-        Catch ex As Exception
-            ChkDebug(storeId, scheme, "bad json " & ex.Message)
-            LogReturnScan(storeId, scheme, "bad json " & ex.Message, 0, 0)
-            Return True
-        End Try
-
-        Dim records As Integer = 0
-        Dim recordsKnown = Integer.TryParse(JStr(root, "records"), records)
-        Dim visits As New List(Of JObject)
-        Dim list = TryCast(root("visitList"), JArray)
-        If list IsNot Nothing Then
-            For Each token In list
-                Dim row = TryCast(token, JObject)
-                If row IsNot Nothing Then visits.Add(row)
-            Next
-        End If
-        Dim listed = visits.Count
-        Dim scanNote = "ok"
-        If listed = 0 Then
-            scanNote = "none"
-        ElseIf recordsKnown AndAlso records > listed Then
-            scanNote = "short page"
-        End If
-        ChkDebug(storeId, scheme, scanNote & " records=" & records.ToString() & " listed=" & listed.ToString())
-        LogReturnScan(storeId, scheme, scanNote, records, listed)
-        ReportReturn(progress, 0, listed)
-        If listed = 0 OrElse fhnLogBroken Then
-            ChkDebug(storeId, scheme, "clinic done listed=" & listed.ToString() & " logBroken=" & fhnLogBroken.ToString())
-            Return True
-        End If
-
-        For i = 0 To visits.Count - 1
-            If Not KeepScanning(keepGoing, i, listed) Then
-                ChkDebug(storeId, scheme, "paused or stopped at " & (i + 1).ToString() & "/" & listed.ToString())
-                Return False
-            End If
-            If Not ac.IsOpen() Then
-                ChkDebug(storeId, scheme, "window closed at " & (i + 1).ToString() & "/" & listed.ToString())
-                LogReturnScan(storeId, scheme, "window closed", records, listed)
-                Return False
-            End If
-            Dim row = visits(i)
-            Dim visitId = JStr(row, "visitId", "VisitId")
-            Dim patient = JStr(row, "patientName")
-            Dim company = JStr(row, "companyName")
-            Dim visitDate = JStr(row, "visitDate")
-            Dim natlId = JStr(row, "patientNatlIdn")
-            Dim status = JStr(row, "statusDescr")
-            If status = "" Then status = "Returned"
-            Dim note = "ok"
-            If Not Regex.IsMatch(visitId, "^\d{1,12}$") Then
-                note = "bad id"
-                InsertReturnCall(storeId, scheme, visitId, "return-reason", status, patient, company, visitDate, natlId, "", note, i, -1, Nothing)
-            Else
-                ChkDebug(storeId, scheme, "open visit " & (i + 1).ToString() & "/" & listed.ToString() & " id=" & visitId)
-                FhnOpenReturnedVisit(ac, visitId)
-                If Not ac.IsOpen() Then
-                    ChkDebug(storeId, scheme, "window closed on visit " & visitId)
-                    InsertReturnCall(storeId, scheme, visitId, "return-reason", status, patient, company, visitDate, natlId, "", "window closed", i, -1, Nothing)
-                    Return False
-                End If
-                Dim reason = FhnWaitReturnReason(ac)
-                Dim body = reason
-                If reason = "" OrElse reason.StartsWith("ERR ") Then
-                    note = "no reason row"
-                    body = ""
-                ElseIf reason = "empty" Then
-                    note = "empty"
-                    body = ""
-                End If
-                InsertReturnCall(storeId, scheme, visitId, "return-reason", status, patient, company, visitDate, natlId, body, note, i, -1, Nothing)
-            End If
-            ChkDebug(storeId, scheme, "visit " & visitId & " " & note & " " & ChkPage(ac))
-            If fhnLogBroken Then
-                ChkDebug(storeId, scheme, "log broken at visit " & visitId)
-                Return True
-            End If
-            ReportReturn(progress, i + 1, listed)
-        Next
-        ChkDebug(storeId, scheme, "clinic done")
-        Return True
-    End Function
-
-    Public Function SubmitReturned(ac As AspenChrome, storeId As Integer, scheme As String, year As Integer, month As Integer, progress As Action(Of Integer, Integer), keepGoing As Func(Of Integer, Integer, Boolean)) As Boolean
-        SubDebug(storeId, scheme, "start")
-        If Not KeepScanning(keepGoing, 0, 0) Then
-            SubDebug(storeId, scheme, "stopped before list")
-            Return False
-        End If
-        If ac Is Nothing OrElse Not ac.IsOpen() Then
-            SubDebug(storeId, scheme, "window closed before list")
-            Return False
-        End If
-        SubDebug(storeId, scheme, "wait login 1s " & ChkPage(ac))
-        AspenChrome.Sleep(10)
-        SubDebug(storeId, scheme, "after login 1s " & ChkPage(ac))
-        SubDebug(storeId, scheme, "open " & URL_FHN_VISITLIST)
-        If Not ac.Nav(URL_FHN_VISITLIST) Then
-            SubDebug(storeId, scheme, "visit_list failed " & ChkPage(ac))
-            Return True
-        End If
-        Dim here = ChkPage(ac)
-        If here.IndexOf("visit_list", StringComparison.OrdinalIgnoreCase) < 0 Then
-            SubDebug(storeId, scheme, "still " & here & ", open visit_list again")
-            ac.Nav(URL_FHN_VISITLIST)
-            here = ChkPage(ac)
-        End If
-        SubDebug(storeId, scheme, "on visit_list=" & (here.IndexOf("visit_list", StringComparison.OrdinalIgnoreCase) >= 0).ToString() & " " & here)
-        AspenChrome.Sleep(10)
-        SubDebug(storeId, scheme, "after 1s " & ChkPage(ac))
-
-        Dim raw As String = ""
-        Try
-            raw = ac.FetchText(URL_FHN_RETURNED)
-        Catch ex As Exception
-            SubDebug(storeId, scheme, "search failed " & ex.Message)
-            Return True
-        End Try
-        If raw Is Nothing Then raw = ""
-        raw = raw.Trim().TrimStart(ChrW(&HFEFF))
-        SubDebug(storeId, scheme, "search bytes=" & raw.Length.ToString() & " " & ChkPreview(raw))
-        If raw = "" OrElse raw(0) <> "{"c Then
-            SubDebug(storeId, scheme, "not json, clinic done")
-            Return True
-        End If
-        Dim root As JObject
-        Try
-            root = JObject.Parse(raw)
-        Catch ex As Exception
-            SubDebug(storeId, scheme, "bad json " & ex.Message)
-            Return True
-        End Try
-        Dim recordsText = JStr(root, "records")
-        Dim visits As New List(Of JObject)
-        Dim list = TryCast(root("visitList"), JArray)
-        If list IsNot Nothing Then
-            For Each token In list
-                Dim row = TryCast(token, JObject)
-                If row IsNot Nothing Then visits.Add(row)
-            Next
-        End If
-        SubDebug(storeId, scheme, "records=" & recordsText & " listed=" & visits.Count.ToString())
-        ReportReturn(progress, 0, visits.Count)
-        If visits.Count = 0 Then Return True
-
-        For i = 0 To visits.Count - 1
-            If Not KeepScanning(keepGoing, i, visits.Count) Then
-                SubDebug(storeId, scheme, "paused or stopped at " & (i + 1).ToString() & "/" & visits.Count.ToString())
-                Return False
-            End If
-            If Not ac.IsOpen() Then
-                SubDebug(storeId, scheme, "window closed at " & (i + 1).ToString() & "/" & visits.Count.ToString())
-                Return False
-            End If
-            Dim visitId = JStr(visits(i), "visitId", "VisitId")
-            If Not Regex.IsMatch(visitId, "^\d{1,12}$") Then
-                SubDebug(storeId, scheme, "bad id " & visitId)
-            Else
-                SubDebug(storeId, scheme, "open visit " & (i + 1).ToString() & "/" & visits.Count.ToString() & " id=" & visitId)
-                FhnOpenReturnedVisit(ac, visitId)
-                SubDebug(storeId, scheme, "opened " & visitId & " " & ChkPage(ac))
-                RepairReturnedVisit(ac, storeId, year, month, visitId)
-            End If
-            If Not ac.IsOpen() Then
-                SubDebug(storeId, scheme, "window closed after visit " & visitId)
-                Return False
-            End If
-            ReportReturn(progress, i + 1, visits.Count)
-        Next
-        SubDebug(storeId, scheme, "clinic done")
-        Return True
-    End Function
-
-    Private Sub RepairReturnedVisit(ac As AspenChrome, storeId As Integer, year As Integer, month As Integer, visitId As String)
-        Dim reason = FhnWaitReturnReason(ac)
-        SubDebug(storeId, "03A", "visit " & visitId & " reason=" & ChkPreview(reason))
-        If reason IsNot Nothing AndAlso reason.IndexOf("refer", StringComparison.OrdinalIgnoreCase) >= 0 Then
-            SubDebug(storeId, "03A", "visit " & visitId & " skip refer")
-            Return
-        End If
-        Dim portal = FhnReadPortalDiagnoses(ac)
-        If portal Is Nothing Then
-            SubDebug(storeId, "03A", "visit " & visitId & " diagnosis table not ready " & ChkPage(ac))
-            Return
-        End If
-        SubDebug(storeId, "03A", "visit " & visitId & " portal=" & If(portal.Codes.Count = 0, "none", String.Join(",", portal.Codes)) & " next=" & portal.NextIndex.ToString() & " add=" & portal.MustAdd.ToString() & " text=" & portal.RawText)
-        Dim claimId = FindReturnedClaimId(storeId, visitId, year, month)
-        If claimId = 0 Then
-            SubDebug(storeId, "03A", "visit " & visitId & " no 03A claim")
-            Return
-        End If
-        Dim shell As New ManagedCareClaim()
-        shell.ID = claimId
-        Dim claim = shell.FullLoad()
-        If claim Is Nothing Then
-            SubDebug(storeId, "03A", "visit " & visitId & " claim " & claimId.ToString() & " did not load")
-            Return
-        End If
-        Dim why = ""
-        Dim diagList = BuildFhnDiagList(claim, why)
-        If diagList Is Nothing Then
-            SubDebug(storeId, "03A", "visit " & visitId & " claim " & claimId.ToString() & " " & why)
-            Return
-        End If
-        Dim have As New HashSet(Of String)(portal.Codes, StringComparer.OrdinalIgnoreCase)
-        Dim missing As New List(Of DiagnosisFHN)
-        For Each diag In diagList
-            If diag Is Nothing OrElse String.IsNullOrWhiteSpace(diag.Code) Then Continue For
-            If Not have.Contains(diag.Code) Then missing.Add(diag)
-        Next
-        SubDebug(storeId, "03A", "visit " & visitId & " claim " & claimId.ToString() & " want=" & String.Join(",", diagList.Select(Function(d) d.Code)) & " missing=" & If(missing.Count = 0, "none", String.Join(",", missing.Select(Function(d) d.Code))))
-        If missing.Count = 0 Then Return
-
-        Dim index = portal.NextIndex
-        Dim mustAdd = portal.MustAdd
-        Dim added As New List(Of String)
-        Dim hasChronic = False
-        For Each diag In missing
-            If mustAdd Then
-                Dim rowAdded = FhnAddRow(ac, "diagCount", "diagDescr_" & index.ToString(), "visit.diagnosisList[" & index.ToString() & "].descr")
-                SubDebug(storeId, "03A", "visit " & visitId & " add row " & index.ToString() & " " & rowAdded)
-                If rowAdded <> "added" Then Return
-            Else
-                SubDebug(storeId, "03A", "visit " & visitId & " use empty row " & index.ToString())
-            End If
-            If Not FhnWriteDiagnosisAt(ac, claim, diag, index) Then
-                SubDebug(storeId, "03A", "visit " & visitId & " write failed " & diag.Code & " index=" & index.ToString())
-                Return
-            End If
-            added.Add(diag.Code)
-            If diag.DiagType IsNot Nothing AndAlso diag.DiagType.Contains("Chronic") Then hasChronic = True
-            mustAdd = True
-            index += 1
-        Next
-        If hasChronic Then
-            ac.selectDropOption(iType.Name, "visit.illType.value", "002")
-            SubDebug(storeId, "03A", "visit " & visitId & " ill type 002")
-        Else
-            SubDebug(storeId, "03A", "visit " & visitId & " ill type unchanged")
-        End If
-        If Not FhnSaveThenSubmit(ac, storeId, visitId) Then Return
-        SaveReturnedRemark(claimId, added)
-        SubDebug(storeId, "03A", "visit " & visitId & " remark " & String.Join(", ", added))
-    End Sub
-
-    Private Function FhnReadPortalDiagnoses(ac As AspenChrome) As PortalDiagState
-        For n = 1 To 20
-            Dim raw = FhnJs(ac,
-                "return (function(){" &
-                "var box=document.getElementById('diagDescr_0');" &
-                "if(!box) return '';" &
-                "var nodes=document.querySelectorAll('input[id^=""diagDescr_""]');" &
-                "var codes=[];" &
-                "var shown=[];" &
-                "var lastEmpty=true;" &
-                "for(var i=0;i<nodes.length;i++){" &
-                "var v=(nodes[i].value||'').replace(/\s+/g,' ').trim();" &
-                "if(i===nodes.length-1) lastEmpty=!v;" &
-                "if(!v) continue;" &
-                "var parts=v.split(' / ');" &
-                "if(parts.length>=2 && parts[1].trim()) codes.push(parts[1].trim());" &
-                "else v='UNPARSED '+v;" &
-                "shown.push(v);" &
-                "}" &
-                "var next=lastEmpty?Math.max(0,nodes.length-1):nodes.length;" &
-                "return (lastEmpty?'use':'add')+'|'+next+'|'+codes.join(',')+'|'+shown.join(' || ');" &
-                "})();")
-            If raw IsNot Nothing AndAlso raw <> "" AndAlso Not raw.StartsWith("ERR ") Then
-                Dim bits = raw.Split(New String() {"|"}, 4, StringSplitOptions.None)
-                Dim state As New PortalDiagState()
-                state.MustAdd = bits(0) = "add"
-                If bits.Length > 1 Then Integer.TryParse(bits(1), state.NextIndex)
-                If bits.Length > 2 AndAlso bits(2) <> "" Then state.Codes.AddRange(bits(2).Split(","c))
-                If bits.Length > 3 Then state.RawText = bits(3)
-                Return state
-            End If
-            If n = 1 OrElse n = 20 Then Debug.WriteLine("SubRet portal read " & n.ToString() & " " & If(raw, ""))
-            If Not ac.IsOpen() Then Return Nothing
-            AspenChrome.Sleep(5)
-        Next
-        Return Nothing
-    End Function
-
-    Private Class PortalDiagState
-        Public MustAdd As Boolean
-        Public NextIndex As Integer
-        Public Codes As New List(Of String)
-        Public RawText As String = ""
-    End Class
-
-    Private Function FhnWriteDiagnosisAt(ac As AspenChrome, claim As ManagedCareClaim, diag As DiagnosisFHN, index As Integer) As Boolean
-        Dim wantChronic = diag.DiagType IsNot Nothing AndAlso diag.DiagType.Contains("Chronic")
-        Dim probe = FhnProbeWriteDiagnosis(ac, index, diag.Code, wantChronic)
-        Dim icdNow = ac.getValue(iType.Name, "visit.diagnosisList[" & index.ToString() & "].icdId")
-        Dim committed = ""
-        If String.IsNullOrWhiteSpace(icdNow) Then
-            committed = FhnCommitAutocomplete(ac, "visit.diagnosisList[" & index.ToString() & "].descr", diag.Code, 1000)
-            icdNow = ac.getValue(iType.Name, "visit.diagnosisList[" & index.ToString() & "].icdId")
-        End If
-        Dim descrNow = ac.getValue(iType.Name, "visit.diagnosisList[" & index.ToString() & "].descr")
-        SubDebug(claim.StoreID, claim.Scheme, "write " & diag.Code & " index=" & index.ToString() & " chronic=" & wantChronic.ToString() & " probe=" & probe & If(committed = "", "", " fallback=" & committed) & " icdId=" & icdNow & " descr=" & descrNow)
-        NoteFhn(ac, claim, "return-diag", "index=" & index.ToString() & " probe=" & probe & If(committed = "", "", " fallback=" & committed) & " icdId=" & icdNow, diag.Code)
-        Return Not String.IsNullOrWhiteSpace(icdNow)
-    End Function
-
-    Private Function FhnSaveThenSubmit(ac As AspenChrome, storeId As Integer, visitId As String) As Boolean
-        ac.scrollToBottomLeft()
-        SubDebug(storeId, "03A", "visit " & visitId & " save")
-        Dim saved = ac.click(iType.ID, "saveVisitButton")
-        SubDebug(storeId, "03A", "visit " & visitId & " save click=" & saved.ToString() & " " & ChkPage(ac))
-        Dim ready = False
-        For n = 1 To 40
-            Dim seen = FhnJs(ac, "return (function(){return document.getElementById('visitActionSubmit')?'yes':'';})();")
-            If seen = "yes" Then
-                ready = True
-                Exit For
-            End If
-            If Not ac.IsOpen() Then Return False
-            AspenChrome.Sleep(5)
-        Next
-        SubDebug(storeId, "03A", "visit " & visitId & " after save ready=" & ready.ToString() & " " & ChkPage(ac))
-        If Not ready Then Return False
-        ac.scrollToBottomLeft()
-        SubDebug(storeId, "03A", "visit " & visitId & " submit")
-        Dim submitted = ac.click(iType.ID, "visitActionSubmit")
-        SubDebug(storeId, "03A", "visit " & visitId & " submit click=" & submitted.ToString() & " " & ChkPage(ac))
-        Dim message = ""
-        Dim lastMessage = ""
-        For i = 0 To 30
-            message = ac.getText(iType.XPath, "//*[@id='main']/table/tbody/tr/td/div[1]/ul/li/span")
-            If message IsNot Nothing AndAlso message <> lastMessage AndAlso message <> "" Then
-                SubDebug(storeId, "03A", "visit " & visitId & " submit poll " & i.ToString() & " " & ChkPreview(message))
-                lastMessage = message
-            End If
-            If message IsNot Nothing AndAlso message.Contains("submitted successfully") Then
-                SubDebug(storeId, "03A", "visit " & visitId & " submitted")
-                Return True
-            End If
-            Sleep(5)
-        Next
-        SubDebug(storeId, "03A", "visit " & visitId & " submit failed " & ChkPreview(message))
-        Return False
-    End Function
-
-    Private Function BuildFhnDiagList(claim As ManagedCareClaim, ByRef why As String) As List(Of DiagnosisFHN)
-        why = ""
-        If claim.Visit Is Nothing OrElse claim.Visit.VisitDiagnoses Is Nothing Then
-            why = "no visit diagnoses"
-            Return Nothing
-        End If
-        For Each d In claim.Visit.VisitDiagnoses
-            If d.DiagnosisFHN Is Nothing Then
-                why = "missing map " & d.DiagCode
-                Return Nothing
-            End If
-        Next
-        If claim.InvoiceItemEntries Is Nothing Then
-            why = "no invoice lines"
-            Return Nothing
-        End If
-        Dim claimableEntries = claim.InvoiceItemEntries.
-            Where(Function(x) x.Item IsNot Nothing AndAlso Not unclaimableItemIDs.Contains(x.ItemID) AndAlso x.Item.IsManagedCare).ToList()
-        Dim drugs = claimableEntries.Where(Function(x) x.ItemType = ItemType.Medication AndAlso x.Quantity > 0 AndAlso x.DrugFHN IsNot Nothing).ToList()
-        Dim drugCodes = drugs.Where(Function(x) x.DrugFHN.Custom1 <> "").Select(Function(x) x.DrugFHN.Custom1).ToList()
-        Dim visitCodes = claim.Visit.VisitDiagnoses.Select(Function(x) x.DiagnosisFHN.Code).ToList()
-        Dim diagList As New List(Of DiagnosisFHN)
-        Dim dropped As New List(Of String)
-        For Each code In drugCodes.Concat(visitCodes).Distinct()
-            Dim fd = GetFhnDiag(code)
-            If fd Is Nothing Then
-                dropped.Add(code)
-            Else
-                diagList.Add(fd)
-            End If
-        Next
-        Debug.WriteLine("SubRet store=" & claim.StoreID.ToString() & " 03A claim=" & claim.ID.ToString() &
-                         " lines=" & claimableEntries.Count.ToString() &
-                         " drugs=" & drugs.Count.ToString() &
-                         " drugCodes=" & If(drugCodes.Count = 0, "none", String.Join(",", drugCodes)) &
-                         " visitCodes=" & If(visitCodes.Count = 0, "none", String.Join(",", visitCodes)) &
-                         " dropped=" & If(dropped.Count = 0, "none", String.Join(",", dropped)) &
-                         " list=" & If(diagList.Count = 0, "none", String.Join(",", diagList.Select(Function(d) d.Code))))
-        Return diagList
-    End Function
-
-    Private Function FindReturnedClaimId(storeId As Integer, visitId As String, year As Integer, month As Integer) As Integer
-        If year < 2000 OrElse month < 1 OrElse month > 12 Then
-            Debug.WriteLine("SubRet store=" & storeId.ToString() & " 03A visit " & visitId & " bad month " & year.ToString() & "-" & month.ToString())
-            Return 0
-        End If
-        Dim toDate = New DateTime(year, month, 1).AddMonths(1)
-        Dim fromDate = toDate.AddMonths(-6)
-        Using cn As New SqlConnection(connPROD)
-            cn.Open()
-            Using look As New SqlCommand("SELECT TOP 1 ID FROM med.ManagedCareClaim WHERE StoreID=@s AND Scheme=@scheme AND TPAID=@v AND VisitDate>=@fromDate AND VisitDate<@toDate ORDER BY ID DESC", cn)
-                look.Parameters.Add("@s", SqlDbType.Int).Value = storeId
-                look.Parameters.Add("@scheme", SqlDbType.NVarChar, 10).Value = "03A"
-                look.Parameters.Add("@v", SqlDbType.NVarChar, 255).Value = visitId
-                look.Parameters.Add("@fromDate", SqlDbType.DateTime).Value = fromDate
-                look.Parameters.Add("@toDate", SqlDbType.DateTime).Value = toDate
-                Dim found = look.ExecuteScalar()
-                Dim claimId = 0
-                If found IsNot Nothing AndAlso Not IsDBNull(found) Then claimId = Convert.ToInt32(found)
-                Debug.WriteLine("SubRet store=" & storeId.ToString() & " 03A visit " & visitId & " lookup " & fromDate.ToString("yyyy-MM-dd") & ".." & toDate.ToString("yyyy-MM-dd") & " claim=" & claimId.ToString())
-                Return claimId
-            End Using
-        End Using
-    End Function
-
-    Private Sub SaveReturnedRemark(claimId As Integer, codes As IList(Of String))
-        Dim text = "Returned : Added Diagnoses " & String.Join(", ", codes)
-        Using cn As New SqlConnection(connPROD)
-            cn.Open()
-            Using cm As New SqlCommand("UPDATE med.ManagedCareClaim SET Remarks=@r WHERE ID=@id", cn)
-                cm.Parameters.Add("@r", SqlDbType.NVarChar, -1).Value = text
-                cm.Parameters.Add("@id", SqlDbType.Int).Value = claimId
-                Dim rows = cm.ExecuteNonQuery()
-                Debug.WriteLine("SubRet claim=" & claimId.ToString() & " remark rows=" & rows.ToString() & " " & text)
-            End Using
-        End Using
-    End Sub
-
-    Private Const ChkProMarker As String = "CHKPRO_OLD_TPAID_"
-
-    Public Function SubmitChkPro(ac As AspenChrome, storeId As Integer, scheme As String, progress As Action(Of Integer, Integer), keepGoing As Func(Of Integer, Integer, Boolean)) As Boolean
-        ChkProDebug(storeId, scheme, "start")
-        If Not KeepScanning(keepGoing, 0, 0) Then
-            ChkProDebug(storeId, scheme, "stopped before claims")
-            Return False
-        End If
-        If ac Is Nothing OrElse Not ac.IsOpen() Then
-            ChkProDebug(storeId, scheme, "window closed before claims")
-            Return False
-        End If
-        ChkProDebug(storeId, scheme, "wait login 1s " & ChkPage(ac))
-        AspenChrome.Sleep(10)
-        Dim claims = LoadChkProClaims(storeId, scheme)
-        ChkProDebug(storeId, scheme, "claims=" & claims.Count.ToString())
-        If progress IsNot Nothing Then progress(0, claims.Count)
-        If claims.Count = 0 Then Return True
-        For i = 0 To claims.Count - 1
-            If Not KeepScanning(keepGoing, i, claims.Count) Then
-                ChkProDebug(storeId, scheme, "paused or stopped at " & (i + 1).ToString() & "/" & claims.Count.ToString())
-                Return False
-            End If
-            If Not ac.IsOpen() Then
-                ChkProDebug(storeId, scheme, "window closed at " & (i + 1).ToString() & "/" & claims.Count.ToString())
-                Return False
-            End If
-            Dim claim = claims(i)
-            Dim proceed = True
-            Try
-                proceed = ResubmitChkPro(ac, storeId, scheme, claim)
-            Catch ex As Exception
-                ChkProDebug(storeId, scheme, "claim " & claim.Id.ToString() & " " & ex.GetType().Name & " " & ex.Message)
-                ReleaseChkPro(claim.Id)
-                proceed = ac IsNot Nothing AndAlso ac.IsOpen()
-            End Try
-            If Not proceed Then Return False
-            If progress IsNot Nothing Then progress(i + 1, claims.Count)
-        Next
-        ChkProDebug(storeId, scheme, "clinic done")
-        Return True
-    End Function
-
-    Private Function ResubmitChkPro(ac As AspenChrome, storeId As Integer, scheme As String, claim As ChkProClaim) As Boolean
-        Dim current = If(claim.TpaId, "").Trim()
-        Dim known = ChkProOldId(claim.Note)
-        If known = "" Then known = ChkProOldId(claim.Remarks)
-        If known <> "" AndAlso current <> "" AndAlso Not String.Equals(current, known, StringComparison.Ordinal) Then
-            ChkProDebug(storeId, scheme, "claim " & claim.Id.ToString() & " already " & known & " -> " & current)
-            AppendChkProRemark(claim.Id, known)
-            FinishChkPro(claim.Id)
-            Return True
-        End If
-        Dim oldId = If(known <> "", known, current)
-        If oldId = "" Then
-            ChkProDebug(storeId, scheme, "claim " & claim.Id.ToString() & " no visit")
-            Return True
-        End If
-        Dim token = ChkProMarker & oldId
-        If Not TakeChkPro(claim.Id, token) Then
-            ChkProDebug(storeId, scheme, "claim " & claim.Id.ToString() & " not waiting")
-            Return True
-        End If
-        ChkProDebug(storeId, scheme, "claim " & claim.Id.ToString() & " old=" & oldId)
-        Dim shell As New ManagedCareClaim()
-        shell.ID = claim.Id
-        Dim full = shell.FullLoad()
-        If full Is Nothing Then
-            ReleaseChkPro(claim.Id)
-            ChkProDebug(storeId, scheme, "claim " & claim.Id.ToString() & " did not load")
-            Return True
-        End If
-        full.ForceNewVisit = True
-        Dim result = full.Process(ac)
-        If ac Is Nothing OrElse Not ac.IsOpen() Then
-            ReleaseChkPro(claim.Id)
-            ChkProDebug(storeId, scheme, "claim " & claim.Id.ToString() & " window closed during submit")
-            Return False
-        End If
-        Dim savedTpa = ReadChkProTpa(claim.Id)
-        ChkProDebug(storeId, scheme, "claim " & claim.Id.ToString() & " result=" & result.ToString() & " tpaid=" & savedTpa)
-        If result = ClaimResult.Success AndAlso savedTpa <> "" AndAlso Not String.Equals(savedTpa, oldId, StringComparison.Ordinal) Then
-            AppendChkProRemark(claim.Id, oldId)
-            FinishChkPro(claim.Id)
-            ChkProDebug(storeId, scheme, "claim " & claim.Id.ToString() & " done " & oldId & " -> " & savedTpa)
-            Return True
-        End If
-        If savedTpa = "" Then RestoreChkProTpa(claim.Id, oldId)
-        ReleaseChkPro(claim.Id)
-        ChkProDebug(storeId, scheme, "claim " & claim.Id.ToString() & " left waiting")
-        Return True
-    End Function
-
-    Private Function LoadChkProClaims(storeId As Integer, scheme As String) As List(Of ChkProClaim)
-        Dim claims As New List(Of ChkProClaim)
-        Using cn As New SqlConnection(connPROD)
-            cn.Open()
-            Using cm As New SqlCommand("
-                SELECT c.ID, ISNULL(c.TPAID, ''), ISNULL(c.Remarks, ''),
-                       ISNULL((
-                         SELECT TOP 1 t.Note FROM mnc.ClaimTrouble t
-                         WHERE t.ClaimId = c.ID AND t.TroubleCode = 'CHKPRO'
-                           AND t.Note IS NOT NULL AND t.Note <> ''
-                         ORDER BY t.Id), '')
-                FROM med.ManagedCareClaim c
-                WHERE c.Inactive = 0 AND c.StoreID = @store AND c.Scheme = @scheme
-                  AND c.TPAID IS NOT NULL AND LTRIM(RTRIM(c.TPAID)) <> ''
-                  AND EXISTS (
-                    SELECT 1 FROM mnc.ClaimTrouble t
-                    WHERE t.ClaimId = c.ID AND t.TroubleCode = 'CHKPRO' AND t.Status = 'Waiting')
-                ORDER BY c.VisitDate, c.ID", cn)
-                cm.Parameters.Add("@store", SqlDbType.Int).Value = storeId
-                cm.Parameters.Add("@scheme", SqlDbType.NVarChar, 20).Value = scheme
-                Using rd = cm.ExecuteReader()
-                    While rd.Read()
-                        claims.Add(New ChkProClaim With {
-                            .Id = rd.GetInt32(0),
-                            .TpaId = rd.GetString(1).Trim(),
-                            .Remarks = rd.GetString(2),
-                            .Note = rd.GetString(3)
-                        })
-                    End While
-                End Using
-            End Using
-        End Using
-        Return claims
-    End Function
-
-    Private Function TakeChkPro(claimId As Integer, note As String) As Boolean
-        Using cn As New SqlConnection(connPROD)
-            cn.Open()
-            Using cm As New SqlCommand("
-                UPDATE mnc.ClaimTrouble
-                SET Status = 'Taken', TakenAt = SYSDATETIME(), Note = @note
-                WHERE ClaimId = @id AND TroubleCode = 'CHKPRO' AND Status = 'Waiting'", cn)
-                cm.Parameters.Add("@note", SqlDbType.NVarChar, 500).Value = note
-                cm.Parameters.Add("@id", SqlDbType.Int).Value = claimId
-                Return cm.ExecuteNonQuery() > 0
-            End Using
-        End Using
-    End Function
-
-    Private Sub FinishChkPro(claimId As Integer)
-        Using cn As New SqlConnection(connPROD)
-            cn.Open()
-            Using cm As New SqlCommand("
-                UPDATE mnc.ClaimTrouble
-                SET Status = 'Done', DoneAt = SYSDATETIME()
-                WHERE ClaimId = @id AND TroubleCode = 'CHKPRO' AND Status IN ('Taken', 'Waiting')", cn)
-                cm.Parameters.Add("@id", SqlDbType.Int).Value = claimId
-                Dim rows = cm.ExecuteNonQuery()
-                Debug.WriteLine("ChkPro claim=" & claimId.ToString() & " done rows=" & rows.ToString())
-            End Using
-        End Using
-    End Sub
-
-    Private Sub ReleaseChkPro(claimId As Integer)
-        Using cn As New SqlConnection(connPROD)
-            cn.Open()
-            Using cm As New SqlCommand("
-                UPDATE mnc.ClaimTrouble
-                SET Status = 'Waiting', TakenAt = NULL
-                WHERE ClaimId = @id AND TroubleCode = 'CHKPRO' AND Status = 'Taken'", cn)
-                cm.Parameters.Add("@id", SqlDbType.Int).Value = claimId
-                cm.ExecuteNonQuery()
-            End Using
-        End Using
-    End Sub
-
-    Private Sub AppendChkProRemark(claimId As Integer, oldTpaId As String)
-        Dim token = ChkProMarker & oldTpaId
-        Using cn As New SqlConnection(connPROD)
-            cn.Open()
-            Using cm As New SqlCommand("
-                UPDATE med.ManagedCareClaim
-                SET Remarks = CASE
-                    WHEN CHARINDEX(@token, ISNULL(Remarks, '')) > 0 THEN Remarks
-                    WHEN Remarks IS NULL OR LTRIM(RTRIM(Remarks)) = '' THEN @token
-                    ELSE RTRIM(Remarks) + ' ' + @token
-                END
-                WHERE ID = @id", cn)
-                cm.Parameters.Add("@token", SqlDbType.NVarChar, 80).Value = token
-                cm.Parameters.Add("@id", SqlDbType.Int).Value = claimId
-                cm.ExecuteNonQuery()
-            End Using
-        End Using
-    End Sub
-
-    Private Function ReadChkProTpa(claimId As Integer) As String
-        Using cn As New SqlConnection(connPROD)
-            cn.Open()
-            Using cm As New SqlCommand("SELECT ISNULL(TPAID, '') FROM med.ManagedCareClaim WHERE ID = @id", cn)
-                cm.Parameters.Add("@id", SqlDbType.Int).Value = claimId
-                Dim found = cm.ExecuteScalar()
-                If found Is Nothing OrElse IsDBNull(found) Then Return ""
-                Return found.ToString().Trim()
-            End Using
-        End Using
-    End Function
-
-    Private Sub RestoreChkProTpa(claimId As Integer, oldTpaId As String)
-        Using cn As New SqlConnection(connPROD)
-            cn.Open()
-            Using cm As New SqlCommand("
-                UPDATE med.ManagedCareClaim
-                SET TPAID = @old
-                WHERE ID = @id AND (TPAID IS NULL OR LTRIM(RTRIM(TPAID)) = '')", cn)
-                cm.Parameters.Add("@old", SqlDbType.NVarChar, 255).Value = oldTpaId
-                cm.Parameters.Add("@id", SqlDbType.Int).Value = claimId
-                Dim rows = cm.ExecuteNonQuery()
-                If rows > 0 Then Debug.WriteLine("ChkPro claim=" & claimId.ToString() & " restored " & oldTpaId)
-            End Using
-        End Using
-    End Sub
-
-    Private Function ChkProOldId(text As String) As String
-        If String.IsNullOrEmpty(text) Then Return ""
-        Dim at = text.LastIndexOf(ChkProMarker, StringComparison.OrdinalIgnoreCase)
-        If at < 0 Then Return ""
-        Dim i = at + ChkProMarker.Length
-        Dim n = i
-        While n < text.Length AndAlso Char.IsDigit(text(n))
-            n += 1
-        End While
-        If n = i Then Return ""
-        Return text.Substring(i, n - i)
-    End Function
-
-    Private Sub ChkProDebug(storeId As Integer, scheme As String, message As String)
-        Debug.WriteLine("ChkPro store=" & storeId.ToString() & " " & If(scheme, "") & " " & message)
-    End Sub
-
-    Private Class ChkProClaim
-        Public Id As Integer
-        Public TpaId As String
-        Public Remarks As String
-        Public Note As String
-    End Class
-
-    Private Sub SubDebug(storeId As Integer, scheme As String, message As String)
-        Debug.WriteLine("SubRet store=" & storeId.ToString() & " " & If(scheme, "") & " " & message)
-    End Sub
-
-    Private Sub ChkDebug(storeId As Integer, scheme As String, message As String)
-        Debug.WriteLine("ChkRet store=" & storeId.ToString() & " " & If(scheme, "") & " " & message)
-    End Sub
-
-    Private Function ChkPage(ac As AspenChrome) As String
-        If ac Is Nothing Then Return "no driver"
-        Try
-            Dim raw = ac.jsExecute("return location.href + ' | ' + document.title;")
-            If raw Is Nothing Then Return "no page"
-            Return raw.ToString()
-        Catch ex As Exception
-            Return "page unread " & ex.Message
-        End Try
-    End Function
-
-    Private Function ChkPreview(text As String) As String
-        If String.IsNullOrEmpty(text) Then Return ""
-        Dim flat = text.Replace(vbCr, " ").Replace(vbLf, " ").Trim()
-        If flat.Length > 180 Then Return flat.Substring(0, 180)
-        Return flat
-    End Function
-
-    Private Function KeepScanning(keepGoing As Func(Of Integer, Integer, Boolean), done As Integer, total As Integer) As Boolean
-        If keepGoing Is Nothing Then Return True
-        Try
-            Return keepGoing(done, total)
-        Catch
-            Return False
-        End Try
-    End Function
-
-    ' gridAction is gone after the first retrieve, so each visit is its own post.
-    Private Sub FhnOpenReturnedVisit(ac As AspenChrome, visitId As String)
-        Try
-            CType(ac.chrome, OpenQA.Selenium.IJavaScriptExecutor).ExecuteScript(
-                "var f=document.createElement('form');" &
-                "f.method='POST';" &
-                "f.action='/visit_retrieve';" &
-                "var i=document.createElement('input');" &
-                "i.type='hidden';" &
-                "i.name='visit.visitId';" &
-                "i.value=arguments[0];" &
-                "f.appendChild(i);" &
-                "(document.body||document.documentElement).appendChild(f);" &
-                "f.submit();",
-                visitId)
-        Catch ex As Exception
-            Debug.WriteLine("Returned open visit " & visitId & " " & ex.GetType().Name & " " & ex.Message)
-        End Try
-    End Sub
-
-    Private Function FhnWaitReturnReason(ac As AspenChrome) As String
-        Dim reason = ""
-        For n = 1 To 60
-            reason = FhnReadReturnReason(ac)
-            If reason <> "" AndAlso Not reason.StartsWith("ERR ") Then Return reason
-            If Not ac.IsOpen() Then Return ""
-            AspenChrome.Sleep(5)
-        Next
-        If reason.StartsWith("ERR ") Then Return ""
-        Return reason
-    End Function
-
-    Private Function FhnReadReturnReason(ac As AspenChrome) As String
-        Return FhnJs(ac,
-            "return (function(){" &
-            "var rows=document.getElementsByTagName('tr');" &
-            "for(var i=0;i<rows.length;i++){" &
-            "var label=rows[i].querySelector('td.tdLabel');" &
-            "if(!label) continue;" &
-            "var text=(label.textContent||'').replace(/\s+/g,' ').trim();" &
-            "if(text!=='Reason for Returning') continue;" &
-            "var spans=rows[i].querySelectorAll('span.alertMessage');" &
-            "var parts=[];" &
-            "for(var s=0;s<spans.length;s++){" &
-            "var t=(spans[s].textContent||'').replace(/\s+/g,' ').trim();" &
-            "if(t) parts.push(t);" &
-            "}" &
-            "return parts.length?parts.join(' | '):'empty';" &
-            "}" &
-            "return '';" &
-            "})();")
-    End Function
-
-    Private Sub ReportReturn(progress As Action(Of Integer, Integer), done As Integer, total As Integer)
-        If progress Is Nothing Then Return
-        Try
-            progress(done, total)
-        Catch
-        End Try
-    End Sub
-
-    Private Shared Function JStr(o As JObject, ParamArray names As String()) As String
-        If o Is Nothing Then Return ""
-        For Each name In names
-            Dim token = o(name)
-            If token Is Nothing OrElse token.Type = JTokenType.Null Then Continue For
-            Dim value = token.ToString().Trim()
-            If value <> "" Then Return value
-        Next
-        Return ""
-    End Function
-
-    Private Sub InsertReturnCall(storeId As Integer, scheme As String, visitId As String,
-                                 phase As String, status As String,
-                                 patient As String, company As String, visitDate As String, natlId As String,
-                                 reasonBody As String, note As String,
-                                 seq As Integer, hitCount As Integer, url As String)
-        If fhnLogBroken Then Return
-        Try
-            Using cn As New SqlConnection(connPROD)
-                cn.Open()
-                Dim claimId As Object = DBNull.Value
-                If visitId <> "" Then
-                    Try
-                        Using look As New SqlCommand("SELECT TOP 1 ID FROM med.ManagedCareClaim WHERE StoreID=@s AND TPAID=@v ORDER BY ID DESC", cn)
-                            look.Parameters.Add("@s", SqlDbType.Int).Value = storeId
-                            look.Parameters.Add("@v", SqlDbType.VarChar, 50).Value = visitId
-                            Dim found = look.ExecuteScalar()
-                            If found IsNot Nothing AndAlso Not IsDBNull(found) Then claimId = found
-                        End Using
-                    Catch
-                    End Try
-                End If
-                Using cm As New SqlCommand("
-                    INSERT INTO mnc.FHNPageCall
-                        (StoreId, Scheme, ClaimId, VisitId, Seq, Kind, Phase, Url, NameQuery, DrugId, Qty,
-                         EffectDate, PartnerId, CompanyId, Currency, Rate, ActiveElement, InFlight, Keyups,
-                         DurationMs, Status, HitCount, ContractPrice, Price, DrugName, Unit, ResponseBytes, Keys, Note, Body)
-                    VALUES
-                        (@StoreId, @Scheme, @ClaimId, @VisitId, @Seq, @Kind, @Phase, @Url, @NameQuery, @DrugId, @Qty,
-                         @EffectDate, @PartnerId, @CompanyId, @Currency, @Rate, @ActiveElement, @InFlight, @Keyups,
-                         @DurationMs, @Status, @HitCount, @ContractPrice, @Price, @DrugName, @Unit, @ResponseBytes, @Keys, @Note, @Body)", cn)
-                    cm.Parameters.Add("@StoreId", SqlDbType.Int).Value = storeId
-                    cm.Parameters.AddWithValue("@Scheme", DbStr(scheme, 10))
-                    cm.Parameters.AddWithValue("@ClaimId", claimId)
-                    cm.Parameters.AddWithValue("@VisitId", DbStr(visitId, 32))
-                    cm.Parameters.AddWithValue("@Seq", DbInt(If(seq < 0, "", seq.ToString())))
-                    cm.Parameters.AddWithValue("@Kind", "filler")
-                    cm.Parameters.AddWithValue("@Phase", DbStr(phase, 40))
-                    cm.Parameters.AddWithValue("@Url", DbStr(url, 1200))
-                    cm.Parameters.AddWithValue("@NameQuery", DbStr(company, 400))
-                    cm.Parameters.AddWithValue("@DrugId", DBNull.Value)
-                    cm.Parameters.AddWithValue("@Qty", DBNull.Value)
-                    cm.Parameters.AddWithValue("@EffectDate", DbStr(visitDate, 40))
-                    cm.Parameters.AddWithValue("@PartnerId", DBNull.Value)
-                    cm.Parameters.AddWithValue("@CompanyId", DBNull.Value)
-                    cm.Parameters.AddWithValue("@Currency", DBNull.Value)
-                    cm.Parameters.AddWithValue("@Rate", DBNull.Value)
-                    cm.Parameters.AddWithValue("@ActiveElement", DBNull.Value)
-                    cm.Parameters.AddWithValue("@InFlight", DBNull.Value)
-                    cm.Parameters.AddWithValue("@Keyups", DBNull.Value)
-                    cm.Parameters.AddWithValue("@DurationMs", DBNull.Value)
-                    cm.Parameters.AddWithValue("@Status", DbStr(status, 40))
-                    cm.Parameters.AddWithValue("@HitCount", DbInt(If(hitCount < 0, "", hitCount.ToString())))
-                    cm.Parameters.AddWithValue("@ContractPrice", DBNull.Value)
-                    cm.Parameters.AddWithValue("@Price", DBNull.Value)
-                    cm.Parameters.AddWithValue("@DrugName", DbStr(patient, 400))
-                    cm.Parameters.AddWithValue("@Unit", DbStr(natlId, 80))
-                    cm.Parameters.AddWithValue("@ResponseBytes", DBNull.Value)
-                    cm.Parameters.AddWithValue("@Keys", DBNull.Value)
-                    cm.Parameters.AddWithValue("@Note", DbStr(note, 500))
-                    cm.Parameters.AddWithValue("@Body", DbStr(reasonBody, 4000))
-                    cm.ExecuteNonQuery()
-                End Using
-            End Using
-        Catch ex As Exception
-            fhnLogBroken = True
-            Logger.Log(If(String.IsNullOrWhiteSpace(scheme), "03", scheme), storeId, "FHNPageCall insert failed. " & ex.Message)
-        End Try
-    End Sub
 
     Private Function FuzzyMatch(portalName As String, claimName As String) As Boolean
         If String.IsNullOrWhiteSpace(portalName) OrElse String.IsNullOrWhiteSpace(claimName) Then Return False

@@ -1,9 +1,10 @@
-Imports Google.Apis.Auth.OAuth2
+﻿Imports Google.Apis.Auth.OAuth2
 Imports Google.Apis.Gmail.v1
 Imports Google.Apis.Services
 Imports GmailData = Google.Apis.Gmail.v1.Data
 
 Imports ManCareGrindr.AspenChrome
+Imports System.Diagnostics
 Imports System.Text
 Imports System.Threading
 
@@ -92,20 +93,35 @@ Public Class OTPService
     Public Shared Function SubmitLoginOtp(ac As AspenChrome, managedCareNumber As String, storeId As Integer) As Boolean
         If ac Is Nothing OrElse Not UsesOtp(managedCareNumber) Then Return False
         Dim header = ac.getText(iType.XPath, "//*[@id='headerBar']/table/tbody/tr/td[2]")
-        If header IsNot Nothing AndAlso header.Contains("Welcome") Then Return True
+        If header IsNot Nothing AndAlso header.Contains("Welcome") Then
+            If managedCareNumber IsNot Nothing AndAlso managedCareNumber.StartsWith("03") Then FhnPwTrace.Step(ac, Nothing, "otp-skip", "welcome already present", storeId, managedCareNumber)
+            Return True
+        End If
 
         Dim armed = BeginLoginAttempt(managedCareNumber, storeId)
         Dim otp As String = ""
+        Dim waitSw = Stopwatch.StartNew()
         Try
-            If Not armed Then Return False
+            If Not armed Then
+                If managedCareNumber IsNot Nothing AndAlso managedCareNumber.StartsWith("03") Then FhnPwTrace.Fail(ac, Nothing, "otp", "attempt not armed", storeId, managedCareNumber)
+                Return False
+            End If
+            If managedCareNumber IsNot Nothing AndAlso managedCareNumber.StartsWith("03") Then FhnPwTrace.Step(ac, Nothing, "otp-wait", "waiting for code", storeId, managedCareNumber)
             otp = Ensure().WaitForCode(managedCareNumber, storeId)
         Finally
             If armed Then EndLoginAttempt(managedCareNumber, storeId)
         End Try
-        If String.IsNullOrEmpty(otp) Then Return False
+        If managedCareNumber IsNot Nothing AndAlso managedCareNumber.StartsWith("03") Then
+            FhnPwTrace.Step(ac, Nothing, "otp-wait-done", "gotCode=" & (Not String.IsNullOrEmpty(otp)).ToString() & " ms=" & waitSw.ElapsedMilliseconds.ToString(), storeId, managedCareNumber)
+        End If
+        If String.IsNullOrEmpty(otp) Then
+            If managedCareNumber IsNot Nothing AndAlso managedCareNumber.StartsWith("03") Then FhnPwTrace.Fail(ac, Nothing, "otp", "no code", storeId, managedCareNumber)
+            Return False
+        End If
         If managedCareNumber.StartsWith("03") Then
             ac.setValue(iType.Name, NAME_OTPINPUTELEMENT_FHN, otp)
-            ac.click(iType.ID, NAME_OTPSUBMITBUTTON_FHN)
+            Dim otpSubmit = ac.click(iType.ID, NAME_OTPSUBMITBUTTON_FHN)
+            FhnPwTrace.Step(ac, Nothing, "otp-submit", "clicked=" & otpSubmit.ToString(), storeId, managedCareNumber)
         ElseIf managedCareNumber.StartsWith("04") Then
             ac.setValue(iType.ID, "otp-id", otp)
             ac.click(iType.ID, "submit-button-id")

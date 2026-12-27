@@ -1,4 +1,4 @@
-Imports System.Collections.Concurrent
+﻿Imports System.Collections.Concurrent
 Imports System.Data.SqlClient
 Imports ManCareGrindr.AspenChrome
 Imports OpenQA.Selenium
@@ -13,6 +13,7 @@ Private Class ClinicJob
         Public Worker As Integer
         Public State As String
         Public ActiveScheme As String
+        Public LoggingIn As Boolean
         Public ClaimCursor As Integer
         Public Schemes As List(Of String)
         Public Claims As Dictionary(Of String, List(Of ManagedCareClaim))
@@ -142,58 +143,6 @@ Private Class ClinicJob
                 .Claims = claims
             })
         Next
-        Return jobs.OrderByDescending(Function(j) j.Total).ThenBy(Function(j) j.StoreId).ToList()
-    End Function
-
-    Private Function BuildChkProJobs() As List(Of ClinicJob)
-        Dim jobs As New List(Of ClinicJob)
-        Using cn As New SqlConnection(connPROD)
-            cn.Open()
-            Using reset As New SqlCommand("UPDATE mnc.ClaimTrouble SET Status='Waiting', TakenAt=NULL WHERE TroubleCode='CHKPRO' AND Status='Taken'", cn)
-                Dim released = reset.ExecuteNonQuery()
-                Debug.WriteLine("ChkPro reset taken rows=" & released.ToString())
-            End Using
-            Using cm As New SqlCommand("
-                SELECT c.StoreID, c.Scheme, COUNT(*) AS N
-                FROM med.ManagedCareClaim c
-                WHERE c.Inactive = 0 AND c.StoreID <> 99
-                  AND c.TPAID IS NOT NULL AND LTRIM(RTRIM(c.TPAID)) <> ''
-                  AND c.Scheme LIKE '03%'
-                  AND EXISTS (
-                    SELECT 1 FROM mnc.ClaimTrouble t
-                    WHERE t.ClaimId = c.ID AND t.TroubleCode = 'CHKPRO' AND t.Status = 'Waiting')
-                GROUP BY c.StoreID, c.Scheme", cn)
-                Using rd = cm.ExecuteReader()
-                    While rd.Read()
-                        Dim storeId = rd.GetInt32(0)
-                        Dim scheme = rd.GetString(1).Trim()
-                        Dim count = rd.GetInt32(2)
-                        If scheme = "" OrElse count = 0 Then Continue While
-                        Dim store = stores.FirstOrDefault(Function(s) s.ID = storeId)
-                        If store Is Nothing Then
-                            Debug.WriteLine("ChkPro store=" & storeId.ToString() & " not in clinic list")
-                            Continue While
-                        End If
-                        Dim login = logins.FirstOrDefault(Function(l) l.StoreID = storeId AndAlso l.ManagedCareNumber = scheme AndAlso Not l.Inactive)
-                        If login Is Nothing Then
-                            Debug.WriteLine("ChkPro store=" & storeId.ToString() & " no login " & scheme)
-                            Continue While
-                        End If
-                        Dim shells As New List(Of ManagedCareClaim)
-                        For n = 1 To count
-                            shells.Add(New ManagedCareClaim())
-                        Next
-                        jobs.Add(New ClinicJob With {
-                            .StoreId = storeId,
-                            .Code = If(store.Code, storeId.ToString()),
-                            .Total = count,
-                            .Schemes = New List(Of String) From {scheme},
-                            .Claims = New Dictionary(Of String, List(Of ManagedCareClaim)) From {{scheme, shells}}
-                        })
-                    End While
-                End Using
-            End Using
-        End Using
         Return jobs.OrderByDescending(Function(j) j.Total).ThenBy(Function(j) j.StoreId).ToList()
     End Function
 
