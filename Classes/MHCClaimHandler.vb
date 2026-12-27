@@ -1937,10 +1937,15 @@ Public Class MhcClaimHandler
                 Continue For
             End If
 
-            If errText.Contains("Rate Limit") AndAlso rateTries < 1 Then
+            If errText.Contains("Rate Limit") Then
+                If rateTries >= 3 Then
+                    TrialLog(claim, "submit rate limit failed 3 retries")
+                    Return "Rate Limit Exceeded, failed 3 retries"
+                End If
                 rateTries += 1
-                TrialLog(claim, "submit rate limit wait 4500ms")
-                Sleep(45)
+                Dim waitSeconds = rateTries * 10
+                TrialLog(claim, "submit rate limit retry " & rateTries.ToString() & " wait " & waitSeconds.ToString() & "s")
+                Sleep(waitSeconds * 10)
                 If Not page.Click("name", "SubmitDraftAction") Then page.Click("name", "OkAction")
                 Continue For
             End If
