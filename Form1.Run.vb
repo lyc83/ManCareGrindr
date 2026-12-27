@@ -81,6 +81,14 @@ Private Async Function RefreshClaimsAllAsync(schemeNumber As String, Optional un
             Dim pwPage As IMhcPage = Nothing
             Try
                 Dim full = claim.FullLoad()
+                If full Is Nothing Then
+                    Logger.Log(schemeNumber, storeId, "claim missing " & claim.ID.ToString())
+                    claim.MarkClaimFailed("claim missing")
+                    done += 1
+                    NoteBoardClaimDone(storeId)
+                    ShowClaimProgress(storeId, workerIndex, ClaimStatusText(code, schemeNumber, total, total - done), Color.Pink)
+                    Continue For
+                End If
                 If Threading.Volatile.Read(_ingest) <> 0 Then
                     Dim ingested = False
                     Try
