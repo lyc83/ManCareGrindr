@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="e22d7e8e90d1422cba6f6b7b7a0b9934" Name="Diagram1">
+        <EntityTypeShape EntityType="managedcareModel.Item_MC_IHP" Width="1.5" PointX="0.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="managedcareModel.Item_MC_IHP_D" Width="1.5" PointX="2.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="managedcareModel.Item_MC_FHN" Width="1.5" PointX="0.75" PointY="3.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="managedcareModel.Item_MC_FHN_D" Width="1.5" PointX="2.75" PointY="3.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="managedcareModel.Item_MC_FHN_P" Width="1.5" PointX="4.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="managedcareModel.Item_MC_MHC" Width="1.5" PointX="4.75" PointY="3.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="managedcareModel.Item_MC_MHC_P" Width="1.5" PointX="6.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="managedcareModel.LoginClinic" Width="2" PointX="0.75" PointY="6.75" />
+        <EntityTypeShape EntityType="managedcareModel.LoginElement" Width="2.125" PointX="3.75" PointY="6.75" />
+        <EntityTypeShape EntityType="managedcareModel.Store" Width="1.5" PointX="6.375" PointY="6.75" />
+        <EntityTypeShape EntityType="managedcareModel.FHN_Diagnosis" Width="1.5" PointX="7.375" PointY="3.75" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

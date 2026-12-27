@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="940960a684f048028740095aad819984" Name="Diagram1" ZoomLevel="83">
+        <EntityTypeShape EntityType="PRODModel.ManagedCareClaim" Width="2.75" PointX="9.875" PointY="2.25" />
+        <EntityTypeShape EntityType="PRODModel.EventLog" Width="1.5" PointX="0.75" PointY="9.75" />
+        <EntityTypeShape EntityType="PRODModel.ManagedCareRegex" Width="2.25" PointX="9.875" PointY="12.875" />
+        <EntityTypeShape EntityType="PRODModel.ManagedCareDetail" Width="2.75" PointX="9.875" PointY="8.75" />
+        <EntityTypeShape EntityType="PRODModel.DiagnosisMHC" Width="1.5" PointX="16.375" PointY="0.875" />
+        <EntityTypeShape EntityType="PRODModel.DiagnosisMHCMap" Width="1.5" PointX="18.625" PointY="1.25" />
+        <AssociationConnector Association="PRODModel.FK_mnc_DiagnosisMHCMap_MHCID" />
+        <EntityTypeShape EntityType="PRODModel.DrugMHC" Width="1.5" PointX="16.375" PointY="9" />
+        <EntityTypeShape EntityType="PRODModel.DrugMHCMap" Width="1.5" PointX="18.625" PointY="9.75" />
+        <EntityTypeShape EntityType="PRODModel.ProcedureMHC" Width="1.5" PointX="16.375" PointY="5" />
+        <EntityTypeShape EntityType="PRODModel.ProcedureMHCMap" Width="1.5" PointX="18.625" PointY="5.5" />
+        <AssociationConnector Association="PRODModel.FK_mnc_DrugMHCMap_MHCID" />
+        <AssociationConnector Association="PRODModel.FK_mnc_ProcedureMHCMap_MHCID" />
+        <EntityTypeShape EntityType="PRODModel.PublicHoliday" Width="1.5" PointX="0.75" PointY="14.75" />
+        <EntityTypeShape EntityType="PRODModel.DiagnosisFHN" Width="1.5" PointX="14.375" PointY="18.875" />
+        <EntityTypeShape EntityType="PRODModel.DiagnosisFHNMap" Width="1.5" PointX="16.625" PointY="19" />
+        <EntityTypeShape EntityType="PRODModel.DrugFHN" Width="1.5" PointX="16.375" PointY="14" />
+        <EntityTypeShape EntityType="PRODModel.DrugFHNMap" Width="1.5" PointX="18.625" PointY="14.5" />
+        <EntityTypeShape EntityType="PRODModel.ProcedureFHN" Width="1.5" PointX="9.375" PointY="17" />
+        <EntityTypeShape EntityType="PRODModel.ProcedureFHNMap" Width="1.5" PointX="11.625" PointY="17.25" />
+        <AssociationConnector Association="PRODModel.FK_mnc_DiagnosisFHNMap_FHNID" />
+        <AssociationConnector Association="PRODModel.FK_mnc_DrugFHNMap_FHNID" />
+        <AssociationConnector Association="PRODModel.FK_mnc_ProcedureFHNMap_FHNID" />
+        <EntityTypeShape EntityType="PRODModel.ManagedCareGroup" Width="2.625" PointX="4.625" PointY="3.125" />
+        <EntityTypeShape EntityType="PRODModel.ManagedCareScheme" Width="1.5" PointX="8" PointY="2.75" />
+        <EntityTypeShape EntityType="PRODModel.ManagedCareLogin" Width="1.5" PointX="0.75" PointY="17.75" />
+        <AssociationConnector Association="PRODModel.FK_med_ManagedCareClaim_Scheme" />
+        <AssociationConnector Association="PRODModel.FK_med_REF_ManagedCareScheme_GroupID" />
+        <AssociationConnector Association="PRODModel.FK_med_REF_ManagedCareScheme_Regex_Number" />
+        <AssociationConnector Association="PRODModel.FK_med_REF_ManagedCareScheme_TechDetail_Number" />
+        <EntityTypeShape EntityType="PRODModel.BatchVisitInvoice" Width="1.5" PointX="1.125" PointY="1.375" />
+        <EntityTypeShape EntityType="PRODModel.InvoiceItemEntry" Width="1.5" PointX="7.875" PointY="28.375" />
+        <EntityTypeShape EntityType="PRODModel.InvoicePaymentModeEntry" Width="1.5" PointX="7.875" PointY="24" />
+        <AssociationConnector Association="PRODModel.FK_InvoiceEntry_Invoice" />
+        <AssociationConnector Association="PRODModel.FK_med_ManagedCareClaim_InvoiceULID" />
+        <AssociationConnector Association="PRODModel.FK_Payment_Invoice" />
+        <EntityTypeShape EntityType="PRODModel.Store" Width="1.5" PointX="5.375" PointY="7.75" />
+        <EntityTypeShape EntityType="PRODModel.VisitMedCert" Width="1.5" PointX="5.625" PointY="20.625" />
+        <EntityTypeShape EntityType="PRODModel.Item" Width="1.5" PointX="13.375" PointY="0.75" />
+        <EntityTypeShape EntityType="PRODModel.Customer" Width="1.5" PointX="3.125" PointY="9.375" />
+        <AssociationConnector Association="PRODModel.FK__VisitMedC__Custo__3CE09393" />
+        <AssociationConnector Association="PRODModel.FK_med_ManagedCareClaim_CustomerULID" />
+        <EntityTypeShape EntityType="PRODModel.Visit" Width="1.5" PointX="11.625" PointY="20.25" />
+        <EntityTypeShape EntityType="PRODModel.VisitDiagnosis" Width="1.5" PointX="13.875" PointY="23.375" />
+        <AssociationConnector Association="PRODModel.FK_med_Visit_StoreID" />
+        <AssociationConnector Association="PRODModel.FK_med_BatchVisitInvoice_VisitULID" />
+        <AssociationConnector Association="PRODModel.FK_med_Visit_CustomerULID" />
+        <AssociationConnector Association="PRODModel.FK_med_ManagedCareClaim_VisitULID" />
+        <AssociationConnector Association="PRODModel.FK_med_VisitDiagnosis_VisitULID" />
+        <EntityTypeShape EntityType="PRODModel.REF_Diagnosis" Width="1.5" PointX="19.375" PointY="18" />
+        <AssociationConnector Association="PRODModel.FK_med_VisitDiagnosis_DiagnosisID" />
+        <EntityTypeShape EntityType="PRODModel.VisitItemEntry" Width="1.5" PointX="21.625" PointY="11.125" />
+        <AssociationConnector Association="PRODModel.FK_med_VisitItemEntry_ItemID" />
+        <AssociationConnector Association="PRODModel.FK_med_VisitItemEntry_VisitULID" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

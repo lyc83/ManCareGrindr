@@ -1,0 +1,986 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+  <!-- EF Runtime content -->
+  <edmx:Runtime>
+    <!-- SSDL content -->
+    <edmx:StorageModels>
+    <Schema Namespace="managedcareModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+        <EntityType Name="FHN_Diagnosis">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="Code" Type="nvarchar" MaxLength="255" />
+          <Property Name="Code2" Type="nvarchar" MaxLength="255" />
+          <Property Name="Description" Type="nvarchar(max)" />
+          <Property Name="DiagType" Type="nvarchar" MaxLength="255" />
+        </EntityType>
+        <!--Errors Found During Generation:
+warning 6002: The table/view 'managedcare.dbo.Item_MC_FHN' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
+        <EntityType Name="Item_MC_FHN">
+          <Key>
+            <PropertyRef Name="ID" />
+            <PropertyRef Name="icd10" />
+          </Key>
+          <Property Name="ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="ItemID" Type="int" />
+          <Property Name="FHNID" Type="int" />
+          <Property Name="FHNDrugID" Type="int" />
+          <Property Name="Conversion" Type="decimal" Precision="18" Scale="6" />
+          <Property Name="icd10" Type="nvarchar" MaxLength="10" Nullable="false" />
+        </EntityType>
+        <!--Errors Found During Generation:
+warning 6002: The table/view 'managedcare.dbo.Item_MC_FHN_D' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
+        <EntityType Name="Item_MC_FHN_D">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="DiagCode" Type="nvarchar" MaxLength="10" />
+          <Property Name="FHNID" Type="int" />
+          <Property Name="FHNICD10" Type="nvarchar" MaxLength="10" />
+        </EntityType>
+        <!--Errors Found During Generation:
+warning 6002: The table/view 'managedcare.dbo.Item_MC_FHN_P' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
+        <EntityType Name="Item_MC_FHN_P">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="ItemID" Type="int" />
+          <Property Name="FHNID" Type="int" />
+          <Property Name="FHNServiceID" Type="int" />
+          <Property Name="Conversion" Type="decimal" Precision="18" Scale="6" />
+        </EntityType>
+        <EntityType Name="Item_MC_IHP">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="ItemID" Type="int" />
+          <Property Name="IHPID" Type="int" />
+          <Property Name="IHPDrugID" Type="nvarchar" MaxLength="50" />
+          <Property Name="Conversion" Type="decimal" Precision="18" Scale="6" />
+        </EntityType>
+        <EntityType Name="Item_MC_IHP_D">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="DiagCode" Type="nvarchar" MaxLength="50" />
+          <Property Name="IHPID" Type="int" />
+          <Property Name="IHPCode" Type="nvarchar" MaxLength="50" />
+        </EntityType>
+        <!--Errors Found During Generation:
+warning 6002: The table/view 'managedcare.dbo.Item_MC_MHC' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
+        <EntityType Name="Item_MC_MHC">
+          <Key>
+            <PropertyRef Name="ItemID" />
+            <PropertyRef Name="MHCID" />
+          </Key>
+          <Property Name="ItemID" Type="int" Nullable="false" />
+          <Property Name="MHCID" Type="int" Nullable="false" />
+          <Property Name="Conversion" Type="decimal" Precision="18" Scale="6" />
+        </EntityType>
+        <!--Errors Found During Generation:
+warning 6002: The table/view 'managedcare.dbo.Item_MC_MHC_P' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
+        <EntityType Name="Item_MC_MHC_P">
+          <Key>
+            <PropertyRef Name="ItemID" />
+            <PropertyRef Name="MHCID" />
+            <PropertyRef Name="Conversion" />
+          </Key>
+          <Property Name="ItemID" Type="int" Nullable="false" />
+          <Property Name="MHCID" Type="int" Nullable="false" />
+          <Property Name="Conversion" Type="decimal" Precision="18" Scale="4" Nullable="false" />
+        </EntityType>
+        <!--Errors Found During Generation:
+warning 6002: The table/view 'managedcare.dbo.ManagedCare_LoginClinic' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
+        <EntityType Name="ManagedCare_LoginClinic">
+          <Key>
+            <PropertyRef Name="ID" />
+            <PropertyRef Name="Inactive" />
+          </Key>
+          <Property Name="ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="StoreID" Type="int" />
+          <Property Name="ManagedCareNumber" Type="nvarchar" MaxLength="10" />
+          <Property Name="ManagedCareCode" Type="nvarchar" MaxLength="10" />
+          <Property Name="UserID" Type="nvarchar" MaxLength="50" />
+          <Property Name="ClinicID" Type="nvarchar" MaxLength="50" />
+          <Property Name="Password" Type="nvarchar" MaxLength="50" />
+          <Property Name="Inactive" Type="bit" Nullable="false" />
+        </EntityType>
+        <!--Errors Found During Generation:
+warning 6002: The table/view 'managedcare.dbo.ManagedCare_LoginElements' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
+        <EntityType Name="ManagedCare_LoginElements">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="Number" Type="nvarchar" MaxLength="10" />
+          <Property Name="LoginURL" Type="nvarchar" MaxLength="255" />
+          <Property Name="LoginID" Type="nvarchar" MaxLength="255" />
+          <Property Name="LoginPwd" Type="nvarchar" MaxLength="255" />
+          <Property Name="Login_Sub" Type="nvarchar" MaxLength="255" />
+          <Property Name="NRIC" Type="nvarchar" MaxLength="255" />
+          <Property Name="NRIC_Sub" Type="nvarchar" MaxLength="255" />
+          <Property Name="Name" Type="nvarchar" MaxLength="255" />
+          <Property Name="Name_Sub" Type="nvarchar" MaxLength="255" />
+          <Property Name="MemberID" Type="nvarchar" MaxLength="255" />
+          <Property Name="MemberID_Sub" Type="nvarchar" MaxLength="255" />
+        </EntityType>
+        <EntityType Name="Stores">
+          <Key>
+            <PropertyRef Name="StoreID" />
+          </Key>
+          <Property Name="StoreID" Type="int" Nullable="false" />
+          <Property Name="Inactive" Type="bit" Nullable="false" />
+          <Property Name="LastUpdated" Type="datetime" Nullable="false" />
+          <Property Name="UID" Type="uniqueidentifier" Nullable="false" />
+          <Property Name="StoreType" Type="nvarchar" MaxLength="20" Nullable="false" />
+          <Property Name="Code" Type="nvarchar" MaxLength="50" Nullable="false" />
+          <Property Name="Company" Type="nvarchar" MaxLength="255" />
+          <Property Name="StoreName" Type="nvarchar" MaxLength="255" />
+          <Property Name="InChargeID" Type="int" />
+          <Property Name="InChargeName" Type="nvarchar" MaxLength="255" />
+          <Property Name="BlockHouseNo" Type="nvarchar" MaxLength="20" />
+          <Property Name="UnitNo" Type="nvarchar" MaxLength="20" />
+          <Property Name="Address1" Type="nvarchar" MaxLength="255" />
+          <Property Name="Address2" Type="nvarchar" MaxLength="255" />
+          <Property Name="City" Type="nvarchar" MaxLength="50" />
+          <Property Name="StateProvince" Type="nvarchar" MaxLength="50" />
+          <Property Name="Country" Type="nvarchar" MaxLength="50" />
+          <Property Name="PostalCode" Type="nvarchar" MaxLength="20" />
+          <Property Name="Phone" Type="nvarchar" MaxLength="20" />
+          <Property Name="Fax" Type="nvarchar" MaxLength="20" />
+          <Property Name="Email" Type="nvarchar" MaxLength="255" />
+          <Property Name="IPAddressExt" Type="nvarchar" MaxLength="255" />
+          <Property Name="IPAddress" Type="nvarchar" MaxLength="255" />
+          <Property Name="PortNo" Type="nvarchar" MaxLength="50" />
+          <Property Name="DBCatalog" Type="nvarchar" MaxLength="255" />
+          <Property Name="DBUserID" Type="nvarchar" MaxLength="255" />
+          <Property Name="DBPwd" Type="nvarchar" MaxLength="255" />
+          <Property Name="DBBridgeCatalog" Type="nvarchar" MaxLength="255" Nullable="false" />
+          <Property Name="DBBridgeUserID" Type="nvarchar" MaxLength="255" Nullable="false" />
+          <Property Name="DBBridgePwd" Type="nvarchar" MaxLength="255" Nullable="false" />
+          <Property Name="DBLogin" Type="nvarchar" MaxLength="50" />
+          <Property Name="DBPassword" Type="nvarchar" MaxLength="50" />
+          <Property Name="DBName" Type="nvarchar" MaxLength="50" />
+          <Property Name="PCNO_Prefix" Type="nvarchar" MaxLength="10" />
+          <Property Name="MCRNo" Type="nvarchar" MaxLength="20" Nullable="false" />
+          <Property Name="BIZReg" Type="nvarchar" MaxLength="50" />
+          <Property Name="UEN" Type="nvarchar" MaxLength="20" Nullable="false" />
+          <Property Name="HECode" Type="nvarchar" MaxLength="20" Nullable="false" />
+          <Property Name="GPNRIC" Type="nvarchar" MaxLength="20" Nullable="false" />
+          <Property Name="HazeSubsidy" Type="bit" Nullable="false" />
+          <Property Name="ManagedCare" Type="bit" Nullable="false" />
+          <Property Name="Prefix_SO" Type="nvarchar" MaxLength="15" />
+          <Property Name="Prefix_PO" Type="nvarchar" MaxLength="15" />
+          <Property Name="Prefix_DO" Type="nvarchar" MaxLength="15" />
+          <Property Name="Prefix_INV" Type="nvarchar" MaxLength="15" />
+          <Property Name="Bank_Name" Type="nvarchar" MaxLength="50" />
+          <Property Name="Bank_ACNo" Type="nvarchar" MaxLength="50" />
+          <Property Name="Bank_Beneficiary" Type="nvarchar" MaxLength="50" />
+          <Property Name="Latitude" Type="decimal" Precision="18" Scale="11" Nullable="false" />
+          <Property Name="Longitude" Type="decimal" Precision="18" Scale="11" Nullable="false" />
+          <Property Name="Area" Type="decimal" Precision="18" Scale="2" Nullable="false" />
+          <Property Name="TaxRate" Type="decimal" Precision="18" Scale="2" Nullable="false" />
+          <Property Name="DefaultCurrencyCode" Type="nvarchar" MaxLength="50" Nullable="false" />
+          <Property Name="TNC" Type="nvarchar(max)" />
+          <Property Name="LastHQSync" Type="datetime" />
+          <Property Name="IsUpdating" Type="bit" Nullable="false" />
+          <Property Name="HQID" Type="int" />
+          <Property Name="HospitalCode" Type="nvarchar" MaxLength="10" Nullable="false" />
+          <Property Name="CHAS_AutoSubmission" Type="bit" Nullable="false" />
+          <Property Name="SFL_AutoSubmission" Type="bit" Nullable="false" />
+          <Property Name="IsCDMPPlus" Type="bit" Nullable="false" />
+          <Property Name="MS_HECode" Type="nvarchar" MaxLength="20" Nullable="false" />
+          <Property Name="IsSignatureEnabled" Type="bit" Nullable="false" />
+          <Property Name="MS_AutoSubmission" Type="bit" Nullable="false" />
+          <Property Name="AccSubsidy" Type="bit" />
+          <Property Name="IsCHAS" Type="bit" />
+          <Property Name="AccSubTier1Rate" Type="decimal" Precision="19" Scale="2" />
+          <Property Name="AccSubTier2Rate" Type="decimal" Precision="19" Scale="2" />
+          <Property Name="HasTele" Type="bit" Nullable="false" />
+          <Property Name="IsCHAS_AutoCheckBalance" Type="bit" Nullable="false" />
+          <Property Name="IsSFL_AutoCheckBalance" Type="bit" Nullable="false" />
+          <Property Name="IsMedisave_AutoCheckBalance" Type="bit" Nullable="false" />
+          <Property Name="StoreOnTele" Type="bit" Nullable="false" />
+          <Property Name="StoreIsSolo" Type="bit" Nullable="false" />
+          <Property Name="FluSubsidy" Type="bit" Nullable="false" />
+          <Property Name="IsVaccinationCentre" Type="bit" Nullable="false" />
+          <Property Name="TimeStamp_Put" Type="datetime" />
+          <Property Name="TimeStamp_Ingest" Type="datetime" />
+          <Property Name="TimeStamp_Digest" Type="datetime" />
+          <Property Name="Timestamp_Process" Type="datetime" />
+          <Property Name="isPartOfEverywhere" Type="bit" Nullable="false" />
+          <Property Name="X509CertName" Type="nvarchar" MaxLength="100" />
+          <Property Name="X509CertPass" Type="nvarchar" MaxLength="100" />
+          <Property Name="EncryptedConnString" Type="nvarchar(max)" />
+          <Property Name="MOHClinicCode" Type="nvarchar" MaxLength="50" Nullable="false" />
+          <Property Name="TemperatureLogger" Type="bit" Nullable="false" />
+          <Property Name="AutoManagedCare" Type="bit" Nullable="false" />
+        </EntityType>
+        <Function Name="get_Claims" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="mcn" Type="nvarchar" Mode="In" />
+          <Parameter Name="sid" Type="int" Mode="In" />
+          <Parameter Name="yr" Type="int" Mode="In" />
+          <Parameter Name="mth" Type="int" Mode="In" />
+        </Function>
+        <Function Name="get_Diagnosis" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="mcg" Type="int" Mode="In" />
+          <Parameter Name="sID" Type="int" Mode="In" />
+          <Parameter Name="aid" Type="int" Mode="In" />
+        </Function>
+        <Function Name="get_Transaction" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="mcg" Type="int" Mode="In" />
+          <Parameter Name="sid" Type="int" Mode="In" />
+          <Parameter Name="txn" Type="int" Mode="In" />
+          <Parameter Name="debug" Type="bit" Mode="In" />
+        </Function>
+        <Function Name="set_ClaimDone" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="sid" Type="int" Mode="In" />
+          <Parameter Name="id" Type="int" Mode="In" />
+          <Parameter Name="ca" Type="money" Mode="In" />
+          <Parameter Name="vn" Type="nvarchar" Mode="In" />
+          <Parameter Name="rem" Type="nvarchar(max)" Mode="In" />
+        </Function>
+        <Function Name="set_ClaimNotDone" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="sid" Type="int" Mode="In" />
+          <Parameter Name="id" Type="int" Mode="In" />
+          <Parameter Name="rem" Type="nvarchar" Mode="In" />
+        </Function>
+        <Function Name="set_ClaimScheme" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+          <Parameter Name="sid" Type="int" Mode="In" />
+          <Parameter Name="id" Type="int" Mode="In" />
+          <Parameter Name="mcnToChangeTo" Type="nvarchar" Mode="In" />
+        </Function>
+        <EntityContainer Name="managedcareModelStoreContainer">
+          <EntitySet Name="FHN_Diagnosis" EntityType="Self.FHN_Diagnosis" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Item_MC_IHP" EntityType="Self.Item_MC_IHP" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Item_MC_IHP_D" EntityType="Self.Item_MC_IHP_D" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Stores" EntityType="Self.Stores" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Item_MC_FHN" EntityType="Self.Item_MC_FHN" store:Type="Tables" store:Schema="dbo">
+            <DefiningQuery>SELECT 
+    [Item_MC_FHN].[ID] AS [ID], 
+    [Item_MC_FHN].[ItemID] AS [ItemID], 
+    [Item_MC_FHN].[FHNID] AS [FHNID], 
+    [Item_MC_FHN].[FHNDrugID] AS [FHNDrugID], 
+    [Item_MC_FHN].[Conversion] AS [Conversion], 
+    [Item_MC_FHN].[icd10] AS [icd10]
+    FROM [dbo].[Item_MC_FHN] AS [Item_MC_FHN]</DefiningQuery>
+          </EntitySet>
+          <EntitySet Name="Item_MC_FHN_D" EntityType="Self.Item_MC_FHN_D" store:Type="Tables" store:Schema="dbo">
+            <DefiningQuery>SELECT 
+    [Item_MC_FHN_D].[ID] AS [ID], 
+    [Item_MC_FHN_D].[DiagCode] AS [DiagCode], 
+    [Item_MC_FHN_D].[FHNID] AS [FHNID], 
+    [Item_MC_FHN_D].[FHNICD10] AS [FHNICD10]
+    FROM [dbo].[Item_MC_FHN_D] AS [Item_MC_FHN_D]</DefiningQuery>
+          </EntitySet>
+          <EntitySet Name="Item_MC_FHN_P" EntityType="Self.Item_MC_FHN_P" store:Type="Tables" store:Schema="dbo">
+            <DefiningQuery>SELECT 
+    [Item_MC_FHN_P].[ID] AS [ID], 
+    [Item_MC_FHN_P].[ItemID] AS [ItemID], 
+    [Item_MC_FHN_P].[FHNID] AS [FHNID], 
+    [Item_MC_FHN_P].[FHNServiceID] AS [FHNServiceID], 
+    [Item_MC_FHN_P].[Conversion] AS [Conversion]
+    FROM [dbo].[Item_MC_FHN_P] AS [Item_MC_FHN_P]</DefiningQuery>
+          </EntitySet>
+          <EntitySet Name="Item_MC_MHC" EntityType="Self.Item_MC_MHC" store:Type="Tables" store:Schema="dbo">
+            <DefiningQuery>SELECT 
+    [Item_MC_MHC].[ItemID] AS [ItemID], 
+    [Item_MC_MHC].[MHCID] AS [MHCID], 
+    [Item_MC_MHC].[Conversion] AS [Conversion]
+    FROM [dbo].[Item_MC_MHC] AS [Item_MC_MHC]</DefiningQuery>
+          </EntitySet>
+          <EntitySet Name="Item_MC_MHC_P" EntityType="Self.Item_MC_MHC_P" store:Type="Tables" store:Schema="dbo">
+            <DefiningQuery>SELECT 
+    [Item_MC_MHC_P].[ItemID] AS [ItemID], 
+    [Item_MC_MHC_P].[MHCID] AS [MHCID], 
+    [Item_MC_MHC_P].[Conversion] AS [Conversion]
+    FROM [dbo].[Item_MC_MHC_P] AS [Item_MC_MHC_P]</DefiningQuery>
+          </EntitySet>
+          <EntitySet Name="ManagedCare_LoginClinic" EntityType="Self.ManagedCare_LoginClinic" store:Type="Tables" store:Schema="dbo">
+            <DefiningQuery>SELECT 
+    [ManagedCare_LoginClinic].[ID] AS [ID], 
+    [ManagedCare_LoginClinic].[StoreID] AS [StoreID], 
+    [ManagedCare_LoginClinic].[ManagedCareNumber] AS [ManagedCareNumber], 
+    [ManagedCare_LoginClinic].[ManagedCareCode] AS [ManagedCareCode], 
+    [ManagedCare_LoginClinic].[UserID] AS [UserID], 
+    [ManagedCare_LoginClinic].[ClinicID] AS [ClinicID], 
+    [ManagedCare_LoginClinic].[Password] AS [Password], 
+    [ManagedCare_LoginClinic].[Inactive] AS [Inactive]
+    FROM [dbo].[ManagedCare_LoginClinic] AS [ManagedCare_LoginClinic]</DefiningQuery>
+          </EntitySet>
+          <EntitySet Name="ManagedCare_LoginElements" EntityType="Self.ManagedCare_LoginElements" store:Type="Tables" store:Schema="dbo">
+            <DefiningQuery>SELECT 
+    [ManagedCare_LoginElements].[ID] AS [ID], 
+    [ManagedCare_LoginElements].[Number] AS [Number], 
+    [ManagedCare_LoginElements].[LoginURL] AS [LoginURL], 
+    [ManagedCare_LoginElements].[LoginID] AS [LoginID], 
+    [ManagedCare_LoginElements].[LoginPwd] AS [LoginPwd], 
+    [ManagedCare_LoginElements].[Login_Sub] AS [Login_Sub], 
+    [ManagedCare_LoginElements].[NRIC] AS [NRIC], 
+    [ManagedCare_LoginElements].[NRIC_Sub] AS [NRIC_Sub], 
+    [ManagedCare_LoginElements].[Name] AS [Name], 
+    [ManagedCare_LoginElements].[Name_Sub] AS [Name_Sub], 
+    [ManagedCare_LoginElements].[MemberID] AS [MemberID], 
+    [ManagedCare_LoginElements].[MemberID_Sub] AS [MemberID_Sub]
+    FROM [dbo].[ManagedCare_LoginElements] AS [ManagedCare_LoginElements]</DefiningQuery>
+          </EntitySet>
+        </EntityContainer>
+      </Schema></edmx:StorageModels>
+    <!-- CSDL content -->
+    <edmx:ConceptualModels>
+      <Schema Namespace="managedcareModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
+        <EntityType Name="Item_MC_IHP">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="ItemID" Type="Int32" />
+          <Property Name="IHPID" Type="Int32" />
+          <Property Name="IHPDrugID" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="Conversion" Type="Decimal" Precision="18" Scale="6" />
+        </EntityType>
+        <EntityType Name="Item_MC_IHP_D">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="DiagCode" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="IHPID" Type="Int32" />
+          <Property Name="IHPCode" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+        </EntityType>
+        <EntityType Name="Item_MC_FHN">
+          <Key>
+            <PropertyRef Name="ID" />
+            <PropertyRef Name="icd10" />
+          </Key>
+          <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="ItemID" Type="Int32" />
+          <Property Name="FHNID" Type="Int32" />
+          <Property Name="FHNDrugID" Type="Int32" />
+          <Property Name="Conversion" Type="Decimal" Precision="18" Scale="6" />
+          <Property Name="icd10" Type="String" MaxLength="10" FixedLength="false" Unicode="true" Nullable="false" />
+        </EntityType>
+        <EntityType Name="Item_MC_FHN_D">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="DiagCode" Type="String" MaxLength="10" FixedLength="false" Unicode="true" />
+          <Property Name="FHNID" Type="Int32" />
+          <Property Name="FHNICD10" Type="String" MaxLength="10" FixedLength="false" Unicode="true" />
+        </EntityType>
+        <EntityType Name="Item_MC_FHN_P">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="ItemID" Type="Int32" />
+          <Property Name="FHNID" Type="Int32" />
+          <Property Name="FHNServiceID" Type="Int32" />
+          <Property Name="Conversion" Type="Decimal" Precision="18" Scale="6" />
+        </EntityType>
+        <EntityType Name="Item_MC_MHC">
+          <Key>
+            <PropertyRef Name="ItemID" />
+            <PropertyRef Name="MHCID" />
+          </Key>
+          <Property Name="ItemID" Type="Int32" Nullable="false" />
+          <Property Name="MHCID" Type="Int32" Nullable="false" />
+          <Property Name="Conversion" Type="Decimal" Precision="18" Scale="6" />
+        </EntityType>
+        <EntityType Name="Item_MC_MHC_P">
+          <Key>
+            <PropertyRef Name="ItemID" />
+            <PropertyRef Name="MHCID" />
+            <PropertyRef Name="Conversion" />
+          </Key>
+          <Property Name="ItemID" Type="Int32" Nullable="false" />
+          <Property Name="MHCID" Type="Int32" Nullable="false" />
+          <Property Name="Conversion" Type="Decimal" Nullable="false" Precision="18" Scale="4" />
+        </EntityType>
+        <EntityContainer Name="managedcareEntities" annotation:LazyLoadingEnabled="true">
+          <EntitySet Name="Item_MC_IHP" EntityType="Self.Item_MC_IHP" />
+          <EntitySet Name="Item_MC_IHP_D" EntityType="Self.Item_MC_IHP_D" />
+          <EntitySet Name="Item_MC_FHN" EntityType="Self.Item_MC_FHN" />
+          <EntitySet Name="Item_MC_FHN_D" EntityType="Self.Item_MC_FHN_D" />
+          <EntitySet Name="Item_MC_FHN_P" EntityType="Self.Item_MC_FHN_P" />
+          <EntitySet Name="Item_MC_MHC" EntityType="Self.Item_MC_MHC" />
+          <EntitySet Name="Item_MC_MHC_P" EntityType="Self.Item_MC_MHC_P" />
+          <FunctionImport Name="get_Diagnosis" ReturnType="Collection(managedcareModel.ClaimDx)">
+            <Parameter Name="mcg" Mode="In" Type="Int32" />
+            <Parameter Name="sID" Mode="In" Type="Int32" />
+            <Parameter Name="aid" Mode="In" Type="Int32" />
+          </FunctionImport>
+          <FunctionImport Name="get_Transaction" ReturnType="Collection(managedcareModel.ClaimTxe)">
+            <Parameter Name="mcg" Mode="In" Type="Int32" />
+            <Parameter Name="sid" Mode="In" Type="Int32" />
+            <Parameter Name="txn" Mode="In" Type="Int32" />
+            <Parameter Name="debug" Mode="In" Type="Boolean" />
+          </FunctionImport>
+          <EntitySet Name="LoginClinics" EntityType="managedcareModel.LoginClinic" />
+          <EntitySet Name="LoginElements" EntityType="managedcareModel.LoginElement" />
+          <EntitySet Name="Stores" EntityType="managedcareModel.Store" />
+          <FunctionImport Name="get_Claims" ReturnType="Collection(managedcareModel.Claim)">
+            <Parameter Name="mcn" Mode="In" Type="String" />
+            <Parameter Name="sid" Mode="In" Type="Int32" />
+            <Parameter Name="yr" Mode="In" Type="Int32" />
+            <Parameter Name="mth" Mode="In" Type="Int32" />
+          </FunctionImport>
+          <FunctionImport Name="set_ClaimNotDone">
+            <Parameter Name="sid" Mode="In" Type="Int32" />
+            <Parameter Name="id" Mode="In" Type="Int32" />
+            <Parameter Name="rem" Mode="In" Type="String" />
+          </FunctionImport>
+          <FunctionImport Name="set_ClaimScheme">
+            <Parameter Name="sid" Mode="In" Type="Int32" />
+            <Parameter Name="id" Mode="In" Type="Int32" />
+            <Parameter Name="mcnToChangeTo" Mode="In" Type="String" />
+          </FunctionImport>
+          <FunctionImport Name="set_ClaimDone">
+            <Parameter Name="sid" Mode="In" Type="Int32" />
+            <Parameter Name="id" Mode="In" Type="Int32" />
+            <Parameter Name="ca" Mode="In" Type="Decimal" />
+            <Parameter Name="vn" Mode="In" Type="String" />
+            <Parameter Name="rem" Mode="In" Type="String" />
+          </FunctionImport>
+          <EntitySet Name="FHN_Diagnosis" EntityType="managedcareModel.FHN_Diagnosis" />
+        </EntityContainer>
+        <ComplexType Name="ClaimDx">
+          <Property Type="String" Name="DiagnosisCode" Nullable="true" MaxLength="255" />
+          <Property Type="Int32" Name="ID" Nullable="true" />
+          <Property Type="String" Name="Code" Nullable="true" MaxLength="100" />
+          <Property Type="String" Name="Code2" Nullable="true" MaxLength="100" />
+          <Property Type="String" Name="Description" Nullable="true" />
+          <Property Type="String" Name="DiagType" Nullable="true" MaxLength="100" />
+        </ComplexType>
+        <ComplexType Name="ClaimTxe">
+          <Property Type="Int32" Name="ItemType" Nullable="true" />
+          <Property Type="Int32" Name="ID" Nullable="true" />
+          <Property Type="String" Name="ItemCode" Nullable="true" MaxLength="255" />
+          <Property Type="String" Name="ItemName" Nullable="true" />
+          <Property Type="Decimal" Name="Price" Nullable="true" Precision="18" Scale="4" />
+          <Property Type="Int32" Name="Quantity" Nullable="true" />
+          <Property Type="Decimal" Name="Conversion" Nullable="true" Precision="18" Scale="4" />
+          <Property Type="Int32" Name="mcID" Nullable="true" />
+          <Property Type="String" Name="mcCode" Nullable="true" MaxLength="100" />
+          <Property Type="String" Name="mcName" Nullable="true" />
+          <Property Type="String" Name="mcUOM" Nullable="true" MaxLength="100" />
+          <Property Type="Decimal" Name="mcUnitPrice" Nullable="true" Precision="18" Scale="4" />
+          <Property Type="Decimal" Name="mcMaxPrice" Nullable="true" Precision="18" Scale="4" />
+          <Property Type="Decimal" Name="mcMinPrice" Nullable="true" Precision="18" Scale="4" />
+          <Property Type="Decimal" Name="mcMaxQty" Nullable="true" Precision="18" Scale="4" />
+          <Property Type="String" Name="mcCustom1" Nullable="true" MaxLength="100" />
+          <Property Type="String" Name="mcCustom2" Nullable="true" MaxLength="100" />
+        </ComplexType>
+        <EntityType Name="LoginClinic">
+          <Key>
+            <PropertyRef Name="ID" />
+            <PropertyRef Name="Inactive" />
+          </Key>
+          <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="StoreID" Type="Int32" />
+          <Property Name="ManagedCareNumber" Type="String" MaxLength="10" FixedLength="false" Unicode="true" />
+          <Property Name="ManagedCareCode" Type="String" MaxLength="10" FixedLength="false" Unicode="true" />
+          <Property Name="UserID" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="ClinicID" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="Password" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="Inactive" Type="Boolean" Nullable="false" />
+        </EntityType>
+        <EntityType Name="LoginElement">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="Number" Type="String" MaxLength="10" FixedLength="false" Unicode="true" />
+          <Property Name="LoginURL" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="LoginID" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="LoginPwd" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="Login_Sub" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="NRIC" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="NRIC_Sub" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="Name" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="Name_Sub" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="MemberID" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="MemberID_Sub" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+        </EntityType>
+        <EntityType Name="Store">
+          <Key>
+            <PropertyRef Name="StoreID" />
+          </Key>
+          <Property Name="StoreID" Type="Int32" Nullable="false" />
+          <Property Name="Inactive" Type="Boolean" Nullable="false" />
+          <Property Name="LastUpdated" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="UID" Type="Guid" Nullable="false" />
+          <Property Name="StoreType" Type="String" Nullable="false" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="Code" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="Company" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="StoreName" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="InChargeID" Type="Int32" />
+          <Property Name="InChargeName" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="BlockHouseNo" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="UnitNo" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="Address1" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="Address2" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="City" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="StateProvince" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="Country" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="PostalCode" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="Phone" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="Fax" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="Email" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="IPAddressExt" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="IPAddress" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="PortNo" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="DBCatalog" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="DBUserID" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="DBPwd" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="DBBridgeCatalog" Type="String" Nullable="false" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="DBBridgeUserID" Type="String" Nullable="false" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="DBBridgePwd" Type="String" Nullable="false" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="DBLogin" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="DBPassword" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="DBName" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="PCNO_Prefix" Type="String" MaxLength="10" FixedLength="false" Unicode="true" />
+          <Property Name="MCRNo" Type="String" Nullable="false" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="BIZReg" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="UEN" Type="String" Nullable="false" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="HECode" Type="String" Nullable="false" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="GPNRIC" Type="String" Nullable="false" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="HazeSubsidy" Type="Boolean" Nullable="false" />
+          <Property Name="ManagedCare" Type="Boolean" Nullable="false" />
+          <Property Name="Prefix_SO" Type="String" MaxLength="15" FixedLength="false" Unicode="true" />
+          <Property Name="Prefix_PO" Type="String" MaxLength="15" FixedLength="false" Unicode="true" />
+          <Property Name="Prefix_DO" Type="String" MaxLength="15" FixedLength="false" Unicode="true" />
+          <Property Name="Prefix_INV" Type="String" MaxLength="15" FixedLength="false" Unicode="true" />
+          <Property Name="Bank_Name" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="Bank_ACNo" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="Bank_Beneficiary" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="Latitude" Type="Decimal" Nullable="false" Precision="18" Scale="11" />
+          <Property Name="Longitude" Type="Decimal" Nullable="false" Precision="18" Scale="11" />
+          <Property Name="Area" Type="Decimal" Nullable="false" Precision="18" Scale="2" />
+          <Property Name="TaxRate" Type="Decimal" Nullable="false" Precision="18" Scale="2" />
+          <Property Name="DefaultCurrencyCode" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="TNC" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="LastHQSync" Type="DateTime" Precision="3" />
+          <Property Name="IsUpdating" Type="Boolean" Nullable="false" />
+          <Property Name="HQID" Type="Int32" />
+          <Property Name="HospitalCode" Type="String" Nullable="false" MaxLength="10" FixedLength="false" Unicode="true" />
+          <Property Name="CHAS_AutoSubmission" Type="Boolean" Nullable="false" />
+          <Property Name="SFL_AutoSubmission" Type="Boolean" Nullable="false" />
+          <Property Name="IsCDMPPlus" Type="Boolean" Nullable="false" />
+          <Property Name="MS_HECode" Type="String" Nullable="false" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="IsSignatureEnabled" Type="Boolean" Nullable="false" />
+          <Property Name="MS_AutoSubmission" Type="Boolean" Nullable="false" />
+          <Property Name="AccSubsidy" Type="Boolean" />
+          <Property Name="IsCHAS" Type="Boolean" />
+          <Property Name="AccSubTier1Rate" Type="Decimal" Precision="19" Scale="2" />
+          <Property Name="AccSubTier2Rate" Type="Decimal" Precision="19" Scale="2" />
+          <Property Name="HasTele" Type="Boolean" Nullable="false" />
+          <Property Name="IsCHAS_AutoCheckBalance" Type="Boolean" Nullable="false" />
+          <Property Name="IsSFL_AutoCheckBalance" Type="Boolean" Nullable="false" />
+          <Property Name="IsMedisave_AutoCheckBalance" Type="Boolean" Nullable="false" />
+          <Property Name="StoreOnTele" Type="Boolean" Nullable="false" />
+          <Property Name="StoreIsSolo" Type="Boolean" Nullable="false" />
+          <Property Name="FluSubsidy" Type="Boolean" Nullable="false" />
+          <Property Name="IsVaccinationCentre" Type="Boolean" Nullable="false" />
+          <Property Name="TimeStamp_Put" Type="DateTime" Precision="3" />
+          <Property Name="TimeStamp_Ingest" Type="DateTime" Precision="3" />
+          <Property Name="TimeStamp_Digest" Type="DateTime" Precision="3" />
+          <Property Name="Timestamp_Process" Type="DateTime" Precision="3" />
+          <Property Name="isPartOfEverywhere" Type="Boolean" Nullable="false" />
+          <Property Name="X509CertName" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="X509CertPass" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="EncryptedConnString" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="MOHClinicCode" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="TemperatureLogger" Type="Boolean" Nullable="false" />
+          <Property Name="AutoManagedCare" Type="Boolean" Nullable="false" />
+        </EntityType>
+        <ComplexType Name="Claim">
+          <Property Type="Int32" Name="ID" Nullable="false" />
+          <Property Type="Int32" Name="HQID" Nullable="false" />
+          <Property Type="Int32" Name="StoreID" Nullable="false" />
+          <Property Type="DateTime" Name="LastUpdated" Nullable="false" Precision="23" />
+          <Property Type="Boolean" Name="IsUpdating" Nullable="false" />
+          <Property Type="DateTime" Name="LastHQSync" Nullable="true" Precision="23" />
+          <Property Type="Boolean" Name="Inactive" Nullable="false" />
+          <Property Type="Guid" Name="UID" Nullable="false" />
+          <Property Type="DateTime" Name="DateCreated" Nullable="false" Precision="23" />
+          <Property Type="Int32" Name="CustomerID" Nullable="false" />
+          <Property Type="String" Name="CustomerName" Nullable="false" MaxLength="255" />
+          <Property Type="String" Name="NRIC" Nullable="false" MaxLength="20" />
+          <Property Type="String" Name="HPNum" Nullable="false" MaxLength="20" />
+          <Property Type="Int32" Name="AppointmentID" Nullable="false" />
+          <Property Type="Int32" Name="TransactionNumber" Nullable="false" />
+          <Property Type="DateTime" Name="dTime" Nullable="false" Precision="23" />
+          <Property Type="String" Name="ManagedCareCode" Nullable="false" MaxLength="50" />
+          <Property Type="String" Name="Diagnosis" Nullable="false" />
+          <Property Type="String" Name="DispenseEntry" Nullable="false" />
+          <Property Type="String" Name="MCDate" Nullable="false" MaxLength="50" />
+          <Property Type="Decimal" Name="TheorBill" Nullable="false" Precision="18" Scale="2" />
+          <Property Type="Boolean" Name="IsClaim" Nullable="false" />
+          <Property Type="DateTime" Name="ClaimDate" Nullable="true" Precision="23" />
+          <Property Type="Decimal" Name="ClaimAmount" Nullable="false" Precision="18" Scale="2" />
+          <Property Type="String" Name="ClaimRemarks" Nullable="false" />
+          <Property Type="Int32" Name="ClaimByID" Nullable="false" />
+          <Property Type="String" Name="ClaimByCode" Nullable="false" MaxLength="10" />
+          <Property Type="Boolean" Name="IsPaid" Nullable="false" />
+          <Property Type="Decimal" Name="PaymentAmount" Nullable="false" Precision="18" Scale="2" />
+          <Property Type="DateTime" Name="PaymentDate" Nullable="true" Precision="23" />
+          <Property Type="Int32" Name="PaidByID" Nullable="false" />
+          <Property Type="String" Name="PaidByCode" Nullable="true" MaxLength="50" />
+          <Property Type="Int32" Name="ManagedCareID" Nullable="false" />
+          <Property Type="String" Name="ManagedCareNumber" Nullable="false" MaxLength="50" />
+          <Property Type="String" Name="ReferralNumber" Nullable="false" MaxLength="20" />
+          <Property Type="String" Name="MemberID" Nullable="false" MaxLength="100" />
+          <Property Type="String" Name="CompanyName" Nullable="false" MaxLength="200" />
+          <Property Type="Int32" Name="SignatureID" Nullable="false" />
+          <Property Type="String" Name="ManagedCareVisitID" Nullable="false" MaxLength="50" />
+          <Property Type="Decimal" Name="Amount" Nullable="false" Precision="18" Scale="2" />
+          <Property Type="DateTime" Name="AdminFactorDate" Nullable="true" Precision="23" />
+          <Property Type="Decimal" Name="AdminFactorUsed" Nullable="true" Precision="19" Scale="6" />
+          <Property Type="Decimal" Name="PredAdminFee" Nullable="true" Precision="19" Scale="2" />
+          <Property Type="Int32" Name="PaymentClaimID" Nullable="true" />
+          <Property Type="Guid" Name="UIDCustomer" Nullable="false" />
+        </ComplexType>
+        <EntityType Name="FHN_Diagnosis">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="Code" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="Code2" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="Description" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="DiagType" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+        </EntityType>
+      </Schema>
+    </edmx:ConceptualModels>
+    <!-- C-S mapping content -->
+    <edmx:Mappings>
+      <Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
+        <EntityContainerMapping StorageEntityContainer="managedcareModelStoreContainer" CdmEntityContainer="managedcareEntities">
+          <EntitySetMapping Name="Item_MC_IHP">
+            <EntityTypeMapping TypeName="managedcareModel.Item_MC_IHP">
+              <MappingFragment StoreEntitySet="Item_MC_IHP">
+                <ScalarProperty Name="ID" ColumnName="ID" />
+                <ScalarProperty Name="ItemID" ColumnName="ItemID" />
+                <ScalarProperty Name="IHPID" ColumnName="IHPID" />
+                <ScalarProperty Name="IHPDrugID" ColumnName="IHPDrugID" />
+                <ScalarProperty Name="Conversion" ColumnName="Conversion" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Item_MC_IHP_D">
+            <EntityTypeMapping TypeName="managedcareModel.Item_MC_IHP_D">
+              <MappingFragment StoreEntitySet="Item_MC_IHP_D">
+                <ScalarProperty Name="ID" ColumnName="ID" />
+                <ScalarProperty Name="DiagCode" ColumnName="DiagCode" />
+                <ScalarProperty Name="IHPID" ColumnName="IHPID" />
+                <ScalarProperty Name="IHPCode" ColumnName="IHPCode" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Item_MC_FHN">
+            <EntityTypeMapping TypeName="managedcareModel.Item_MC_FHN">
+              <MappingFragment StoreEntitySet="Item_MC_FHN">
+                <ScalarProperty Name="ID" ColumnName="ID" />
+                <ScalarProperty Name="ItemID" ColumnName="ItemID" />
+                <ScalarProperty Name="FHNID" ColumnName="FHNID" />
+                <ScalarProperty Name="FHNDrugID" ColumnName="FHNDrugID" />
+                <ScalarProperty Name="Conversion" ColumnName="Conversion" />
+                <ScalarProperty Name="icd10" ColumnName="icd10" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Item_MC_FHN_D">
+            <EntityTypeMapping TypeName="managedcareModel.Item_MC_FHN_D">
+              <MappingFragment StoreEntitySet="Item_MC_FHN_D">
+                <ScalarProperty Name="ID" ColumnName="ID" />
+                <ScalarProperty Name="DiagCode" ColumnName="DiagCode" />
+                <ScalarProperty Name="FHNID" ColumnName="FHNID" />
+                <ScalarProperty Name="FHNICD10" ColumnName="FHNICD10" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Item_MC_FHN_P">
+            <EntityTypeMapping TypeName="managedcareModel.Item_MC_FHN_P">
+              <MappingFragment StoreEntitySet="Item_MC_FHN_P">
+                <ScalarProperty Name="ID" ColumnName="ID" />
+                <ScalarProperty Name="ItemID" ColumnName="ItemID" />
+                <ScalarProperty Name="FHNID" ColumnName="FHNID" />
+                <ScalarProperty Name="FHNServiceID" ColumnName="FHNServiceID" />
+                <ScalarProperty Name="Conversion" ColumnName="Conversion" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Item_MC_MHC">
+            <EntityTypeMapping TypeName="managedcareModel.Item_MC_MHC">
+              <MappingFragment StoreEntitySet="Item_MC_MHC">
+                <ScalarProperty Name="ItemID" ColumnName="ItemID" />
+                <ScalarProperty Name="MHCID" ColumnName="MHCID" />
+                <ScalarProperty Name="Conversion" ColumnName="Conversion" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Item_MC_MHC_P">
+            <EntityTypeMapping TypeName="managedcareModel.Item_MC_MHC_P">
+              <MappingFragment StoreEntitySet="Item_MC_MHC_P">
+                <ScalarProperty Name="Conversion" ColumnName="Conversion" />
+                <ScalarProperty Name="ItemID" ColumnName="ItemID" />
+                <ScalarProperty Name="MHCID" ColumnName="MHCID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <FunctionImportMapping FunctionImportName="get_Diagnosis" FunctionName="managedcareModel.Store.get_Diagnosis">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="managedcareModel.ClaimDx">
+                <ScalarProperty Name="DiagnosisCode" ColumnName="DiagnosisCode" />
+                <ScalarProperty Name="ID" ColumnName="ID" />
+                <ScalarProperty Name="Code" ColumnName="Code" />
+                <ScalarProperty Name="Code2" ColumnName="Code2" />
+                <ScalarProperty Name="Description" ColumnName="Description" />
+                <ScalarProperty Name="DiagType" ColumnName="DiagType" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <FunctionImportMapping FunctionImportName="get_Transaction" FunctionName="managedcareModel.Store.get_Transaction">
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="managedcareModel.ClaimTxe">
+                <ScalarProperty Name="ItemType" ColumnName="ItemType" />
+                <ScalarProperty Name="ID" ColumnName="ID" />
+                <ScalarProperty Name="ItemCode" ColumnName="ItemCode" />
+                <ScalarProperty Name="ItemName" ColumnName="ItemName" />
+                <ScalarProperty Name="Price" ColumnName="Price" />
+                <ScalarProperty Name="Quantity" ColumnName="Quantity" />
+                <ScalarProperty Name="Conversion" ColumnName="Conversion" />
+                <ScalarProperty Name="mcID" ColumnName="mcID" />
+                <ScalarProperty Name="mcCode" ColumnName="mcCode" />
+                <ScalarProperty Name="mcName" ColumnName="mcName" />
+                <ScalarProperty Name="mcUOM" ColumnName="mcUOM" />
+                <ScalarProperty Name="mcUnitPrice" ColumnName="mcUnitPrice" />
+                <ScalarProperty Name="mcMaxPrice" ColumnName="mcMaxPrice" />
+                <ScalarProperty Name="mcMinPrice" ColumnName="mcMinPrice" />
+                <ScalarProperty Name="mcMaxQty" ColumnName="mcMaxQty" />
+                <ScalarProperty Name="mcCustom1" ColumnName="mcCustom1" />
+                <ScalarProperty Name="mcCustom2" ColumnName="mcCustom2" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <EntitySetMapping Name="LoginClinics">
+            <EntityTypeMapping TypeName="managedcareModel.LoginClinic">
+              <MappingFragment StoreEntitySet="ManagedCare_LoginClinic">
+                <ScalarProperty Name="Inactive" ColumnName="Inactive" />
+                <ScalarProperty Name="Password" ColumnName="Password" />
+                <ScalarProperty Name="ClinicID" ColumnName="ClinicID" />
+                <ScalarProperty Name="UserID" ColumnName="UserID" />
+                <ScalarProperty Name="ManagedCareCode" ColumnName="ManagedCareCode" />
+                <ScalarProperty Name="ManagedCareNumber" ColumnName="ManagedCareNumber" />
+                <ScalarProperty Name="StoreID" ColumnName="StoreID" />
+                <ScalarProperty Name="ID" ColumnName="ID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="LoginElements">
+            <EntityTypeMapping TypeName="managedcareModel.LoginElement">
+              <MappingFragment StoreEntitySet="ManagedCare_LoginElements">
+                <ScalarProperty Name="MemberID_Sub" ColumnName="MemberID_Sub" />
+                <ScalarProperty Name="MemberID" ColumnName="MemberID" />
+                <ScalarProperty Name="Name_Sub" ColumnName="Name_Sub" />
+                <ScalarProperty Name="Name" ColumnName="Name" />
+                <ScalarProperty Name="NRIC_Sub" ColumnName="NRIC_Sub" />
+                <ScalarProperty Name="NRIC" ColumnName="NRIC" />
+                <ScalarProperty Name="Login_Sub" ColumnName="Login_Sub" />
+                <ScalarProperty Name="LoginPwd" ColumnName="LoginPwd" />
+                <ScalarProperty Name="LoginID" ColumnName="LoginID" />
+                <ScalarProperty Name="LoginURL" ColumnName="LoginURL" />
+                <ScalarProperty Name="Number" ColumnName="Number" />
+                <ScalarProperty Name="ID" ColumnName="ID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Stores">
+            <EntityTypeMapping TypeName="managedcareModel.Store">
+              <MappingFragment StoreEntitySet="Stores">
+                <ScalarProperty Name="AutoManagedCare" ColumnName="AutoManagedCare" />
+                <ScalarProperty Name="TemperatureLogger" ColumnName="TemperatureLogger" />
+                <ScalarProperty Name="MOHClinicCode" ColumnName="MOHClinicCode" />
+                <ScalarProperty Name="EncryptedConnString" ColumnName="EncryptedConnString" />
+                <ScalarProperty Name="X509CertPass" ColumnName="X509CertPass" />
+                <ScalarProperty Name="X509CertName" ColumnName="X509CertName" />
+                <ScalarProperty Name="isPartOfEverywhere" ColumnName="isPartOfEverywhere" />
+                <ScalarProperty Name="Timestamp_Process" ColumnName="Timestamp_Process" />
+                <ScalarProperty Name="TimeStamp_Digest" ColumnName="TimeStamp_Digest" />
+                <ScalarProperty Name="TimeStamp_Ingest" ColumnName="TimeStamp_Ingest" />
+                <ScalarProperty Name="TimeStamp_Put" ColumnName="TimeStamp_Put" />
+                <ScalarProperty Name="IsVaccinationCentre" ColumnName="IsVaccinationCentre" />
+                <ScalarProperty Name="FluSubsidy" ColumnName="FluSubsidy" />
+                <ScalarProperty Name="StoreIsSolo" ColumnName="StoreIsSolo" />
+                <ScalarProperty Name="StoreOnTele" ColumnName="StoreOnTele" />
+                <ScalarProperty Name="IsMedisave_AutoCheckBalance" ColumnName="IsMedisave_AutoCheckBalance" />
+                <ScalarProperty Name="IsSFL_AutoCheckBalance" ColumnName="IsSFL_AutoCheckBalance" />
+                <ScalarProperty Name="IsCHAS_AutoCheckBalance" ColumnName="IsCHAS_AutoCheckBalance" />
+                <ScalarProperty Name="HasTele" ColumnName="HasTele" />
+                <ScalarProperty Name="AccSubTier2Rate" ColumnName="AccSubTier2Rate" />
+                <ScalarProperty Name="AccSubTier1Rate" ColumnName="AccSubTier1Rate" />
+                <ScalarProperty Name="IsCHAS" ColumnName="IsCHAS" />
+                <ScalarProperty Name="AccSubsidy" ColumnName="AccSubsidy" />
+                <ScalarProperty Name="MS_AutoSubmission" ColumnName="MS_AutoSubmission" />
+                <ScalarProperty Name="IsSignatureEnabled" ColumnName="IsSignatureEnabled" />
+                <ScalarProperty Name="MS_HECode" ColumnName="MS_HECode" />
+                <ScalarProperty Name="IsCDMPPlus" ColumnName="IsCDMPPlus" />
+                <ScalarProperty Name="SFL_AutoSubmission" ColumnName="SFL_AutoSubmission" />
+                <ScalarProperty Name="CHAS_AutoSubmission" ColumnName="CHAS_AutoSubmission" />
+                <ScalarProperty Name="HospitalCode" ColumnName="HospitalCode" />
+                <ScalarProperty Name="HQID" ColumnName="HQID" />
+                <ScalarProperty Name="IsUpdating" ColumnName="IsUpdating" />
+                <ScalarProperty Name="LastHQSync" ColumnName="LastHQSync" />
+                <ScalarProperty Name="TNC" ColumnName="TNC" />
+                <ScalarProperty Name="DefaultCurrencyCode" ColumnName="DefaultCurrencyCode" />
+                <ScalarProperty Name="TaxRate" ColumnName="TaxRate" />
+                <ScalarProperty Name="Area" ColumnName="Area" />
+                <ScalarProperty Name="Longitude" ColumnName="Longitude" />
+                <ScalarProperty Name="Latitude" ColumnName="Latitude" />
+                <ScalarProperty Name="Bank_Beneficiary" ColumnName="Bank_Beneficiary" />
+                <ScalarProperty Name="Bank_ACNo" ColumnName="Bank_ACNo" />
+                <ScalarProperty Name="Bank_Name" ColumnName="Bank_Name" />
+                <ScalarProperty Name="Prefix_INV" ColumnName="Prefix_INV" />
+                <ScalarProperty Name="Prefix_DO" ColumnName="Prefix_DO" />
+                <ScalarProperty Name="Prefix_PO" ColumnName="Prefix_PO" />
+                <ScalarProperty Name="Prefix_SO" ColumnName="Prefix_SO" />
+                <ScalarProperty Name="ManagedCare" ColumnName="ManagedCare" />
+                <ScalarProperty Name="HazeSubsidy" ColumnName="HazeSubsidy" />
+                <ScalarProperty Name="GPNRIC" ColumnName="GPNRIC" />
+                <ScalarProperty Name="HECode" ColumnName="HECode" />
+                <ScalarProperty Name="UEN" ColumnName="UEN" />
+                <ScalarProperty Name="BIZReg" ColumnName="BIZReg" />
+                <ScalarProperty Name="MCRNo" ColumnName="MCRNo" />
+                <ScalarProperty Name="PCNO_Prefix" ColumnName="PCNO_Prefix" />
+                <ScalarProperty Name="DBName" ColumnName="DBName" />
+                <ScalarProperty Name="DBPassword" ColumnName="DBPassword" />
+                <ScalarProperty Name="DBLogin" ColumnName="DBLogin" />
+                <ScalarProperty Name="DBBridgePwd" ColumnName="DBBridgePwd" />
+                <ScalarProperty Name="DBBridgeUserID" ColumnName="DBBridgeUserID" />
+                <ScalarProperty Name="DBBridgeCatalog" ColumnName="DBBridgeCatalog" />
+                <ScalarProperty Name="DBPwd" ColumnName="DBPwd" />
+                <ScalarProperty Name="DBUserID" ColumnName="DBUserID" />
+                <ScalarProperty Name="DBCatalog" ColumnName="DBCatalog" />
+                <ScalarProperty Name="PortNo" ColumnName="PortNo" />
+                <ScalarProperty Name="IPAddress" ColumnName="IPAddress" />
+                <ScalarProperty Name="IPAddressExt" ColumnName="IPAddressExt" />
+                <ScalarProperty Name="Email" ColumnName="Email" />
+                <ScalarProperty Name="Fax" ColumnName="Fax" />
+                <ScalarProperty Name="Phone" ColumnName="Phone" />
+                <ScalarProperty Name="PostalCode" ColumnName="PostalCode" />
+                <ScalarProperty Name="Country" ColumnName="Country" />
+                <ScalarProperty Name="StateProvince" ColumnName="StateProvince" />
+                <ScalarProperty Name="City" ColumnName="City" />
+                <ScalarProperty Name="Address2" ColumnName="Address2" />
+                <ScalarProperty Name="Address1" ColumnName="Address1" />
+                <ScalarProperty Name="UnitNo" ColumnName="UnitNo" />
+                <ScalarProperty Name="BlockHouseNo" ColumnName="BlockHouseNo" />
+                <ScalarProperty Name="InChargeName" ColumnName="InChargeName" />
+                <ScalarProperty Name="InChargeID" ColumnName="InChargeID" />
+                <ScalarProperty Name="StoreName" ColumnName="StoreName" />
+                <ScalarProperty Name="Company" ColumnName="Company" />
+                <ScalarProperty Name="Code" ColumnName="Code" />
+                <ScalarProperty Name="StoreType" ColumnName="StoreType" />
+                <ScalarProperty Name="UID" ColumnName="UID" />
+                <ScalarProperty Name="LastUpdated" ColumnName="LastUpdated" />
+                <ScalarProperty Name="Inactive" ColumnName="Inactive" />
+                <ScalarProperty Name="StoreID" ColumnName="StoreID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <FunctionImportMapping FunctionImportName="get_Claims" FunctionName="managedcareModel.Store.get_Claims" >
+            <ResultMapping>
+              <ComplexTypeMapping TypeName="managedcareModel.Claim">
+                <ScalarProperty Name="ID" ColumnName="ID" />
+                <ScalarProperty Name="HQID" ColumnName="HQID" />
+                <ScalarProperty Name="StoreID" ColumnName="StoreID" />
+                <ScalarProperty Name="LastUpdated" ColumnName="LastUpdated" />
+                <ScalarProperty Name="IsUpdating" ColumnName="IsUpdating" />
+                <ScalarProperty Name="LastHQSync" ColumnName="LastHQSync" />
+                <ScalarProperty Name="Inactive" ColumnName="Inactive" />
+                <ScalarProperty Name="UID" ColumnName="UID" />
+                <ScalarProperty Name="DateCreated" ColumnName="DateCreated" />
+                <ScalarProperty Name="CustomerID" ColumnName="CustomerID" />
+                <ScalarProperty Name="CustomerName" ColumnName="CustomerName" />
+                <ScalarProperty Name="NRIC" ColumnName="NRIC" />
+                <ScalarProperty Name="HPNum" ColumnName="HPNum" />
+                <ScalarProperty Name="AppointmentID" ColumnName="AppointmentID" />
+                <ScalarProperty Name="TransactionNumber" ColumnName="TransactionNumber" />
+                <ScalarProperty Name="dTime" ColumnName="dTime" />
+                <ScalarProperty Name="ManagedCareCode" ColumnName="ManagedCareCode" />
+                <ScalarProperty Name="Diagnosis" ColumnName="Diagnosis" />
+                <ScalarProperty Name="DispenseEntry" ColumnName="DispenseEntry" />
+                <ScalarProperty Name="MCDate" ColumnName="MCDate" />
+                <ScalarProperty Name="TheorBill" ColumnName="TheorBill" />
+                <ScalarProperty Name="IsClaim" ColumnName="IsClaim" />
+                <ScalarProperty Name="ClaimDate" ColumnName="ClaimDate" />
+                <ScalarProperty Name="ClaimAmount" ColumnName="ClaimAmount" />
+                <ScalarProperty Name="ClaimRemarks" ColumnName="ClaimRemarks" />
+                <ScalarProperty Name="ClaimByID" ColumnName="ClaimByID" />
+                <ScalarProperty Name="ClaimByCode" ColumnName="ClaimByCode" />
+                <ScalarProperty Name="IsPaid" ColumnName="IsPaid" />
+                <ScalarProperty Name="PaymentAmount" ColumnName="PaymentAmount" />
+                <ScalarProperty Name="PaymentDate" ColumnName="PaymentDate" />
+                <ScalarProperty Name="PaidByID" ColumnName="PaidByID" />
+                <ScalarProperty Name="PaidByCode" ColumnName="PaidByCode" />
+                <ScalarProperty Name="ManagedCareID" ColumnName="ManagedCareID" />
+                <ScalarProperty Name="ManagedCareNumber" ColumnName="ManagedCareNumber" />
+                <ScalarProperty Name="ReferralNumber" ColumnName="ReferralNumber" />
+                <ScalarProperty Name="MemberID" ColumnName="MemberID" />
+                <ScalarProperty Name="CompanyName" ColumnName="CompanyName" />
+                <ScalarProperty Name="SignatureID" ColumnName="SignatureID" />
+                <ScalarProperty Name="ManagedCareVisitID" ColumnName="ManagedCareVisitID" />
+                <ScalarProperty Name="Amount" ColumnName="Amount" />
+                <ScalarProperty Name="AdminFactorDate" ColumnName="AdminFactorDate" />
+                <ScalarProperty Name="AdminFactorUsed" ColumnName="AdminFactorUsed" />
+                <ScalarProperty Name="PredAdminFee" ColumnName="PredAdminFee" />
+                <ScalarProperty Name="PaymentClaimID" ColumnName="PaymentClaimID" />
+                <ScalarProperty Name="UIDCustomer" ColumnName="UIDCustomer" />
+              </ComplexTypeMapping>
+            </ResultMapping>
+          </FunctionImportMapping>
+          <FunctionImportMapping FunctionImportName="set_ClaimNotDone" FunctionName="managedcareModel.Store.set_ClaimNotDone" />
+          <FunctionImportMapping FunctionImportName="set_ClaimScheme" FunctionName="managedcareModel.Store.set_ClaimScheme" />
+          <FunctionImportMapping FunctionImportName="set_ClaimDone" FunctionName="managedcareModel.Store.set_ClaimDone" />
+          <EntitySetMapping Name="FHN_Diagnosis">
+            <EntityTypeMapping TypeName="managedcareModel.FHN_Diagnosis">
+              <MappingFragment StoreEntitySet="FHN_Diagnosis">
+                <ScalarProperty Name="DiagType" ColumnName="DiagType" />
+                <ScalarProperty Name="Description" ColumnName="Description" />
+                <ScalarProperty Name="Code2" ColumnName="Code2" />
+                <ScalarProperty Name="Code" ColumnName="Code" />
+                <ScalarProperty Name="ID" ColumnName="ID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+        </EntityContainerMapping>
+      </Mapping>
+    </edmx:Mappings>
+  </edmx:Runtime>
+  <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <Connection>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="MetadataArtifactProcessing" Value="EmbedInOutputAssembly" />
+      </DesignerInfoPropertySet>
+    </Connection>
+    <Options>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="ValidateOnBuild" Value="true" />
+        <DesignerProperty Name="EnablePluralization" Value="true" />
+        <DesignerProperty Name="IncludeForeignKeysInModel" Value="true" />
+        <DesignerProperty Name="UseLegacyProvider" Value="false" />
+        <DesignerProperty Name="CodeGenerationStrategy" Value="None" />
+      </DesignerInfoPropertySet>
+    </Options>
+    <!-- Diagram content (shape and connector positions) -->
+    <Diagrams></Diagrams>
+  </Designer>
+</edmx:Edmx>

@@ -1,0 +1,2860 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+  <!-- EF Runtime content -->
+  <edmx:Runtime>
+    <!-- SSDL content -->
+    <edmx:StorageModels>
+    <Schema Namespace="PRODModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+        <EntityType Name="Store">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="int" Nullable="false" />
+          <Property Name="StoreID" Type="int" Nullable="false" />
+          <Property Name="Inactive" Type="bit" Nullable="false" />
+          <Property Name="StoreType" Type="nvarchar" MaxLength="20" />
+          <Property Name="Code" Type="nvarchar" MaxLength="50" />
+          <Property Name="PCNO_Prefix" Type="nvarchar" MaxLength="10" />
+          <Property Name="StoreName" Type="nvarchar" MaxLength="255" />
+          <Property Name="PostalCode" Type="nvarchar" MaxLength="20" />
+          <Property Name="BlockHouseNo" Type="nvarchar" MaxLength="20" />
+          <Property Name="UnitNo" Type="nvarchar" MaxLength="20" />
+          <Property Name="Address1" Type="nvarchar" MaxLength="255" />
+          <Property Name="Address2" Type="nvarchar" MaxLength="255" />
+          <Property Name="City" Type="nvarchar" MaxLength="50" />
+          <Property Name="Country" Type="nvarchar" MaxLength="50" />
+          <Property Name="Company" Type="nvarchar" MaxLength="255" />
+          <Property Name="InChargeID" Type="int" />
+          <Property Name="InChargeName" Type="nvarchar" MaxLength="255" />
+          <Property Name="MCRNo" Type="nvarchar" MaxLength="20" />
+          <Property Name="GPNRIC" Type="nvarchar" MaxLength="20" />
+          <Property Name="UEN" Type="nvarchar" MaxLength="20" />
+          <Property Name="HECode" Type="nvarchar" MaxLength="20" />
+          <Property Name="ServiceLicenseNo" Type="nvarchar" MaxLength="50" />
+          <Property Name="HospitalCode" Type="nvarchar" MaxLength="10" />
+          <Property Name="MOHClinicCode" Type="nvarchar" MaxLength="50" />
+          <Property Name="InnoQuestLabCode" Type="nvarchar" MaxLength="20" />
+          <Property Name="Phone" Type="nvarchar" MaxLength="20" />
+          <Property Name="Fax" Type="nvarchar" MaxLength="20" />
+          <Property Name="Email" Type="nvarchar" MaxLength="255" />
+          <Property Name="IPAddressExt" Type="nvarchar" MaxLength="255" />
+          <Property Name="IPAddress" Type="nvarchar" MaxLength="255" />
+          <Property Name="PortNo" Type="nvarchar" MaxLength="50" />
+          <Property Name="DBCatalog" Type="nvarchar" MaxLength="255" />
+          <Property Name="DBUserID" Type="nvarchar" MaxLength="255" />
+          <Property Name="DBPwd" Type="nvarchar" MaxLength="255" />
+          <Property Name="GSTRate" Type="decimal" Precision="18" Scale="2" Nullable="false" />
+          <Property Name="BankCode" Type="nvarchar" MaxLength="100" />
+          <Property Name="IsCHAS" Type="bit" />
+          <Property Name="IsMSV" Type="bit" />
+          <Property Name="IsFluSubsidy" Type="bit" Nullable="false" />
+          <Property Name="IsVaccinationCentre" Type="bit" Nullable="false" />
+          <Property Name="IsCDMPPlus" Type="bit" Nullable="false" />
+          <Property Name="IsCHAS_AutoCheckBalance" Type="bit" Nullable="false" />
+          <Property Name="IsMedisave_AutoCheckBalance" Type="bit" Nullable="false" />
+          <Property Name="IsSFL_AutoCheckBalance" Type="bit" Nullable="false" />
+          <Property Name="CHAS_AutoSubmission" Type="bit" Nullable="false" />
+          <Property Name="MS_AutoSubmission" Type="bit" Nullable="false" />
+          <Property Name="SFL_AutoSubmission" Type="bit" Nullable="false" />
+          <Property Name="IsSignatureEnabled" Type="bit" Nullable="false" />
+          <Property Name="HasTemperatureLogger" Type="bit" Nullable="false" />
+          <Property Name="ReceiptTitle" Type="nvarchar" MaxLength="100" />
+          <Property Name="ActiveFrom" Type="datetime2" Precision="7" Nullable="false" />
+          <Property Name="ActiveTill" Type="datetime2" Precision="7" Nullable="false" />
+          <Property Name="ReceiptTagline" Type="nvarchar(max)" />
+          <Property Name="HasTele" Type="bit" />
+          <Property Name="AutoManagedCare" Type="bit" Nullable="false" />
+          <Property Name="DateStartPCN" Type="date" />
+          <Property Name="PCNStoreName" Type="nvarchar" MaxLength="100" />
+          <Property Name="DateStartClinic" Type="date" />
+          <Property Name="isRoster" Type="bit" Nullable="false" />
+        </EntityType>
+        <EntityType Name="Item">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="Inactive" Type="bit" Nullable="false" />
+          <Property Name="Discontinued" Type="bit" Nullable="false" />
+          <Property Name="DateCreated" Type="datetime" Nullable="false" />
+          <Property Name="ItemType" Type="int" Nullable="false" />
+          <Property Name="DepartmentID" Type="int" Nullable="false" />
+          <Property Name="DeptCategoryID" Type="int" Nullable="false" />
+          <Property Name="DeptCategoryDetailID" Type="int" Nullable="false" />
+          <Property Name="ItemCode" Type="nvarchar" MaxLength="50" />
+          <Property Name="ItemName" Type="nvarchar" MaxLength="400" />
+          <Property Name="PublishName" Type="nvarchar" MaxLength="510" />
+          <Property Name="ProviderName" Type="nvarchar" MaxLength="510" />
+          <Property Name="ProductCode" Type="nvarchar" MaxLength="50" />
+          <Property Name="Price" Type="decimal" Precision="18" Scale="4" Nullable="false" />
+          <Property Name="Taxable" Type="bit" Nullable="false" />
+          <Property Name="WholesaleCost" Type="decimal" Precision="18" Scale="4" Nullable="false" />
+          <Property Name="SubDetail1" Type="nvarchar" MaxLength="400" />
+          <Property Name="SubDetail2" Type="nvarchar" MaxLength="400" />
+          <Property Name="SubDetail3" Type="nvarchar" MaxLength="400" />
+          <Property Name="QuickOrderButtonName" Type="nvarchar" MaxLength="510" />
+          <Property Name="PrintMedicalLabel" Type="bit" Nullable="false" />
+          <Property Name="CountLabLabel" Type="int" Nullable="false" />
+          <Property Name="Dispense_NoHistory" Type="bit" Nullable="false" />
+          <Property Name="MedExamLab" Type="bit" Nullable="false" />
+          <Property Name="MedExamXray" Type="bit" Nullable="false" />
+          <Property Name="MedExam" Type="bit" Nullable="false" />
+          <Property Name="IsVaccine" Type="bit" Nullable="false" />
+          <Property Name="IsVaccineNotifiable" Type="bit" Nullable="false" />
+          <Property Name="IsVaccineCDMP" Type="bit" Nullable="false" />
+          <Property Name="IsVaccineClaimable" Type="bit" Nullable="false" />
+          <Property Name="IsCDMPClaimable" Type="bit" Nullable="false" />
+          <Property Name="IsMedisaveClaimable" Type="bit" Nullable="false" />
+          <Property Name="IsCHASClaimable" Type="bit" Nullable="false" />
+          <Property Name="IsManagedCare" Type="bit" Nullable="false" />
+          <Property Name="MedisaveChargeCode" Type="nvarchar" MaxLength="100" />
+          <Property Name="MSChargeCode1" Type="nvarchar" MaxLength="40" />
+          <Property Name="MSChargeCode2" Type="nvarchar" MaxLength="40" />
+          <Property Name="MSChargeCode3" Type="nvarchar" MaxLength="40" />
+          <Property Name="MSChargeCodePrice1" Type="decimal" Precision="18" Scale="2" Nullable="false" />
+          <Property Name="MSChargeCodePrice2" Type="decimal" Precision="18" Scale="2" Nullable="false" />
+          <Property Name="MSChargeCodePrice3" Type="decimal" Precision="18" Scale="2" Nullable="false" />
+          <Property Name="TOSP" Type="nvarchar" MaxLength="40" />
+          <Property Name="ICD10Code" Type="nvarchar" MaxLength="40" />
+          <Property Name="BinLocation" Type="nvarchar" MaxLength="40" />
+          <Property Name="ProductOwnerID" Type="int" Nullable="false" />
+          <Property Name="ManufacturerID" Type="int" Nullable="false" />
+          <Property Name="DistributorID" Type="int" Nullable="false" />
+          <Property Name="SuppItemCode" Type="nvarchar" MaxLength="510" />
+          <Property Name="ManuCode" Type="nvarchar" MaxLength="510" />
+          <Property Name="ProprietaryName" Type="nvarchar" MaxLength="510" />
+          <Property Name="HSALicenceNo" Type="nvarchar" MaxLength="200" />
+          <Property Name="UOM_Dose" Type="nvarchar" MaxLength="100" />
+          <Property Name="Mult_DoseDisp" Type="decimal" Precision="18" Scale="7" />
+          <Property Name="UOM_Disp" Type="nvarchar" MaxLength="100" />
+          <Property Name="Mult_DispPurc" Type="decimal" Precision="18" Scale="7" />
+          <Property Name="UOM_Purc" Type="nvarchar" MaxLength="100" />
+          <Property Name="Mult_PurcTfer" Type="decimal" Precision="18" Scale="7" />
+          <Property Name="UOM_Tfer" Type="nvarchar" MaxLength="100" />
+          <Property Name="Mult_DispSubP" Type="decimal" Precision="18" Scale="7" />
+          <Property Name="UOM_SubP" Type="nvarchar" MaxLength="100" />
+          <Property Name="OrderCycle" Type="int" Nullable="false" />
+          <Property Name="StockTrackClinic" Type="int" Nullable="false" />
+          <Property Name="StockTrackHQ" Type="int" Nullable="false" />
+          <Property Name="SDDCode" Type="nvarchar" MaxLength="100" />
+          <Property Name="Orderable" Type="bit" Nullable="false" />
+          <Property Name="Trackable" Type="bit" Nullable="false" />
+          <Property Name="DoseFormCode" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="RouteCode" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="Price_MOHSPA" Type="decimal" Precision="9" Scale="4" Nullable="false" />
+          <Property Name="Price_ALPS" Type="decimal" Precision="9" Scale="4" Nullable="false" />
+          <Property Name="SDDCodeGeneric" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="AuditFlagID" Type="int" Nullable="false" />
+          <Property Name="ActiveFrom" Type="datetime2" Precision="7" Nullable="false" />
+          <Property Name="ActiveTill" Type="datetime2" Precision="7" Nullable="false" />
+        </EntityType>
+        <EntityType Name="BatchVisitInvoice">
+          <Key>
+            <PropertyRef Name="ULID" />
+          </Key>
+          <Property Name="ULID" Type="uniqueidentifier" Nullable="false" />
+          <Property Name="Inactive" Type="bit" />
+          <Property Name="StoreID" Type="int" />
+          <Property Name="VisitID" Type="int" />
+          <Property Name="BatchULID" Type="uniqueidentifier" />
+          <Property Name="DateInvoice" Type="datetime" />
+          <Property Name="MachineName" Type="nvarchar" MaxLength="100" />
+          <Property Name="EmployeeID" Type="int" />
+          <Property Name="Total" Type="money" />
+          <Property Name="SalesTax" Type="money" />
+          <Property Name="TxNum" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="InvoiceNo" Type="nvarchar" MaxLength="6" />
+          <Property Name="ActiveFrom" Type="datetime2" Precision="7" Nullable="false" />
+          <Property Name="ActiveTill" Type="datetime2" Precision="7" Nullable="false" />
+          <Property Name="VisitULID" Type="uniqueidentifier" />
+        </EntityType>
+        <EntityType Name="Customer">
+          <Key>
+            <PropertyRef Name="ULID" />
+          </Key>
+          <Property Name="ULID" Type="uniqueidentifier" Nullable="false" />
+          <Property Name="Inactive" Type="bit" Nullable="false" />
+          <Property Name="UpdatedBy" Type="int" Nullable="false" />
+          <Property Name="SGID" Type="bit" Nullable="false" />
+          <Property Name="NRIC" Type="nvarchar" MaxLength="20" />
+          <Property Name="PassportNumber" Type="varchar" MaxLength="20" />
+          <Property Name="FullName" Type="nvarchar" MaxLength="255" Nullable="false" />
+          <Property Name="BirthDate" Type="date" Nullable="false" />
+          <Property Name="Gender" Type="int" Nullable="false" />
+          <Property Name="Race" Type="int" Nullable="false" />
+          <Property Name="Nation" Type="nvarchar" MaxLength="25" />
+          <Property Name="IsPR" Type="bit" Nullable="false" />
+          <Property Name="Pass" Type="nvarchar" MaxLength="255" />
+          <Property Name="Company" Type="nvarchar" MaxLength="255" />
+          <Property Name="BlkHseNo" Type="nvarchar" MaxLength="10" />
+          <Property Name="Street" Type="nvarchar" MaxLength="255" />
+          <Property Name="UnitNo" Type="nvarchar" MaxLength="10" />
+          <Property Name="Country" Type="nvarchar" MaxLength="50" Nullable="false" />
+          <Property Name="PostalCode" Type="nvarchar" MaxLength="30" />
+          <Property Name="HpNo" Type="nvarchar" MaxLength="20" />
+          <Property Name="PhoneNo" Type="nvarchar" MaxLength="20" />
+          <Property Name="Email" Type="nvarchar" MaxLength="255" />
+          <Property Name="LangEnglish" Type="bit" Nullable="false" />
+          <Property Name="LangMalay" Type="bit" Nullable="false" />
+          <Property Name="LangChinese" Type="bit" Nullable="false" />
+          <Property Name="LangHokkien" Type="bit" Nullable="false" />
+          <Property Name="LangCantonese" Type="bit" Nullable="false" />
+          <Property Name="LangOther" Type="bit" Nullable="false" />
+          <Property Name="OtherLang" Type="nvarchar" MaxLength="200" />
+          <Property Name="IsRIP" Type="bit" Nullable="false" />
+          <Property Name="DeathDate" Type="datetime" />
+          <Property Name="DateCreated" Type="datetime" Nullable="false" />
+          <Property Name="Social" Type="nvarchar(max)" />
+          <Property Name="ActiveProblems" Type="nvarchar(max)" />
+          <Property Name="InactiveProblems" Type="nvarchar(max)" />
+          <Property Name="AccountNumber" Type="nvarchar" MaxLength="20" />
+          <Property Name="MRN" Type="uniqueidentifier" Nullable="false" />
+          <Property Name="ActiveFrom" Type="datetime2" Precision="7" Nullable="false" />
+          <Property Name="ActiveTill" Type="datetime2" Precision="7" Nullable="false" />
+        </EntityType>
+        <EntityType Name="InvoiceItemEntry">
+          <Key>
+            <PropertyRef Name="ULID" />
+          </Key>
+          <Property Name="ULID" Type="uniqueidentifier" Nullable="false" />
+          <Property Name="Inactive" Type="bit" />
+          <Property Name="InvoiceULID" Type="uniqueidentifier" />
+          <Property Name="ItemID" Type="int" />
+          <Property Name="ItemCode" Type="nvarchar" MaxLength="100" />
+          <Property Name="ItemName" Type="nvarchar" MaxLength="255" />
+          <Property Name="PublishName" Type="nvarchar" MaxLength="255" />
+          <Property Name="ItemPrice" Type="money" />
+          <Property Name="Quantity" Type="decimal" Precision="9" Scale="2" />
+          <Property Name="UOM" Type="nvarchar" MaxLength="100" />
+          <Property Name="UnitPrice" Type="money" />
+          <Property Name="SubTotal" Type="decimal" Precision="19" Scale="4" Nullable="false" />
+          <Property Name="Tax" Type="decimal" Precision="19" Scale="4" Nullable="false" />
+          <Property Name="ActiveFrom" Type="datetime2" Precision="7" Nullable="false" />
+          <Property Name="ActiveTill" Type="datetime2" Precision="7" Nullable="false" />
+          <Property Name="UnitPriceDiscount" Type="decimal" Precision="9" Scale="4" />
+        </EntityType>
+        <EntityType Name="InvoicePaymentModeEntry">
+          <Key>
+            <PropertyRef Name="ULID" />
+          </Key>
+          <Property Name="ULID" Type="uniqueidentifier" Nullable="false" />
+          <Property Name="Inactive" Type="bit" />
+          <Property Name="InvoiceULID" Type="uniqueidentifier" />
+          <Property Name="TenderTypeID" Type="int" />
+          <Property Name="Amount" Type="money" />
+          <Property Name="RoundDeduct" Type="money" />
+          <Property Name="ExtRef" Type="nvarchar" MaxLength="255" />
+          <Property Name="ActiveFrom" Type="datetime2" Precision="7" Nullable="false" />
+          <Property Name="ActiveTill" Type="datetime2" Precision="7" Nullable="false" />
+          <Property Name="AmountAccrued" Type="money" />
+          <Property Name="DateAccrued" Type="datetime" />
+          <Property Name="AmountPaid" Type="money" />
+          <Property Name="DatePaid" Type="datetime" />
+        </EntityType>
+        <EntityType Name="ManagedCareClaim">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="StoreID" Type="int" Nullable="false" />
+          <Property Name="InvoiceULID" Type="uniqueidentifier" Nullable="false" />
+          <Property Name="CustomerULID" Type="uniqueidentifier" Nullable="false" />
+          <Property Name="VisitDate" Type="datetime" Nullable="false" />
+          <Property Name="Scheme" Type="nvarchar" MaxLength="10" />
+          <Property Name="NRIC" Type="nvarchar" MaxLength="50" Nullable="false" />
+          <Property Name="MemberID" Type="nvarchar" MaxLength="50" Nullable="false" />
+          <Property Name="PatientName" Type="nvarchar" MaxLength="255" Nullable="false" />
+          <Property Name="CompanyName" Type="nvarchar" MaxLength="255" Nullable="false" />
+          <Property Name="TPAID" Type="nvarchar" MaxLength="255" Nullable="false" />
+          <Property Name="Amount" Type="money" />
+          <Property Name="DoneBy" Type="int" />
+          <Property Name="DateClaim" Type="datetime" />
+          <Property Name="Remarks" Type="nvarchar(max)" />
+          <Property Name="AdminFactorUsed" Type="decimal" Precision="9" Scale="4" />
+          <Property Name="PredictedAdminFee" Type="money" />
+          <Property Name="VisitULID" Type="uniqueidentifier" />
+          <Property Name="PaymentClaimID" Type="int" />
+          <Property Name="PaymentClaimID2" Type="int" />
+          <Property Name="Inactive" Type="bit" Nullable="false" />
+          <Property Name="ActiveFrom" Type="datetime2" Precision="7" Nullable="false" StoreGeneratedPattern="Computed" />
+          <Property Name="ActiveTill" Type="datetime2" Precision="7" Nullable="false" StoreGeneratedPattern="Computed" />
+        </EntityType>
+        <EntityType Name="REF_Diagnosis">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="Type" Type="int" />
+          <Property Name="Code" Type="nvarchar" MaxLength="20" />
+          <Property Name="Term" Type="nvarchar" MaxLength="255" />
+          <Property Name="IsFSS" Type="bit" />
+          <Property Name="IsSurg" Type="bit" />
+          <Property Name="CHASDiagCode" Type="nvarchar" MaxLength="20" />
+          <Property Name="DateStart" Type="datetime" />
+          <Property Name="DateEnd" Type="datetime" />
+          <Property Name="DiagGroup" Type="int" />
+          <Property Name="DisplayText" Type="nvarchar" MaxLength="255" />
+          <Property Name="DisplayOrder" Type="int" />
+          <Property Name="Hotkey0" Type="nvarchar" MaxLength="30" />
+          <Property Name="Hotkey1" Type="nvarchar" MaxLength="30" />
+          <Property Name="Hotkey2" Type="nvarchar" MaxLength="30" />
+        </EntityType>
+        <EntityType Name="REF_ManagedCareGroup">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="Inactive" Type="bit" Nullable="false" />
+          <Property Name="ShortName" Type="nvarchar" MaxLength="20" />
+          <Property Name="FullName" Type="nvarchar" MaxLength="200" />
+          <Property Name="GroupIcon" Type="varbinary(max)" />
+          <Property Name="GraphicID" Type="int" />
+          <Property Name="PhoneNumber" Type="nvarchar" MaxLength="100" />
+          <Property Name="Email" Type="nvarchar" MaxLength="255" />
+        </EntityType>
+        <EntityType Name="REF_ManagedCareScheme">
+          <Key>
+            <PropertyRef Name="Number" />
+          </Key>
+          <Property Name="Number" Type="nvarchar" MaxLength="10" Nullable="false" />
+          <Property Name="GroupID" Type="int" />
+          <Property Name="Code" Type="nvarchar" MaxLength="10" />
+          <Property Name="Name" Type="nvarchar" MaxLength="255" />
+          <Property Name="GraphicID" Type="int" />
+          <Property Name="LabDetail" Type="nvarchar" MaxLength="500" />
+          <Property Name="RadDetail" Type="nvarchar" MaxLength="500" />
+          <Property Name="RefDetail" Type="nvarchar" MaxLength="500" />
+          <Property Name="ESign" Type="bit" Nullable="false" />
+        </EntityType>
+        <EntityType Name="REF_ManagedCareScheme_Regex">
+          <Key>
+            <PropertyRef Name="Number" />
+          </Key>
+          <Property Name="Number" Type="nvarchar" MaxLength="10" Nullable="false" />
+          <Property Name="SchemeFileRegex" Type="nvarchar" MaxLength="500" />
+          <Property Name="SchemeFileStoreRegex" Type="nvarchar" MaxLength="500" />
+          <Property Name="SchemeFileStoreJSONRef" Type="nvarchar" MaxLength="500" />
+        </EntityType>
+        <EntityType Name="REF_ManagedCareScheme_TechDetail">
+          <Key>
+            <PropertyRef Name="Number" />
+          </Key>
+          <Property Name="Number" Type="nvarchar" MaxLength="10" Nullable="false" />
+          <Property Name="LoginURL" Type="nvarchar" MaxLength="500" />
+          <Property Name="LoginIDElement" Type="nvarchar" MaxLength="500" />
+          <Property Name="LoginPwdElement" Type="nvarchar" MaxLength="500" />
+          <Property Name="LoginSubmitElement" Type="nvarchar" MaxLength="500" />
+          <Property Name="NRICTextElement" Type="nvarchar" MaxLength="500" />
+          <Property Name="NRICSubmitElement" Type="nvarchar" MaxLength="500" />
+          <Property Name="NameTextElement" Type="nvarchar" MaxLength="500" />
+          <Property Name="NameSubmitElement" Type="nvarchar" MaxLength="500" />
+          <Property Name="MemberIDTextElement" Type="nvarchar" MaxLength="500" />
+          <Property Name="MemberIDSubmitElement" Type="nvarchar" MaxLength="500" />
+        </EntityType>
+        <EntityType Name="REF_ManagedCareStore">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="StoreID" Type="int" Nullable="false" />
+          <Property Name="Inactive" Type="bit" Nullable="false" />
+          <Property Name="ManagedCareNumber" Type="nvarchar" MaxLength="10" />
+          <Property Name="ClinicID" Type="nvarchar" MaxLength="50" />
+          <Property Name="UserID" Type="nvarchar" MaxLength="50" />
+          <Property Name="Password" Type="nvarchar" MaxLength="50" />
+          <Property Name="IsEnabled" Type="bit" Nullable="false" />
+        </EntityType>
+        <EntityType Name="Visit">
+          <Key>
+            <PropertyRef Name="ULID" />
+          </Key>
+          <Property Name="ULID" Type="uniqueidentifier" Nullable="false" />
+          <Property Name="Void" Type="bit" Nullable="false" />
+          <Property Name="UpdatedBy" Type="int" Nullable="false" />
+          <Property Name="DateCreated" Type="datetime" Nullable="false" />
+          <Property Name="CustomerULID" Type="uniqueidentifier" Nullable="false" />
+          <Property Name="StoreID" Type="int" Nullable="false" />
+          <Property Name="VisitType" Type="int" Nullable="false" />
+          <Property Name="VisitDate" Type="date" Nullable="false" />
+          <Property Name="QueueNumber" Type="decimal" Precision="8" Scale="2" Nullable="false" />
+          <Property Name="WalkIn" Type="bit" Nullable="false" />
+          <Property Name="Counted" Type="bit" Nullable="false" />
+          <Property Name="NewPt" Type="bit" Nullable="false" />
+          <Property Name="TeleMed" Type="bit" Nullable="false" />
+          <Property Name="Stage" Type="int" Nullable="false" />
+          <Property Name="EmpID" Type="int" />
+          <Property Name="Remarks" Type="nvarchar" MaxLength="2000" />
+          <Property Name="NRIC" Type="nvarchar" MaxLength="25" Nullable="false" />
+          <Property Name="PatientName" Type="nvarchar" MaxLength="255" Nullable="false" />
+          <Property Name="ContactNo" Type="nvarchar" MaxLength="25" Nullable="false" />
+          <Property Name="ID" Type="int" />
+          <Property Name="UID" Type="uniqueidentifier" Nullable="false" />
+          <Property Name="ActiveFrom" Type="datetime2" Precision="7" Nullable="false" />
+          <Property Name="ActiveTill" Type="datetime2" Precision="7" Nullable="false" />
+          <Property Name="Lock" Type="bit" Nullable="false" />
+          <Property Name="Temp" Type="decimal" Precision="9" Scale="2" Nullable="false" />
+          <Property Name="SBP" Type="smallint" Nullable="false" />
+          <Property Name="DBP" Type="smallint" Nullable="false" />
+          <Property Name="Pulse" Type="smallint" Nullable="false" />
+          <Property Name="SpO2" Type="smallint" Nullable="false" />
+          <Property Name="Weight" Type="decimal" Precision="9" Scale="2" Nullable="false" />
+          <Property Name="Height" Type="decimal" Precision="9" Scale="2" Nullable="false" />
+          <Property Name="HbA1C" Type="decimal" Precision="9" Scale="2" Nullable="false" />
+          <Property Name="LDL" Type="decimal" Precision="9" Scale="2" Nullable="false" />
+          <Property Name="Waist" Type="decimal" Precision="9" Scale="2" Nullable="false" />
+          <Property Name="Fasted" Type="bit" />
+          <Property Name="LMP" Type="date" />
+          <Property Name="ACT" Type="tinyint" />
+          <Property Name="CAT" Type="tinyint" />
+          <Property Name="BPSS" Type="tinyint" />
+          <Property Name="refOriVisitULID" Type="uniqueidentifier" />
+        </EntityType>
+        <EntityType Name="VisitDiagnosis">
+          <Key>
+            <PropertyRef Name="ULID" />
+          </Key>
+          <Property Name="ULID" Type="uniqueidentifier" Nullable="false" />
+          <Property Name="VisitULID" Type="uniqueidentifier" Nullable="false" />
+          <Property Name="DateCreated" Type="datetime" />
+          <Property Name="CreatedBy" Type="int" />
+          <Property Name="Void" Type="bit" />
+          <Property Name="Type" Type="int" />
+          <Property Name="DiagnosisID" Type="int" Nullable="false" />
+          <Property Name="UID" Type="uniqueidentifier" />
+          <Property Name="ActiveFrom" Type="datetime2" Precision="7" Nullable="false" />
+          <Property Name="ActiveTill" Type="datetime2" Precision="7" Nullable="false" />
+        </EntityType>
+        <EntityType Name="VisitItemEntry">
+          <Key>
+            <PropertyRef Name="ULID" />
+          </Key>
+          <Property Name="ULID" Type="uniqueidentifier" Nullable="false" />
+          <Property Name="VisitULID" Type="uniqueidentifier" Nullable="false" />
+          <Property Name="DateCreated" Type="datetime" />
+          <Property Name="CreatedBy" Type="int" />
+          <Property Name="Void" Type="bit" />
+          <Property Name="Type" Type="int" />
+          <Property Name="ItemID" Type="int" />
+          <Property Name="ItemCode" Type="nvarchar" MaxLength="100" />
+          <Property Name="ItemName" Type="nvarchar" MaxLength="255" />
+          <Property Name="PublishName" Type="nvarchar" MaxLength="255" />
+          <Property Name="Quantity" Type="decimal" Precision="9" Scale="2" />
+          <Property Name="UnitPrice" Type="decimal" Precision="9" Scale="4" />
+          <Property Name="Remarks" Type="nvarchar(max)" />
+          <Property Name="CHAS" Type="bit" Nullable="false" />
+          <Property Name="MSV" Type="bit" Nullable="false" />
+          <Property Name="CDMP" Type="bit" Nullable="false" />
+          <Property Name="Corp" Type="bit" Nullable="false" />
+          <Property Name="UID" Type="uniqueidentifier" />
+          <Property Name="Dose" Type="decimal" Precision="18" Scale="2" />
+          <Property Name="Frequency" Type="nvarchar" MaxLength="255" />
+          <Property Name="Purpose" Type="nvarchar" MaxLength="500" />
+          <Property Name="Instruction" Type="nvarchar" MaxLength="500" />
+          <Property Name="Precaution" Type="nvarchar" MaxLength="500" />
+          <Property Name="TOSP" Type="nvarchar" MaxLength="20" />
+          <Property Name="OpCode" Type="nvarchar" MaxLength="20" />
+          <Property Name="Ready" Type="bit" />
+          <Property Name="Informed" Type="bit" />
+          <Property Name="Collected" Type="bit" />
+          <Property Name="HandedOver" Type="bit" />
+          <Property Name="ProviderName" Type="nvarchar" MaxLength="50" />
+          <Property Name="LabelPrinted" Type="bit" />
+          <Property Name="ActiveFrom" Type="datetime2" Precision="7" Nullable="false" />
+          <Property Name="ActiveTill" Type="datetime2" Precision="7" Nullable="false" />
+          <Property Name="PlacerOrderID" Type="nvarchar" MaxLength="120" Nullable="false" />
+          <Property Name="BatchNumber" Type="nvarchar" MaxLength="100" />
+          <Property Name="PerformedBy" Type="int" />
+          <Property Name="PerformedByUpdatedDate" Type="datetime" />
+          <Property Name="UnitPriceDiscount" Type="decimal" Precision="9" Scale="4" />
+        </EntityType>
+        <EntityType Name="VisitMedCert">
+          <Key>
+            <PropertyRef Name="ULID" />
+          </Key>
+          <Property Name="ULID" Type="uniqueidentifier" Nullable="false" />
+          <Property Name="VisitULID" Type="uniqueidentifier" Nullable="false" />
+          <Property Name="CustomerULID" Type="uniqueidentifier" />
+          <Property Name="EmployeeID" Type="int" />
+          <Property Name="StoreID" Type="int" />
+          <Property Name="CertificateDate" Type="datetime" Nullable="false" />
+          <Property Name="DateStart" Type="date" Nullable="false" />
+          <Property Name="DateEnd" Type="date" Nullable="false" />
+          <Property Name="Type" Type="int" Nullable="false" />
+          <Property Name="ExcuseDetail" Type="nvarchar" MaxLength="255" />
+          <Property Name="Remarks" Type="nvarchar(max)" />
+          <Property Name="SignatureID" Type="int" />
+          <Property Name="IsCourt" Type="bit" Nullable="false" />
+          <Property Name="MCNum" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="MCRef" Type="nvarchar" MaxLength="6" />
+          <Property Name="ActiveFrom" Type="datetime2" Precision="7" Nullable="false" />
+          <Property Name="ActiveTill" Type="datetime2" Precision="7" Nullable="false" />
+          <Property Name="SignatureULID" Type="uniqueidentifier" />
+        </EntityType>
+        <EntityType Name="DiagnosisFHN">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="Code" Type="nvarchar" MaxLength="255" />
+          <Property Name="Code2" Type="nvarchar" MaxLength="255" />
+          <Property Name="Description" Type="nvarchar(max)" />
+          <Property Name="DiagType" Type="nvarchar" MaxLength="255" />
+        </EntityType>
+        <EntityType Name="DiagnosisFHNMap">
+          <Key>
+            <PropertyRef Name="DiagCode" />
+          </Key>
+          <Property Name="ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="DiagCode" Type="nvarchar" MaxLength="10" Nullable="false" />
+          <Property Name="FHNID" Type="int" />
+          <Property Name="FHNICD10" Type="nvarchar" MaxLength="10" />
+        </EntityType>
+        <EntityType Name="DiagnosisMHC">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="Code" Type="nvarchar" MaxLength="255" />
+          <Property Name="Code2" Type="nvarchar" MaxLength="255" />
+          <Property Name="Description" Type="nvarchar(max)" />
+          <Property Name="DiagType" Type="nvarchar" MaxLength="255" />
+        </EntityType>
+        <EntityType Name="DiagnosisMHCMap">
+          <Key>
+            <PropertyRef Name="DiagCode" />
+          </Key>
+          <Property Name="DiagCode" Type="nvarchar" MaxLength="10" Nullable="false" />
+          <Property Name="MHCID" Type="int" Nullable="false" />
+        </EntityType>
+        <EntityType Name="DrugFHN">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="DrugCode" Type="nvarchar" MaxLength="100" />
+          <Property Name="DrugCode2" Type="nvarchar" MaxLength="100" />
+          <Property Name="DrugName" Type="nvarchar(max)" />
+          <Property Name="DrugUOM" Type="nvarchar" MaxLength="100" />
+          <Property Name="UnitPrice" Type="decimal" Precision="18" Scale="4" />
+          <Property Name="MaxPrice" Type="decimal" Precision="18" Scale="4" />
+          <Property Name="MinPrice" Type="decimal" Precision="18" Scale="4" />
+          <Property Name="MaxQty" Type="decimal" Precision="18" Scale="4" />
+          <Property Name="Custom1" Type="nvarchar" MaxLength="100" />
+          <Property Name="Custom2" Type="nvarchar" MaxLength="100" />
+        </EntityType>
+        <EntityType Name="DrugFHNMap">
+          <Key>
+            <PropertyRef Name="ItemID" />
+          </Key>
+          <Property Name="ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="ItemID" Type="int" Nullable="false" />
+          <Property Name="FHNID" Type="int" />
+          <Property Name="FHNDrugID" Type="int" />
+          <Property Name="Conversion" Type="decimal" Precision="18" Scale="6" />
+          <Property Name="icd10" Type="nvarchar" MaxLength="10" Nullable="false" />
+        </EntityType>
+        <EntityType Name="DrugMHC">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="DrugCode" Type="nvarchar" MaxLength="100" />
+          <Property Name="DrugCode2" Type="nvarchar" MaxLength="100" />
+          <Property Name="DrugName" Type="nvarchar(max)" />
+          <Property Name="DrugUOM" Type="nvarchar" MaxLength="100" />
+          <Property Name="UnitPrice" Type="decimal" Precision="18" Scale="4" />
+          <Property Name="MaxPrice" Type="decimal" Precision="18" Scale="4" />
+          <Property Name="MinPrice" Type="decimal" Precision="18" Scale="4" />
+          <Property Name="MaxQty" Type="decimal" Precision="18" Scale="4" />
+          <Property Name="Custom1" Type="nvarchar" MaxLength="100" />
+          <Property Name="Custom2" Type="nvarchar" MaxLength="100" />
+        </EntityType>
+        <EntityType Name="DrugMHCMap">
+          <Key>
+            <PropertyRef Name="ItemID" />
+          </Key>
+          <Property Name="ItemID" Type="int" Nullable="false" />
+          <Property Name="MHCID" Type="int" Nullable="false" />
+          <Property Name="Conversion" Type="decimal" Precision="18" Scale="6" />
+        </EntityType>
+        <EntityType Name="ProcedureFHN">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="ProcCode" Type="nvarchar" MaxLength="100" />
+          <Property Name="ProcName" Type="nvarchar(max)" />
+          <Property Name="UnitPrice" Type="decimal" Precision="18" Scale="4" />
+          <Property Name="MaxPrice" Type="decimal" Precision="18" Scale="4" />
+          <Property Name="MinPrice" Type="decimal" Precision="18" Scale="4" />
+          <Property Name="Custom1" Type="nvarchar" MaxLength="100" />
+          <Property Name="Custom2" Type="nvarchar" MaxLength="100" />
+        </EntityType>
+        <EntityType Name="ProcedureFHNMap">
+          <Key>
+            <PropertyRef Name="ItemID" />
+          </Key>
+          <Property Name="ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="ItemID" Type="int" Nullable="false" />
+          <Property Name="FHNID" Type="int" />
+          <Property Name="FHNServiceID" Type="int" />
+          <Property Name="Conversion" Type="decimal" Precision="18" Scale="6" />
+        </EntityType>
+        <EntityType Name="ProcedureMHC">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="ProcCode" Type="nvarchar" MaxLength="100" />
+          <Property Name="ProcName" Type="nvarchar(max)" />
+          <Property Name="UnitPrice" Type="decimal" Precision="18" Scale="4" />
+          <Property Name="MaxPrice" Type="decimal" Precision="18" Scale="4" />
+          <Property Name="MinPrice" Type="decimal" Precision="18" Scale="4" />
+          <Property Name="Custom1" Type="nvarchar" MaxLength="100" />
+          <Property Name="Custom2" Type="nvarchar" MaxLength="100" />
+        </EntityType>
+        <EntityType Name="ProcedureMHCMap">
+          <Key>
+            <PropertyRef Name="ItemID" />
+          </Key>
+          <Property Name="ItemID" Type="int" Nullable="false" />
+          <Property Name="MHCID" Type="int" Nullable="false" />
+          <Property Name="Conversion" Type="decimal" Precision="18" Scale="4" Nullable="false" />
+        </EntityType>
+        <EntityType Name="EventLog">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="LogDate" Type="datetime" Nullable="false" />
+          <Property Name="LogLevel" Type="int" Nullable="false" />
+          <Property Name="MachineName" Type="nvarchar" MaxLength="255" Nullable="false" />
+          <Property Name="AppName" Type="nvarchar" MaxLength="255" Nullable="false" />
+          <Property Name="AppVersion" Type="nvarchar" MaxLength="100" />
+          <Property Name="ViewName" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="LineNumber" Type="int" Nullable="false" />
+          <Property Name="MethodName" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="StackTrace" Type="nvarchar(max)" Nullable="false" />
+          <Property Name="Message" Type="nvarchar(max)" Nullable="false" />
+          <Property Name="AdditionalInfo" Type="nvarchar(max)" Nullable="false" />
+          <Property Name="StoreID" Type="int" Nullable="false" />
+          <Property Name="EmployeeID" Type="int" Nullable="false" />
+        </EntityType>
+        <EntityType Name="PublicHoliday">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="Date" Type="date" />
+          <Property Name="Description" Type="nvarchar" MaxLength="255" />
+          <Property Name="Credited" Type="bit" />
+        </EntityType>
+        <Association Name="FK__VisitMedC__Custo__3CE09393">
+          <End Role="Customer" Type="Self.Customer" Multiplicity="0..1" />
+          <End Role="VisitMedCert" Type="Self.VisitMedCert" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Customer">
+              <PropertyRef Name="ULID" />
+            </Principal>
+            <Dependent Role="VisitMedCert">
+              <PropertyRef Name="CustomerULID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_InvoiceEntry_Invoice">
+          <End Role="BatchVisitInvoice" Type="Self.BatchVisitInvoice" Multiplicity="0..1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Role="InvoiceItemEntry" Type="Self.InvoiceItemEntry" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="BatchVisitInvoice">
+              <PropertyRef Name="ULID" />
+            </Principal>
+            <Dependent Role="InvoiceItemEntry">
+              <PropertyRef Name="InvoiceULID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_med_BatchVisitInvoice_VisitULID">
+          <End Role="Visit" Type="Self.Visit" Multiplicity="0..1" />
+          <End Role="BatchVisitInvoice" Type="Self.BatchVisitInvoice" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Visit">
+              <PropertyRef Name="ULID" />
+            </Principal>
+            <Dependent Role="BatchVisitInvoice">
+              <PropertyRef Name="VisitULID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_med_ManagedCareClaim_CustomerULID">
+          <End Role="Customer" Type="Self.Customer" Multiplicity="1" />
+          <End Role="ManagedCareClaim" Type="Self.ManagedCareClaim" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Customer">
+              <PropertyRef Name="ULID" />
+            </Principal>
+            <Dependent Role="ManagedCareClaim">
+              <PropertyRef Name="CustomerULID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_med_ManagedCareClaim_InvoiceULID">
+          <End Role="BatchVisitInvoice" Type="Self.BatchVisitInvoice" Multiplicity="1" />
+          <End Role="ManagedCareClaim" Type="Self.ManagedCareClaim" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="BatchVisitInvoice">
+              <PropertyRef Name="ULID" />
+            </Principal>
+            <Dependent Role="ManagedCareClaim">
+              <PropertyRef Name="InvoiceULID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_med_ManagedCareClaim_Scheme">
+          <End Role="REF_ManagedCareScheme" Type="Self.REF_ManagedCareScheme" Multiplicity="0..1" />
+          <End Role="ManagedCareClaim" Type="Self.ManagedCareClaim" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="REF_ManagedCareScheme">
+              <PropertyRef Name="Number" />
+            </Principal>
+            <Dependent Role="ManagedCareClaim">
+              <PropertyRef Name="Scheme" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_med_ManagedCareClaim_VisitULID">
+          <End Role="Visit" Type="Self.Visit" Multiplicity="0..1" />
+          <End Role="ManagedCareClaim" Type="Self.ManagedCareClaim" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Visit">
+              <PropertyRef Name="ULID" />
+            </Principal>
+            <Dependent Role="ManagedCareClaim">
+              <PropertyRef Name="VisitULID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_med_REF_ManagedCareScheme_GroupID">
+          <End Role="REF_ManagedCareGroup" Type="Self.REF_ManagedCareGroup" Multiplicity="0..1" />
+          <End Role="REF_ManagedCareScheme" Type="Self.REF_ManagedCareScheme" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="REF_ManagedCareGroup">
+              <PropertyRef Name="ID" />
+            </Principal>
+            <Dependent Role="REF_ManagedCareScheme">
+              <PropertyRef Name="GroupID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_med_REF_ManagedCareScheme_Regex_Number">
+          <End Role="REF_ManagedCareScheme" Type="Self.REF_ManagedCareScheme" Multiplicity="1" />
+          <End Role="REF_ManagedCareScheme_Regex" Type="Self.REF_ManagedCareScheme_Regex" Multiplicity="0..1" />
+          <ReferentialConstraint>
+            <Principal Role="REF_ManagedCareScheme">
+              <PropertyRef Name="Number" />
+            </Principal>
+            <Dependent Role="REF_ManagedCareScheme_Regex">
+              <PropertyRef Name="Number" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_med_REF_ManagedCareScheme_TechDetail_Number">
+          <End Role="REF_ManagedCareScheme" Type="Self.REF_ManagedCareScheme" Multiplicity="1" />
+          <End Role="REF_ManagedCareScheme_TechDetail" Type="Self.REF_ManagedCareScheme_TechDetail" Multiplicity="0..1" />
+          <ReferentialConstraint>
+            <Principal Role="REF_ManagedCareScheme">
+              <PropertyRef Name="Number" />
+            </Principal>
+            <Dependent Role="REF_ManagedCareScheme_TechDetail">
+              <PropertyRef Name="Number" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_med_Visit_CustomerULID">
+          <End Role="Customer" Type="Self.Customer" Multiplicity="1" />
+          <End Role="Visit" Type="Self.Visit" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Customer">
+              <PropertyRef Name="ULID" />
+            </Principal>
+            <Dependent Role="Visit">
+              <PropertyRef Name="CustomerULID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_med_Visit_StoreID">
+          <End Role="Store" Type="Self.Store" Multiplicity="1" />
+          <End Role="Visit" Type="Self.Visit" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Store">
+              <PropertyRef Name="ID" />
+            </Principal>
+            <Dependent Role="Visit">
+              <PropertyRef Name="StoreID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_med_VisitDiagnosis_DiagnosisID">
+          <End Role="REF_Diagnosis" Type="Self.REF_Diagnosis" Multiplicity="1" />
+          <End Role="VisitDiagnosis" Type="Self.VisitDiagnosis" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="REF_Diagnosis">
+              <PropertyRef Name="ID" />
+            </Principal>
+            <Dependent Role="VisitDiagnosis">
+              <PropertyRef Name="DiagnosisID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_med_VisitDiagnosis_VisitULID">
+          <End Role="Visit" Type="Self.Visit" Multiplicity="1" />
+          <End Role="VisitDiagnosis" Type="Self.VisitDiagnosis" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Visit">
+              <PropertyRef Name="ULID" />
+            </Principal>
+            <Dependent Role="VisitDiagnosis">
+              <PropertyRef Name="VisitULID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_med_VisitItemEntry_ItemID">
+          <End Role="Item" Type="Self.Item" Multiplicity="0..1" />
+          <End Role="VisitItemEntry" Type="Self.VisitItemEntry" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Item">
+              <PropertyRef Name="ID" />
+            </Principal>
+            <Dependent Role="VisitItemEntry">
+              <PropertyRef Name="ItemID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_med_VisitItemEntry_VisitULID">
+          <End Role="Visit" Type="Self.Visit" Multiplicity="1" />
+          <End Role="VisitItemEntry" Type="Self.VisitItemEntry" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Visit">
+              <PropertyRef Name="ULID" />
+            </Principal>
+            <Dependent Role="VisitItemEntry">
+              <PropertyRef Name="VisitULID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_mnc_DiagnosisFHNMap_FHNID">
+          <End Role="DiagnosisFHN" Type="Self.DiagnosisFHN" Multiplicity="0..1" />
+          <End Role="DiagnosisFHNMap" Type="Self.DiagnosisFHNMap" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="DiagnosisFHN">
+              <PropertyRef Name="ID" />
+            </Principal>
+            <Dependent Role="DiagnosisFHNMap">
+              <PropertyRef Name="FHNID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_mnc_DiagnosisMHCMap_MHCID">
+          <End Role="DiagnosisMHC" Type="Self.DiagnosisMHC" Multiplicity="1" />
+          <End Role="DiagnosisMHCMap" Type="Self.DiagnosisMHCMap" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="DiagnosisMHC">
+              <PropertyRef Name="ID" />
+            </Principal>
+            <Dependent Role="DiagnosisMHCMap">
+              <PropertyRef Name="MHCID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_mnc_DrugFHNMap_FHNID">
+          <End Role="DrugFHN" Type="Self.DrugFHN" Multiplicity="0..1" />
+          <End Role="DrugFHNMap" Type="Self.DrugFHNMap" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="DrugFHN">
+              <PropertyRef Name="ID" />
+            </Principal>
+            <Dependent Role="DrugFHNMap">
+              <PropertyRef Name="FHNID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_mnc_DrugMHCMap_MHCID">
+          <End Role="DrugMHC" Type="Self.DrugMHC" Multiplicity="1" />
+          <End Role="DrugMHCMap" Type="Self.DrugMHCMap" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="DrugMHC">
+              <PropertyRef Name="ID" />
+            </Principal>
+            <Dependent Role="DrugMHCMap">
+              <PropertyRef Name="MHCID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_mnc_ProcedureFHNMap_FHNID">
+          <End Role="ProcedureFHN" Type="Self.ProcedureFHN" Multiplicity="0..1" />
+          <End Role="ProcedureFHNMap" Type="Self.ProcedureFHNMap" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ProcedureFHN">
+              <PropertyRef Name="ID" />
+            </Principal>
+            <Dependent Role="ProcedureFHNMap">
+              <PropertyRef Name="FHNID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_mnc_ProcedureMHCMap_MHCID">
+          <End Role="ProcedureMHC" Type="Self.ProcedureMHC" Multiplicity="1" />
+          <End Role="ProcedureMHCMap" Type="Self.ProcedureMHCMap" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ProcedureMHC">
+              <PropertyRef Name="ID" />
+            </Principal>
+            <Dependent Role="ProcedureMHCMap">
+              <PropertyRef Name="MHCID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Payment_Invoice">
+          <End Role="BatchVisitInvoice" Type="Self.BatchVisitInvoice" Multiplicity="0..1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Role="InvoicePaymentModeEntry" Type="Self.InvoicePaymentModeEntry" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="BatchVisitInvoice">
+              <PropertyRef Name="ULID" />
+            </Principal>
+            <Dependent Role="InvoicePaymentModeEntry">
+              <PropertyRef Name="InvoiceULID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityContainer Name="PRODModelStoreContainer">
+          <EntitySet Name="Store" EntityType="Self.Store" Schema="biz" store:Type="Tables" />
+          <EntitySet Name="Item" EntityType="Self.Item" Schema="lg" store:Type="Tables" />
+          <EntitySet Name="BatchVisitInvoice" EntityType="Self.BatchVisitInvoice" Schema="med" store:Type="Tables" />
+          <EntitySet Name="Customer" EntityType="Self.Customer" Schema="med" store:Type="Tables" />
+          <EntitySet Name="InvoiceItemEntry" EntityType="Self.InvoiceItemEntry" Schema="med" store:Type="Tables" />
+          <EntitySet Name="InvoicePaymentModeEntry" EntityType="Self.InvoicePaymentModeEntry" Schema="med" store:Type="Tables" />
+          <EntitySet Name="ManagedCareClaim" EntityType="Self.ManagedCareClaim" Schema="med" store:Type="Tables" />
+          <EntitySet Name="REF_Diagnosis" EntityType="Self.REF_Diagnosis" Schema="med" store:Type="Tables" />
+          <EntitySet Name="REF_ManagedCareGroup" EntityType="Self.REF_ManagedCareGroup" Schema="med" store:Type="Tables" />
+          <EntitySet Name="REF_ManagedCareScheme" EntityType="Self.REF_ManagedCareScheme" Schema="med" store:Type="Tables" />
+          <EntitySet Name="REF_ManagedCareScheme_Regex" EntityType="Self.REF_ManagedCareScheme_Regex" Schema="med" store:Type="Tables" />
+          <EntitySet Name="REF_ManagedCareScheme_TechDetail" EntityType="Self.REF_ManagedCareScheme_TechDetail" Schema="med" store:Type="Tables" />
+          <EntitySet Name="REF_ManagedCareStore" EntityType="Self.REF_ManagedCareStore" Schema="med" store:Type="Tables" />
+          <EntitySet Name="Visit" EntityType="Self.Visit" Schema="med" store:Type="Tables" />
+          <EntitySet Name="VisitDiagnosis" EntityType="Self.VisitDiagnosis" Schema="med" store:Type="Tables" />
+          <EntitySet Name="VisitItemEntry" EntityType="Self.VisitItemEntry" Schema="med" store:Type="Tables" />
+          <EntitySet Name="VisitMedCert" EntityType="Self.VisitMedCert" Schema="med" store:Type="Tables" />
+          <EntitySet Name="DiagnosisFHN" EntityType="Self.DiagnosisFHN" Schema="mnc" store:Type="Tables" />
+          <EntitySet Name="DiagnosisFHNMap" EntityType="Self.DiagnosisFHNMap" Schema="mnc" store:Type="Tables" />
+          <EntitySet Name="DiagnosisMHC" EntityType="Self.DiagnosisMHC" Schema="mnc" store:Type="Tables" />
+          <EntitySet Name="DiagnosisMHCMap" EntityType="Self.DiagnosisMHCMap" Schema="mnc" store:Type="Tables" />
+          <EntitySet Name="DrugFHN" EntityType="Self.DrugFHN" Schema="mnc" store:Type="Tables" />
+          <EntitySet Name="DrugFHNMap" EntityType="Self.DrugFHNMap" Schema="mnc" store:Type="Tables" />
+          <EntitySet Name="DrugMHC" EntityType="Self.DrugMHC" Schema="mnc" store:Type="Tables" />
+          <EntitySet Name="DrugMHCMap" EntityType="Self.DrugMHCMap" Schema="mnc" store:Type="Tables" />
+          <EntitySet Name="ProcedureFHN" EntityType="Self.ProcedureFHN" Schema="mnc" store:Type="Tables" />
+          <EntitySet Name="ProcedureFHNMap" EntityType="Self.ProcedureFHNMap" Schema="mnc" store:Type="Tables" />
+          <EntitySet Name="ProcedureMHC" EntityType="Self.ProcedureMHC" Schema="mnc" store:Type="Tables" />
+          <EntitySet Name="ProcedureMHCMap" EntityType="Self.ProcedureMHCMap" Schema="mnc" store:Type="Tables" />
+          <EntitySet Name="EventLog" EntityType="Self.EventLog" Schema="ops" store:Type="Tables" />
+          <EntitySet Name="PublicHoliday" EntityType="Self.PublicHoliday" Schema="ref" store:Type="Tables" />
+          <AssociationSet Name="FK__VisitMedC__Custo__3CE09393" Association="Self.FK__VisitMedC__Custo__3CE09393">
+            <End Role="Customer" EntitySet="Customer" />
+            <End Role="VisitMedCert" EntitySet="VisitMedCert" />
+          </AssociationSet>
+          <AssociationSet Name="FK_InvoiceEntry_Invoice" Association="Self.FK_InvoiceEntry_Invoice">
+            <End Role="BatchVisitInvoice" EntitySet="BatchVisitInvoice" />
+            <End Role="InvoiceItemEntry" EntitySet="InvoiceItemEntry" />
+          </AssociationSet>
+          <AssociationSet Name="FK_med_BatchVisitInvoice_VisitULID" Association="Self.FK_med_BatchVisitInvoice_VisitULID">
+            <End Role="Visit" EntitySet="Visit" />
+            <End Role="BatchVisitInvoice" EntitySet="BatchVisitInvoice" />
+          </AssociationSet>
+          <AssociationSet Name="FK_med_ManagedCareClaim_CustomerULID" Association="Self.FK_med_ManagedCareClaim_CustomerULID">
+            <End Role="Customer" EntitySet="Customer" />
+            <End Role="ManagedCareClaim" EntitySet="ManagedCareClaim" />
+          </AssociationSet>
+          <AssociationSet Name="FK_med_ManagedCareClaim_InvoiceULID" Association="Self.FK_med_ManagedCareClaim_InvoiceULID">
+            <End Role="BatchVisitInvoice" EntitySet="BatchVisitInvoice" />
+            <End Role="ManagedCareClaim" EntitySet="ManagedCareClaim" />
+          </AssociationSet>
+          <AssociationSet Name="FK_med_ManagedCareClaim_Scheme" Association="Self.FK_med_ManagedCareClaim_Scheme">
+            <End Role="REF_ManagedCareScheme" EntitySet="REF_ManagedCareScheme" />
+            <End Role="ManagedCareClaim" EntitySet="ManagedCareClaim" />
+          </AssociationSet>
+          <AssociationSet Name="FK_med_ManagedCareClaim_VisitULID" Association="Self.FK_med_ManagedCareClaim_VisitULID">
+            <End Role="Visit" EntitySet="Visit" />
+            <End Role="ManagedCareClaim" EntitySet="ManagedCareClaim" />
+          </AssociationSet>
+          <AssociationSet Name="FK_med_REF_ManagedCareScheme_GroupID" Association="Self.FK_med_REF_ManagedCareScheme_GroupID">
+            <End Role="REF_ManagedCareGroup" EntitySet="REF_ManagedCareGroup" />
+            <End Role="REF_ManagedCareScheme" EntitySet="REF_ManagedCareScheme" />
+          </AssociationSet>
+          <AssociationSet Name="FK_med_REF_ManagedCareScheme_Regex_Number" Association="Self.FK_med_REF_ManagedCareScheme_Regex_Number">
+            <End Role="REF_ManagedCareScheme" EntitySet="REF_ManagedCareScheme" />
+            <End Role="REF_ManagedCareScheme_Regex" EntitySet="REF_ManagedCareScheme_Regex" />
+          </AssociationSet>
+          <AssociationSet Name="FK_med_REF_ManagedCareScheme_TechDetail_Number" Association="Self.FK_med_REF_ManagedCareScheme_TechDetail_Number">
+            <End Role="REF_ManagedCareScheme" EntitySet="REF_ManagedCareScheme" />
+            <End Role="REF_ManagedCareScheme_TechDetail" EntitySet="REF_ManagedCareScheme_TechDetail" />
+          </AssociationSet>
+          <AssociationSet Name="FK_med_Visit_CustomerULID" Association="Self.FK_med_Visit_CustomerULID">
+            <End Role="Customer" EntitySet="Customer" />
+            <End Role="Visit" EntitySet="Visit" />
+          </AssociationSet>
+          <AssociationSet Name="FK_med_Visit_StoreID" Association="Self.FK_med_Visit_StoreID">
+            <End Role="Store" EntitySet="Store" />
+            <End Role="Visit" EntitySet="Visit" />
+          </AssociationSet>
+          <AssociationSet Name="FK_med_VisitDiagnosis_DiagnosisID" Association="Self.FK_med_VisitDiagnosis_DiagnosisID">
+            <End Role="REF_Diagnosis" EntitySet="REF_Diagnosis" />
+            <End Role="VisitDiagnosis" EntitySet="VisitDiagnosis" />
+          </AssociationSet>
+          <AssociationSet Name="FK_med_VisitDiagnosis_VisitULID" Association="Self.FK_med_VisitDiagnosis_VisitULID">
+            <End Role="Visit" EntitySet="Visit" />
+            <End Role="VisitDiagnosis" EntitySet="VisitDiagnosis" />
+          </AssociationSet>
+          <AssociationSet Name="FK_med_VisitItemEntry_ItemID" Association="Self.FK_med_VisitItemEntry_ItemID">
+            <End Role="Item" EntitySet="Item" />
+            <End Role="VisitItemEntry" EntitySet="VisitItemEntry" />
+          </AssociationSet>
+          <AssociationSet Name="FK_med_VisitItemEntry_VisitULID" Association="Self.FK_med_VisitItemEntry_VisitULID">
+            <End Role="Visit" EntitySet="Visit" />
+            <End Role="VisitItemEntry" EntitySet="VisitItemEntry" />
+          </AssociationSet>
+          <AssociationSet Name="FK_mnc_DiagnosisFHNMap_FHNID" Association="Self.FK_mnc_DiagnosisFHNMap_FHNID">
+            <End Role="DiagnosisFHN" EntitySet="DiagnosisFHN" />
+            <End Role="DiagnosisFHNMap" EntitySet="DiagnosisFHNMap" />
+          </AssociationSet>
+          <AssociationSet Name="FK_mnc_DiagnosisMHCMap_MHCID" Association="Self.FK_mnc_DiagnosisMHCMap_MHCID">
+            <End Role="DiagnosisMHC" EntitySet="DiagnosisMHC" />
+            <End Role="DiagnosisMHCMap" EntitySet="DiagnosisMHCMap" />
+          </AssociationSet>
+          <AssociationSet Name="FK_mnc_DrugFHNMap_FHNID" Association="Self.FK_mnc_DrugFHNMap_FHNID">
+            <End Role="DrugFHN" EntitySet="DrugFHN" />
+            <End Role="DrugFHNMap" EntitySet="DrugFHNMap" />
+          </AssociationSet>
+          <AssociationSet Name="FK_mnc_DrugMHCMap_MHCID" Association="Self.FK_mnc_DrugMHCMap_MHCID">
+            <End Role="DrugMHC" EntitySet="DrugMHC" />
+            <End Role="DrugMHCMap" EntitySet="DrugMHCMap" />
+          </AssociationSet>
+          <AssociationSet Name="FK_mnc_ProcedureFHNMap_FHNID" Association="Self.FK_mnc_ProcedureFHNMap_FHNID">
+            <End Role="ProcedureFHN" EntitySet="ProcedureFHN" />
+            <End Role="ProcedureFHNMap" EntitySet="ProcedureFHNMap" />
+          </AssociationSet>
+          <AssociationSet Name="FK_mnc_ProcedureMHCMap_MHCID" Association="Self.FK_mnc_ProcedureMHCMap_MHCID">
+            <End Role="ProcedureMHC" EntitySet="ProcedureMHC" />
+            <End Role="ProcedureMHCMap" EntitySet="ProcedureMHCMap" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Payment_Invoice" Association="Self.FK_Payment_Invoice">
+            <End Role="BatchVisitInvoice" EntitySet="BatchVisitInvoice" />
+            <End Role="InvoicePaymentModeEntry" EntitySet="InvoicePaymentModeEntry" />
+          </AssociationSet>
+        </EntityContainer>
+      </Schema></edmx:StorageModels>
+    <!-- CSDL content -->
+    <edmx:ConceptualModels>
+      <Schema Namespace="PRODModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
+        <EntityContainer Name="PRODEntities" annotation:LazyLoadingEnabled="true">
+          <EntitySet Name="ManagedCareClaims" EntityType="PRODModel.ManagedCareClaim" />
+          <EntitySet Name="EventLogs" EntityType="PRODModel.EventLog" />
+          <EntitySet Name="ManagedCareRegexes" EntityType="PRODModel.ManagedCareRegex" />
+          <EntitySet Name="ManagedCareDetails" EntityType="PRODModel.ManagedCareDetail" />
+          <EntitySet Name="DiagnosisMHCs" EntityType="PRODModel.DiagnosisMHC" />
+          <EntitySet Name="DiagnosisMHCMaps" EntityType="PRODModel.DiagnosisMHCMap" />
+          <AssociationSet Name="FK_mnc_DiagnosisMHCMap_MHCID" Association="PRODModel.FK_mnc_DiagnosisMHCMap_MHCID">
+            <End Role="DiagnosisMHC" EntitySet="DiagnosisMHCs" />
+            <End Role="DiagnosisMHCMap" EntitySet="DiagnosisMHCMaps" />
+          </AssociationSet>
+          <EntitySet Name="DrugMHCs" EntityType="PRODModel.DrugMHC" />
+          <EntitySet Name="DrugMHCMaps" EntityType="PRODModel.DrugMHCMap" />
+          <EntitySet Name="ProcedureMHCs" EntityType="PRODModel.ProcedureMHC" />
+          <EntitySet Name="ProcedureMHCMaps" EntityType="PRODModel.ProcedureMHCMap" />
+          <AssociationSet Name="FK_mnc_DrugMHCMap_MHCID" Association="PRODModel.FK_mnc_DrugMHCMap_MHCID">
+            <End Role="DrugMHC" EntitySet="DrugMHCs" />
+            <End Role="DrugMHCMap" EntitySet="DrugMHCMaps" />
+          </AssociationSet>
+          <AssociationSet Name="FK_mnc_ProcedureMHCMap_MHCID" Association="PRODModel.FK_mnc_ProcedureMHCMap_MHCID">
+            <End Role="ProcedureMHC" EntitySet="ProcedureMHCs" />
+            <End Role="ProcedureMHCMap" EntitySet="ProcedureMHCMaps" />
+          </AssociationSet>
+          <EntitySet Name="PublicHolidays" EntityType="PRODModel.PublicHoliday" />
+          <EntitySet Name="DiagnosisFHNs" EntityType="PRODModel.DiagnosisFHN" />
+          <EntitySet Name="DiagnosisFHNMaps" EntityType="PRODModel.DiagnosisFHNMap" />
+          <EntitySet Name="DrugFHNs" EntityType="PRODModel.DrugFHN" />
+          <EntitySet Name="DrugFHNMaps" EntityType="PRODModel.DrugFHNMap" />
+          <EntitySet Name="ProcedureFHNs" EntityType="PRODModel.ProcedureFHN" />
+          <EntitySet Name="ProcedureFHNMaps" EntityType="PRODModel.ProcedureFHNMap" />
+          <AssociationSet Name="FK_mnc_DiagnosisFHNMap_FHNID" Association="PRODModel.FK_mnc_DiagnosisFHNMap_FHNID">
+            <End Role="DiagnosisFHN" EntitySet="DiagnosisFHNs" />
+            <End Role="DiagnosisFHNMap" EntitySet="DiagnosisFHNMaps" />
+          </AssociationSet>
+          <AssociationSet Name="FK_mnc_DrugFHNMap_FHNID" Association="PRODModel.FK_mnc_DrugFHNMap_FHNID">
+            <End Role="DrugFHN" EntitySet="DrugFHNs" />
+            <End Role="DrugFHNMap" EntitySet="DrugFHNMaps" />
+          </AssociationSet>
+          <AssociationSet Name="FK_mnc_ProcedureFHNMap_FHNID" Association="PRODModel.FK_mnc_ProcedureFHNMap_FHNID">
+            <End Role="ProcedureFHN" EntitySet="ProcedureFHNs" />
+            <End Role="ProcedureFHNMap" EntitySet="ProcedureFHNMaps" />
+          </AssociationSet>
+          <EntitySet Name="ManagedCareGroups" EntityType="PRODModel.ManagedCareGroup" />
+          <EntitySet Name="ManagedCareSchemes" EntityType="PRODModel.ManagedCareScheme" />
+          <EntitySet Name="ManagedCareLogins" EntityType="PRODModel.ManagedCareLogin" />
+          <AssociationSet Name="FK_med_ManagedCareClaim_Scheme" Association="PRODModel.FK_med_ManagedCareClaim_Scheme">
+            <End Role="REF_ManagedCareScheme" EntitySet="ManagedCareSchemes" />
+            <End Role="ManagedCareClaim" EntitySet="ManagedCareClaims" />
+          </AssociationSet>
+          <AssociationSet Name="FK_med_REF_ManagedCareScheme_GroupID" Association="PRODModel.FK_med_REF_ManagedCareScheme_GroupID">
+            <End Role="REF_ManagedCareGroup" EntitySet="ManagedCareGroups" />
+            <End Role="REF_ManagedCareScheme" EntitySet="ManagedCareSchemes" />
+          </AssociationSet>
+          <AssociationSet Name="FK_med_REF_ManagedCareScheme_Regex_Number" Association="PRODModel.FK_med_REF_ManagedCareScheme_Regex_Number">
+            <End Role="REF_ManagedCareScheme" EntitySet="ManagedCareSchemes" />
+            <End Role="ManagedCareRegex" EntitySet="ManagedCareRegexes" />
+          </AssociationSet>
+          <AssociationSet Name="FK_med_REF_ManagedCareScheme_TechDetail_Number" Association="PRODModel.FK_med_REF_ManagedCareScheme_TechDetail_Number">
+            <End Role="REF_ManagedCareScheme" EntitySet="ManagedCareSchemes" />
+            <End Role="ManagedCareDetail" EntitySet="ManagedCareDetails" />
+          </AssociationSet>
+          <EntitySet Name="BatchVisitInvoices" EntityType="PRODModel.BatchVisitInvoice" />
+          <EntitySet Name="InvoiceItemEntries" EntityType="PRODModel.InvoiceItemEntry" />
+          <EntitySet Name="InvoicePaymentModeEntries" EntityType="PRODModel.InvoicePaymentModeEntry" />
+          <AssociationSet Name="FK_InvoiceEntry_Invoice" Association="PRODModel.FK_InvoiceEntry_Invoice">
+            <End Role="BatchVisitInvoice" EntitySet="BatchVisitInvoices" />
+            <End Role="InvoiceItemEntry" EntitySet="InvoiceItemEntries" />
+          </AssociationSet>
+          <AssociationSet Name="FK_med_ManagedCareClaim_InvoiceULID" Association="PRODModel.FK_med_ManagedCareClaim_InvoiceULID">
+            <End Role="BatchVisitInvoice" EntitySet="BatchVisitInvoices" />
+            <End Role="ManagedCareClaim" EntitySet="ManagedCareClaims" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Payment_Invoice" Association="PRODModel.FK_Payment_Invoice">
+            <End Role="BatchVisitInvoice" EntitySet="BatchVisitInvoices" />
+            <End Role="InvoicePaymentModeEntry" EntitySet="InvoicePaymentModeEntries" />
+          </AssociationSet>
+          <EntitySet Name="Stores" EntityType="PRODModel.Store" />
+          <EntitySet Name="VisitMedCerts" EntityType="PRODModel.VisitMedCert" />
+          <EntitySet Name="Items" EntityType="PRODModel.Item" />
+          <EntitySet Name="Customers" EntityType="PRODModel.Customer" />
+          <AssociationSet Name="FK__VisitMedC__Custo__3CE09393" Association="PRODModel.FK__VisitMedC__Custo__3CE09393">
+            <End Role="Customer" EntitySet="Customers" />
+            <End Role="VisitMedCert" EntitySet="VisitMedCerts" />
+          </AssociationSet>
+          <AssociationSet Name="FK_med_ManagedCareClaim_CustomerULID" Association="PRODModel.FK_med_ManagedCareClaim_CustomerULID">
+            <End Role="Customer" EntitySet="Customers" />
+            <End Role="ManagedCareClaim" EntitySet="ManagedCareClaims" />
+          </AssociationSet>
+          <EntitySet Name="Visits" EntityType="PRODModel.Visit" />
+          <EntitySet Name="VisitDiagnoses" EntityType="PRODModel.VisitDiagnosis" />
+          <AssociationSet Name="FK_med_Visit_StoreID" Association="PRODModel.FK_med_Visit_StoreID">
+            <End Role="Store" EntitySet="Stores" />
+            <End Role="Visit" EntitySet="Visits" />
+          </AssociationSet>
+          <AssociationSet Name="FK_med_BatchVisitInvoice_VisitULID" Association="PRODModel.FK_med_BatchVisitInvoice_VisitULID">
+            <End Role="Visit" EntitySet="Visits" />
+            <End Role="BatchVisitInvoice" EntitySet="BatchVisitInvoices" />
+          </AssociationSet>
+          <AssociationSet Name="FK_med_Visit_CustomerULID" Association="PRODModel.FK_med_Visit_CustomerULID">
+            <End Role="Customer" EntitySet="Customers" />
+            <End Role="Visit" EntitySet="Visits" />
+          </AssociationSet>
+          <AssociationSet Name="FK_med_ManagedCareClaim_VisitULID" Association="PRODModel.FK_med_ManagedCareClaim_VisitULID">
+            <End Role="Visit" EntitySet="Visits" />
+            <End Role="ManagedCareClaim" EntitySet="ManagedCareClaims" />
+          </AssociationSet>
+          <AssociationSet Name="FK_med_VisitDiagnosis_VisitULID" Association="PRODModel.FK_med_VisitDiagnosis_VisitULID">
+            <End Role="Visit" EntitySet="Visits" />
+            <End Role="VisitDiagnosi" EntitySet="VisitDiagnoses" />
+          </AssociationSet>
+          <EntitySet Name="REF_Diagnoses" EntityType="PRODModel.REF_Diagnosis" />
+          <AssociationSet Name="FK_med_VisitDiagnosis_DiagnosisID" Association="PRODModel.FK_med_VisitDiagnosis_DiagnosisID">
+            <End Role="REF_Diagnosis" EntitySet="REF_Diagnoses" />
+            <End Role="VisitDiagnosis" EntitySet="VisitDiagnoses" />
+          </AssociationSet>
+          <EntitySet Name="VisitItemEntries" EntityType="PRODModel.VisitItemEntry" />
+          <AssociationSet Name="FK_med_VisitItemEntry_ItemID" Association="PRODModel.FK_med_VisitItemEntry_ItemID">
+            <End Role="Item" EntitySet="Items" />
+            <End Role="VisitItemEntry" EntitySet="VisitItemEntries" />
+          </AssociationSet>
+          <AssociationSet Name="FK_med_VisitItemEntry_VisitULID" Association="PRODModel.FK_med_VisitItemEntry_VisitULID">
+            <End Role="Visit" EntitySet="Visits" />
+            <End Role="VisitItemEntry" EntitySet="VisitItemEntries" />
+          </AssociationSet>
+        </EntityContainer>
+        <EntityType Name="ManagedCareClaim">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="StoreID" Type="Int32" Nullable="false" />
+          <Property Name="InvoiceULID" Type="Guid" Nullable="false" />
+          <Property Name="CustomerULID" Type="Guid" Nullable="false" />
+          <Property Name="VisitDate" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="Scheme" Type="String" MaxLength="10" FixedLength="false" Unicode="true" />
+          <Property Name="NRIC" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="MemberID" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="PatientName" Type="String" Nullable="false" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="CompanyName" Type="String" Nullable="false" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="TPAID" Type="String" Nullable="false" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="Amount" Type="Decimal" Precision="19" Scale="4" />
+          <Property Name="DoneBy" Type="Int32" />
+          <Property Name="DateClaim" Type="DateTime" Precision="3" />
+          <Property Name="Remarks" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="AdminFactorUsed" Type="Decimal" Precision="9" Scale="4" />
+          <Property Name="PredictedAdminFee" Type="Decimal" Precision="19" Scale="4" />
+          <Property Name="VisitULID" Type="Guid" />
+          <NavigationProperty Name="ManagedCareScheme" Relationship="PRODModel.FK_med_ManagedCareClaim_Scheme" FromRole="ManagedCareClaim" ToRole="REF_ManagedCareScheme" />
+          <NavigationProperty Name="BatchVisitInvoice" Relationship="PRODModel.FK_med_ManagedCareClaim_InvoiceULID" FromRole="ManagedCareClaim" ToRole="BatchVisitInvoice" />
+          <NavigationProperty Name="Customer" Relationship="PRODModel.FK_med_ManagedCareClaim_CustomerULID" FromRole="ManagedCareClaim" ToRole="Customer" />
+          <NavigationProperty Name="Visit" Relationship="PRODModel.FK_med_ManagedCareClaim_VisitULID" FromRole="ManagedCareClaim" ToRole="Visit" />
+          <Property Name="PaymentClaimID" Type="Int32" />
+          <Property Name="PaymentClaimID2" Type="Int32" />
+          <Property Name="Inactive" Type="Boolean" Nullable="false" />
+          <Property Name="ActiveFrom" Type="DateTime" Nullable="false" Precision="7" annotation:StoreGeneratedPattern="Computed" />
+          <Property Name="ActiveTill" Type="DateTime" Nullable="false" Precision="7" annotation:StoreGeneratedPattern="Computed" />
+        </EntityType>
+        <EntityType Name="EventLog">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="LogDate" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="LogLevel" Type="Int32" Nullable="false" />
+          <Property Name="MachineName" Type="String" Nullable="false" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="AppName" Type="String" Nullable="false" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="AppVersion" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="ViewName" Type="String" Nullable="false" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="LineNumber" Type="Int32" Nullable="false" />
+          <Property Name="MethodName" Type="String" Nullable="false" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="StackTrace" Type="String" Nullable="false" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="Message" Type="String" Nullable="false" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="AdditionalInfo" Type="String" Nullable="false" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="StoreID" Type="Int32" Nullable="false" />
+          <Property Name="EmployeeID" Type="Int32" Nullable="false" />
+        </EntityType>
+        <EntityType Name="ManagedCareRegex">
+          <Key>
+            <PropertyRef Name="Number" />
+          </Key>
+          <Property Name="Number" Type="String" Nullable="false" MaxLength="10" FixedLength="false" Unicode="true" />
+          <Property Name="SchemeFileRegex" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+          <Property Name="SchemeFileStoreRegex" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+          <Property Name="SchemeFileStoreJSONRef" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="ManagedCareScheme" Relationship="PRODModel.FK_med_REF_ManagedCareScheme_Regex_Number" FromRole="ManagedCareRegex" ToRole="REF_ManagedCareScheme" />
+        </EntityType>
+        <EntityType Name="ManagedCareDetail">
+          <Key>
+            <PropertyRef Name="Number" />
+          </Key>
+          <Property Name="Number" Type="String" Nullable="false" MaxLength="10" FixedLength="false" Unicode="true" />
+          <Property Name="LoginURL" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+          <Property Name="LoginIDElement" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+          <Property Name="LoginPwdElement" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+          <Property Name="LoginSubmitElement" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+          <Property Name="NRICTextElement" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+          <Property Name="NRICSubmitElement" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+          <Property Name="NameTextElement" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+          <Property Name="NameSubmitElement" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+          <Property Name="MemberIDTextElement" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+          <Property Name="MemberIDSubmitElement" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="ManagedCareScheme" Relationship="PRODModel.FK_med_REF_ManagedCareScheme_TechDetail_Number" FromRole="ManagedCareDetail" ToRole="REF_ManagedCareScheme" />
+        </EntityType>
+        <EntityType Name="DiagnosisMHC">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="Code" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="Code2" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="Description" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="DiagType" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="DiagnosisMHCMaps" Relationship="PRODModel.FK_mnc_DiagnosisMHCMap_MHCID" FromRole="DiagnosisMHC" ToRole="DiagnosisMHCMap" />
+        </EntityType>
+        <EntityType Name="DiagnosisMHCMap">
+          <Key>
+            <PropertyRef Name="DiagCode" />
+          </Key>
+          <Property Name="DiagCode" Type="String" Nullable="false" MaxLength="10" FixedLength="false" Unicode="true" />
+          <Property Name="MHCID" Type="Int32" Nullable="false" />
+          <NavigationProperty Name="DiagnosisMHC" Relationship="PRODModel.FK_mnc_DiagnosisMHCMap_MHCID" FromRole="DiagnosisMHCMap" ToRole="DiagnosisMHC" />
+        </EntityType>
+        <Association Name="FK_mnc_DiagnosisMHCMap_MHCID">
+          <End Type="PRODModel.DiagnosisMHC" Role="DiagnosisMHC" Multiplicity="1" />
+          <End Type="PRODModel.DiagnosisMHCMap" Role="DiagnosisMHCMap" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="DiagnosisMHC">
+              <PropertyRef Name="ID" />
+            </Principal>
+            <Dependent Role="DiagnosisMHCMap">
+              <PropertyRef Name="MHCID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityType Name="DrugMHC">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="DrugCode" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="DrugCode2" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="DrugName" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="DrugUOM" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="UnitPrice" Type="Decimal" Precision="18" Scale="4" />
+          <Property Name="MaxPrice" Type="Decimal" Precision="18" Scale="4" />
+          <Property Name="MinPrice" Type="Decimal" Precision="18" Scale="4" />
+          <Property Name="MaxQty" Type="Decimal" Precision="18" Scale="4" />
+          <Property Name="Custom1" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="Custom2" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="DrugMHCMaps" Relationship="PRODModel.FK_mnc_DrugMHCMap_MHCID" FromRole="DrugMHC" ToRole="DrugMHCMap" />
+        </EntityType>
+        <EntityType Name="DrugMHCMap">
+          <Key>
+            <PropertyRef Name="ItemID" />
+          </Key>
+          <Property Name="ItemID" Type="Int32" Nullable="false" />
+          <Property Name="MHCID" Type="Int32" Nullable="false" />
+          <Property Name="Conversion" Type="Decimal" Precision="18" Scale="6" />
+          <NavigationProperty Name="DrugMHC" Relationship="PRODModel.FK_mnc_DrugMHCMap_MHCID" FromRole="DrugMHCMap" ToRole="DrugMHC" />
+        </EntityType>
+        <EntityType Name="ProcedureMHC">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="ProcCode" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="ProcName" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="UnitPrice" Type="Decimal" Precision="18" Scale="4" />
+          <Property Name="MaxPrice" Type="Decimal" Precision="18" Scale="4" />
+          <Property Name="MinPrice" Type="Decimal" Precision="18" Scale="4" />
+          <Property Name="Custom1" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="Custom2" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="ProcedureMHCMaps" Relationship="PRODModel.FK_mnc_ProcedureMHCMap_MHCID" FromRole="ProcedureMHC" ToRole="ProcedureMHCMap" />
+        </EntityType>
+        <EntityType Name="ProcedureMHCMap">
+          <Key>
+            <PropertyRef Name="ItemID" />
+          </Key>
+          <Property Name="ItemID" Type="Int32" Nullable="false" />
+          <Property Name="MHCID" Type="Int32" Nullable="false" />
+          <Property Name="Conversion" Type="Decimal" Nullable="false" Precision="18" Scale="4" />
+          <NavigationProperty Name="ProcedureMHC" Relationship="PRODModel.FK_mnc_ProcedureMHCMap_MHCID" FromRole="ProcedureMHCMap" ToRole="ProcedureMHC" />
+        </EntityType>
+        <Association Name="FK_mnc_DrugMHCMap_MHCID">
+          <End Type="PRODModel.DrugMHC" Role="DrugMHC" Multiplicity="1" />
+          <End Type="PRODModel.DrugMHCMap" Role="DrugMHCMap" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="DrugMHC">
+              <PropertyRef Name="ID" />
+            </Principal>
+            <Dependent Role="DrugMHCMap">
+              <PropertyRef Name="MHCID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_mnc_ProcedureMHCMap_MHCID">
+          <End Type="PRODModel.ProcedureMHC" Role="ProcedureMHC" Multiplicity="1" />
+          <End Type="PRODModel.ProcedureMHCMap" Role="ProcedureMHCMap" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ProcedureMHC">
+              <PropertyRef Name="ID" />
+            </Principal>
+            <Dependent Role="ProcedureMHCMap">
+              <PropertyRef Name="MHCID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityType Name="PublicHoliday">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="Date" Type="DateTime" Precision="0" />
+          <Property Name="Description" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="Credited" Type="Boolean" />
+        </EntityType>
+        <EntityType Name="DiagnosisFHN">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="Code" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="Code2" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="Description" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="DiagType" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="DiagnosisFHNMaps" Relationship="PRODModel.FK_mnc_DiagnosisFHNMap_FHNID" FromRole="DiagnosisFHN" ToRole="DiagnosisFHNMap" />
+        </EntityType>
+        <EntityType Name="DiagnosisFHNMap">
+          <Key>
+            <PropertyRef Name="DiagCode" />
+          </Key>
+          <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="DiagCode" Type="String" Nullable="false" MaxLength="10" FixedLength="false" Unicode="true" />
+          <Property Name="FHNID" Type="Int32" />
+          <Property Name="FHNICD10" Type="String" MaxLength="10" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="DiagnosisFHN" Relationship="PRODModel.FK_mnc_DiagnosisFHNMap_FHNID" FromRole="DiagnosisFHNMap" ToRole="DiagnosisFHN" />
+        </EntityType>
+        <EntityType Name="DrugFHN">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="DrugCode" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="DrugCode2" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="DrugName" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="DrugUOM" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="UnitPrice" Type="Decimal" Precision="18" Scale="4" />
+          <Property Name="MaxPrice" Type="Decimal" Precision="18" Scale="4" />
+          <Property Name="MinPrice" Type="Decimal" Precision="18" Scale="4" />
+          <Property Name="MaxQty" Type="Decimal" Precision="18" Scale="4" />
+          <Property Name="Custom1" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="Custom2" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="DrugFHNMaps" Relationship="PRODModel.FK_mnc_DrugFHNMap_FHNID" FromRole="DrugFHN" ToRole="DrugFHNMap" />
+        </EntityType>
+        <EntityType Name="DrugFHNMap">
+          <Key>
+            <PropertyRef Name="ItemID" />
+          </Key>
+          <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="ItemID" Type="Int32" Nullable="false" />
+          <Property Name="FHNID" Type="Int32" />
+          <Property Name="FHNDrugID" Type="Int32" />
+          <Property Name="Conversion" Type="Decimal" Precision="18" Scale="6" />
+          <Property Name="icd10" Type="String" Nullable="false" MaxLength="10" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="DrugFHN" Relationship="PRODModel.FK_mnc_DrugFHNMap_FHNID" FromRole="DrugFHNMap" ToRole="DrugFHN" />
+        </EntityType>
+        <EntityType Name="ProcedureFHN">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="ProcCode" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="ProcName" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="UnitPrice" Type="Decimal" Precision="18" Scale="4" />
+          <Property Name="MaxPrice" Type="Decimal" Precision="18" Scale="4" />
+          <Property Name="MinPrice" Type="Decimal" Precision="18" Scale="4" />
+          <Property Name="Custom1" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="Custom2" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="ProcedureFHNMaps" Relationship="PRODModel.FK_mnc_ProcedureFHNMap_FHNID" FromRole="ProcedureFHN" ToRole="ProcedureFHNMap" />
+        </EntityType>
+        <EntityType Name="ProcedureFHNMap">
+          <Key>
+            <PropertyRef Name="ItemID" />
+          </Key>
+          <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="ItemID" Type="Int32" Nullable="false" />
+          <Property Name="FHNID" Type="Int32" />
+          <Property Name="FHNServiceID" Type="Int32" />
+          <Property Name="Conversion" Type="Decimal" Precision="18" Scale="6" />
+          <NavigationProperty Name="ProcedureFHN" Relationship="PRODModel.FK_mnc_ProcedureFHNMap_FHNID" FromRole="ProcedureFHNMap" ToRole="ProcedureFHN" />
+        </EntityType>
+        <Association Name="FK_mnc_DiagnosisFHNMap_FHNID">
+          <End Type="PRODModel.DiagnosisFHN" Role="DiagnosisFHN" Multiplicity="0..1" />
+          <End Type="PRODModel.DiagnosisFHNMap" Role="DiagnosisFHNMap" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="DiagnosisFHN">
+              <PropertyRef Name="ID" />
+            </Principal>
+            <Dependent Role="DiagnosisFHNMap">
+              <PropertyRef Name="FHNID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_mnc_DrugFHNMap_FHNID">
+          <End Type="PRODModel.DrugFHN" Role="DrugFHN" Multiplicity="0..1" />
+          <End Type="PRODModel.DrugFHNMap" Role="DrugFHNMap" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="DrugFHN">
+              <PropertyRef Name="ID" />
+            </Principal>
+            <Dependent Role="DrugFHNMap">
+              <PropertyRef Name="FHNID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_mnc_ProcedureFHNMap_FHNID">
+          <End Type="PRODModel.ProcedureFHN" Role="ProcedureFHN" Multiplicity="0..1" />
+          <End Type="PRODModel.ProcedureFHNMap" Role="ProcedureFHNMap" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ProcedureFHN">
+              <PropertyRef Name="ID" />
+            </Principal>
+            <Dependent Role="ProcedureFHNMap">
+              <PropertyRef Name="FHNID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityType Name="ManagedCareGroup">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="Inactive" Type="Boolean" Nullable="false" />
+          <Property Name="ShortName" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="FullName" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="GroupIcon" Type="Binary" MaxLength="Max" FixedLength="false" />
+          <Property Name="GraphicID" Type="Int32" />
+          <Property Name="PhoneNumber" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="Email" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="ManagedCareScheme" Relationship="PRODModel.FK_med_REF_ManagedCareScheme_GroupID" FromRole="REF_ManagedCareGroup" ToRole="REF_ManagedCareScheme" />
+        </EntityType>
+        <EntityType Name="ManagedCareScheme">
+          <Key>
+            <PropertyRef Name="Number" />
+          </Key>
+          <Property Name="Number" Type="String" Nullable="false" MaxLength="10" FixedLength="false" Unicode="true" />
+          <Property Name="GroupID" Type="Int32" />
+          <Property Name="Code" Type="String" MaxLength="10" FixedLength="false" Unicode="true" />
+          <Property Name="Name" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="GraphicID" Type="Int32" />
+          <Property Name="LabDetail" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+          <Property Name="RadDetail" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+          <Property Name="RefDetail" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+          <Property Name="ESign" Type="Boolean" Nullable="false" />
+          <NavigationProperty Name="ManagedCareClaims" Relationship="PRODModel.FK_med_ManagedCareClaim_Scheme" FromRole="REF_ManagedCareScheme" ToRole="ManagedCareClaim" />
+          <NavigationProperty Name="ManagedCareGroup" Relationship="PRODModel.FK_med_REF_ManagedCareScheme_GroupID" FromRole="REF_ManagedCareScheme" ToRole="REF_ManagedCareGroup" />
+          <NavigationProperty Name="ManagedCareRegex" Relationship="PRODModel.FK_med_REF_ManagedCareScheme_Regex_Number" FromRole="REF_ManagedCareScheme" ToRole="ManagedCareRegex" />
+          <NavigationProperty Name="ManagedCareDetail" Relationship="PRODModel.FK_med_REF_ManagedCareScheme_TechDetail_Number" FromRole="REF_ManagedCareScheme" ToRole="ManagedCareDetail" />
+        </EntityType>
+        <EntityType Name="ManagedCareLogin">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="StoreID" Type="Int32" Nullable="false" />
+          <Property Name="Inactive" Type="Boolean" Nullable="false" />
+          <Property Name="ManagedCareNumber" Type="String" MaxLength="10" FixedLength="false" Unicode="true" />
+          <Property Name="ClinicID" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="UserID" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="Password" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="IsEnabled" Type="Boolean" Nullable="false" />
+        </EntityType>
+        <Association Name="FK_med_ManagedCareClaim_Scheme">
+          <End Type="PRODModel.ManagedCareScheme" Role="REF_ManagedCareScheme" Multiplicity="0..1" />
+          <End Type="PRODModel.ManagedCareClaim" Role="ManagedCareClaim" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="REF_ManagedCareScheme">
+              <PropertyRef Name="Number" />
+            </Principal>
+            <Dependent Role="ManagedCareClaim">
+              <PropertyRef Name="Scheme" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_med_REF_ManagedCareScheme_GroupID">
+          <End Type="PRODModel.ManagedCareGroup" Role="REF_ManagedCareGroup" Multiplicity="0..1" />
+          <End Type="PRODModel.ManagedCareScheme" Role="REF_ManagedCareScheme" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="REF_ManagedCareGroup">
+              <PropertyRef Name="ID" />
+            </Principal>
+            <Dependent Role="REF_ManagedCareScheme">
+              <PropertyRef Name="GroupID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_med_REF_ManagedCareScheme_Regex_Number">
+          <End Type="PRODModel.ManagedCareScheme" Role="REF_ManagedCareScheme" Multiplicity="1" />
+          <End Type="PRODModel.ManagedCareRegex" Role="ManagedCareRegex" Multiplicity="0..1" />
+          <ReferentialConstraint>
+            <Principal Role="REF_ManagedCareScheme">
+              <PropertyRef Name="Number" />
+            </Principal>
+            <Dependent Role="ManagedCareRegex">
+              <PropertyRef Name="Number" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_med_REF_ManagedCareScheme_TechDetail_Number">
+          <End Type="PRODModel.ManagedCareScheme" Role="REF_ManagedCareScheme" Multiplicity="1" />
+          <End Type="PRODModel.ManagedCareDetail" Role="ManagedCareDetail" Multiplicity="0..1" />
+          <ReferentialConstraint>
+            <Principal Role="REF_ManagedCareScheme">
+              <PropertyRef Name="Number" />
+            </Principal>
+            <Dependent Role="ManagedCareDetail">
+              <PropertyRef Name="Number" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityType Name="BatchVisitInvoice">
+          <Key>
+            <PropertyRef Name="ULID" />
+          </Key>
+          <Property Name="ULID" Type="Guid" Nullable="false" />
+          <Property Name="Inactive" Type="Boolean" />
+          <Property Name="StoreID" Type="Int32" />
+          <Property Name="BatchULID" Type="Guid" />
+          <Property Name="DateInvoice" Type="DateTime" Precision="3" />
+          <Property Name="MachineName" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="EmployeeID" Type="Int32" />
+          <Property Name="Total" Type="Decimal" Precision="19" Scale="4" />
+          <Property Name="SalesTax" Type="Decimal" Precision="19" Scale="4" />
+          <Property Name="TxNum" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="InvoiceNo" Type="String" MaxLength="6" FixedLength="false" Unicode="true" />
+          <Property Name="ActiveFrom" Type="DateTime" Nullable="false" Precision="7" />
+          <Property Name="ActiveTill" Type="DateTime" Nullable="false" Precision="7" />
+          <Property Name="VisitULID" Type="Guid" />
+          <NavigationProperty Name="InvoiceItemEntries" Relationship="PRODModel.FK_InvoiceEntry_Invoice" FromRole="BatchVisitInvoice" ToRole="InvoiceItemEntry" />
+          <NavigationProperty Name="ManagedCareClaims" Relationship="PRODModel.FK_med_ManagedCareClaim_InvoiceULID" FromRole="BatchVisitInvoice" ToRole="ManagedCareClaim" />
+          <NavigationProperty Name="InvoicePaymentModeEntries" Relationship="PRODModel.FK_Payment_Invoice" FromRole="BatchVisitInvoice" ToRole="InvoicePaymentModeEntry" />
+          <NavigationProperty Name="Visit" Relationship="PRODModel.FK_med_BatchVisitInvoice_VisitULID" FromRole="BatchVisitInvoice" ToRole="Visit" />
+          <Property Name="VisitID" Type="Int32" />
+        </EntityType>
+        <EntityType Name="InvoiceItemEntry">
+          <Key>
+            <PropertyRef Name="ULID" />
+          </Key>
+          <Property Name="ULID" Type="Guid" Nullable="false" />
+          <Property Name="Inactive" Type="Boolean" />
+          <Property Name="InvoiceULID" Type="Guid" />
+          <Property Name="ItemID" Type="Int32" />
+          <Property Name="ItemCode" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="ItemName" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="PublishName" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="ItemPrice" Type="Decimal" Precision="19" Scale="4" />
+          <Property Name="Quantity" Type="Decimal" Precision="9" Scale="2" />
+          <Property Name="UOM" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="UnitPrice" Type="Decimal" Precision="19" Scale="4" />
+          <Property Name="SubTotal" Type="Decimal" Nullable="false" Precision="19" Scale="4" />
+          <Property Name="Tax" Type="Decimal" Nullable="false" Precision="19" Scale="4" />
+          <Property Name="ActiveFrom" Type="DateTime" Nullable="false" Precision="7" />
+          <Property Name="ActiveTill" Type="DateTime" Nullable="false" Precision="7" />
+          <NavigationProperty Name="BatchVisitInvoice" Relationship="PRODModel.FK_InvoiceEntry_Invoice" FromRole="InvoiceItemEntry" ToRole="BatchVisitInvoice" />
+          <Property Name="UnitPriceDiscount" Type="Decimal" Precision="9" Scale="4" />
+        </EntityType>
+        <EntityType Name="InvoicePaymentModeEntry">
+          <Key>
+            <PropertyRef Name="ULID" />
+          </Key>
+          <Property Name="ULID" Type="Guid" Nullable="false" />
+          <Property Name="Inactive" Type="Boolean" />
+          <Property Name="InvoiceULID" Type="Guid" />
+          <Property Name="TenderTypeID" Type="Int32" />
+          <Property Name="Amount" Type="Decimal" Precision="19" Scale="4" />
+          <Property Name="RoundDeduct" Type="Decimal" Precision="19" Scale="4" />
+          <Property Name="ExtRef" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="ActiveFrom" Type="DateTime" Nullable="false" Precision="7" />
+          <Property Name="ActiveTill" Type="DateTime" Nullable="false" Precision="7" />
+          <Property Name="AmountAccrued" Type="Decimal" Precision="19" Scale="4" />
+          <Property Name="DateAccrued" Type="DateTime" Precision="3" />
+          <Property Name="AmountPaid" Type="Decimal" Precision="19" Scale="4" />
+          <Property Name="DatePaid" Type="DateTime" Precision="3" />
+          <NavigationProperty Name="BatchVisitInvoice" Relationship="PRODModel.FK_Payment_Invoice" FromRole="InvoicePaymentModeEntry" ToRole="BatchVisitInvoice" />
+        </EntityType>
+        <Association Name="FK_InvoiceEntry_Invoice">
+          <End Type="PRODModel.BatchVisitInvoice" Role="BatchVisitInvoice" Multiplicity="0..1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Type="PRODModel.InvoiceItemEntry" Role="InvoiceItemEntry" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="BatchVisitInvoice">
+              <PropertyRef Name="ULID" />
+            </Principal>
+            <Dependent Role="InvoiceItemEntry">
+              <PropertyRef Name="InvoiceULID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_med_ManagedCareClaim_InvoiceULID">
+          <End Type="PRODModel.BatchVisitInvoice" Role="BatchVisitInvoice" Multiplicity="1" />
+          <End Type="PRODModel.ManagedCareClaim" Role="ManagedCareClaim" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="BatchVisitInvoice">
+              <PropertyRef Name="ULID" />
+            </Principal>
+            <Dependent Role="ManagedCareClaim">
+              <PropertyRef Name="InvoiceULID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Payment_Invoice">
+          <End Type="PRODModel.BatchVisitInvoice" Role="BatchVisitInvoice" Multiplicity="0..1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Type="PRODModel.InvoicePaymentModeEntry" Role="InvoicePaymentModeEntry" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="BatchVisitInvoice">
+              <PropertyRef Name="ULID" />
+            </Principal>
+            <Dependent Role="InvoicePaymentModeEntry">
+              <PropertyRef Name="InvoiceULID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityType Name="Store">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="Int32" Nullable="false" />
+          <Property Name="StoreID" Type="Int32" Nullable="false" />
+          <Property Name="Inactive" Type="Boolean" Nullable="false" />
+          <Property Name="StoreType" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="Code" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="PCNO_Prefix" Type="String" MaxLength="10" FixedLength="false" Unicode="true" />
+          <Property Name="StoreName" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="PostalCode" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="BlockHouseNo" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="UnitNo" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="Address1" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="Address2" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="City" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="Country" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="Company" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="InChargeID" Type="Int32" />
+          <Property Name="InChargeName" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="MCRNo" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="GPNRIC" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="UEN" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="HECode" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="ServiceLicenseNo" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="HospitalCode" Type="String" MaxLength="10" FixedLength="false" Unicode="true" />
+          <Property Name="MOHClinicCode" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="InnoQuestLabCode" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="Phone" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="Fax" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="Email" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="IPAddressExt" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="IPAddress" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="PortNo" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="DBCatalog" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="DBUserID" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="DBPwd" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="GSTRate" Type="Decimal" Nullable="false" Precision="18" Scale="2" />
+          <Property Name="BankCode" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="IsCHAS" Type="Boolean" />
+          <Property Name="IsMSV" Type="Boolean" />
+          <Property Name="IsFluSubsidy" Type="Boolean" Nullable="false" />
+          <Property Name="IsVaccinationCentre" Type="Boolean" Nullable="false" />
+          <Property Name="IsCDMPPlus" Type="Boolean" Nullable="false" />
+          <Property Name="IsCHAS_AutoCheckBalance" Type="Boolean" Nullable="false" />
+          <Property Name="IsMedisave_AutoCheckBalance" Type="Boolean" Nullable="false" />
+          <Property Name="IsSFL_AutoCheckBalance" Type="Boolean" Nullable="false" />
+          <Property Name="CHAS_AutoSubmission" Type="Boolean" Nullable="false" />
+          <Property Name="MS_AutoSubmission" Type="Boolean" Nullable="false" />
+          <Property Name="SFL_AutoSubmission" Type="Boolean" Nullable="false" />
+          <Property Name="IsSignatureEnabled" Type="Boolean" Nullable="false" />
+          <Property Name="HasTemperatureLogger" Type="Boolean" Nullable="false" />
+          <Property Name="ReceiptTitle" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="ActiveFrom" Type="DateTime" Nullable="false" Precision="7" />
+          <Property Name="ActiveTill" Type="DateTime" Nullable="false" Precision="7" />
+          <Property Name="ReceiptTagline" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="HasTele" Type="Boolean" />
+          <Property Name="AutoManagedCare" Type="Boolean" Nullable="false" />
+          <Property Name="DateStartPCN" Type="DateTime" Precision="0" />
+          <Property Name="PCNStoreName" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="DateStartClinic" Type="DateTime" Precision="0" />
+          <NavigationProperty Name="Visits" Relationship="PRODModel.FK_med_Visit_StoreID" FromRole="Store" ToRole="Visit" />
+          <Property Name="isRoster" Type="Boolean" Nullable="false" />
+        </EntityType>
+        <EntityType Name="VisitMedCert">
+          <Key>
+            <PropertyRef Name="ULID" />
+          </Key>
+          <Property Name="ULID" Type="Guid" Nullable="false" />
+          <Property Name="VisitULID" Type="Guid" Nullable="false" />
+          <Property Name="CustomerULID" Type="Guid" />
+          <Property Name="EmployeeID" Type="Int32" />
+          <Property Name="StoreID" Type="Int32" />
+          <Property Name="CertificateDate" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="DateStart" Type="DateTime" Nullable="false" Precision="0" />
+          <Property Name="DateEnd" Type="DateTime" Nullable="false" Precision="0" />
+          <Property Name="Type" Type="Int32" Nullable="false" />
+          <Property Name="ExcuseDetail" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="Remarks" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="SignatureID" Type="Int32" />
+          <Property Name="IsCourt" Type="Boolean" Nullable="false" />
+          <Property Name="MCNum" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="MCRef" Type="String" MaxLength="6" FixedLength="false" Unicode="true" />
+          <Property Name="ActiveFrom" Type="DateTime" Nullable="false" Precision="7" />
+          <Property Name="ActiveTill" Type="DateTime" Nullable="false" Precision="7" />
+          <Property Name="SignatureULID" Type="Guid" />
+          <NavigationProperty Name="Customer" Relationship="PRODModel.FK__VisitMedC__Custo__3CE09393" FromRole="VisitMedCert" ToRole="Customer" />
+        </EntityType>
+        <EntityType Name="Item">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="Inactive" Type="Boolean" Nullable="false" />
+          <Property Name="Discontinued" Type="Boolean" Nullable="false" />
+          <Property Name="DateCreated" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="ItemType" Type="Int32" Nullable="false" />
+          <Property Name="DepartmentID" Type="Int32" Nullable="false" />
+          <Property Name="DeptCategoryID" Type="Int32" Nullable="false" />
+          <Property Name="DeptCategoryDetailID" Type="Int32" Nullable="false" />
+          <Property Name="ItemCode" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="ItemName" Type="String" MaxLength="400" FixedLength="false" Unicode="true" />
+          <Property Name="PublishName" Type="String" MaxLength="510" FixedLength="false" Unicode="true" />
+          <Property Name="ProviderName" Type="String" MaxLength="510" FixedLength="false" Unicode="true" />
+          <Property Name="ProductCode" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="Price" Type="Decimal" Nullable="false" Precision="18" Scale="4" />
+          <Property Name="Taxable" Type="Boolean" Nullable="false" />
+          <Property Name="WholesaleCost" Type="Decimal" Nullable="false" Precision="18" Scale="4" />
+          <Property Name="SubDetail1" Type="String" MaxLength="400" FixedLength="false" Unicode="true" />
+          <Property Name="SubDetail2" Type="String" MaxLength="400" FixedLength="false" Unicode="true" />
+          <Property Name="SubDetail3" Type="String" MaxLength="400" FixedLength="false" Unicode="true" />
+          <Property Name="QuickOrderButtonName" Type="String" MaxLength="510" FixedLength="false" Unicode="true" />
+          <Property Name="PrintMedicalLabel" Type="Boolean" Nullable="false" />
+          <Property Name="CountLabLabel" Type="Int32" Nullable="false" />
+          <Property Name="Dispense_NoHistory" Type="Boolean" Nullable="false" />
+          <Property Name="MedExamLab" Type="Boolean" Nullable="false" />
+          <Property Name="MedExamXray" Type="Boolean" Nullable="false" />
+          <Property Name="MedExam" Type="Boolean" Nullable="false" />
+          <Property Name="IsVaccine" Type="Boolean" Nullable="false" />
+          <Property Name="IsVaccineNotifiable" Type="Boolean" Nullable="false" />
+          <Property Name="IsVaccineCDMP" Type="Boolean" Nullable="false" />
+          <Property Name="IsVaccineClaimable" Type="Boolean" Nullable="false" />
+          <Property Name="IsCDMPClaimable" Type="Boolean" Nullable="false" />
+          <Property Name="IsMedisaveClaimable" Type="Boolean" Nullable="false" />
+          <Property Name="IsCHASClaimable" Type="Boolean" Nullable="false" />
+          <Property Name="IsManagedCare" Type="Boolean" Nullable="false" />
+          <Property Name="MedisaveChargeCode" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="MSChargeCode1" Type="String" MaxLength="40" FixedLength="false" Unicode="true" />
+          <Property Name="MSChargeCode2" Type="String" MaxLength="40" FixedLength="false" Unicode="true" />
+          <Property Name="MSChargeCode3" Type="String" MaxLength="40" FixedLength="false" Unicode="true" />
+          <Property Name="MSChargeCodePrice1" Type="Decimal" Nullable="false" Precision="18" Scale="2" />
+          <Property Name="MSChargeCodePrice2" Type="Decimal" Nullable="false" Precision="18" Scale="2" />
+          <Property Name="MSChargeCodePrice3" Type="Decimal" Nullable="false" Precision="18" Scale="2" />
+          <Property Name="TOSP" Type="String" MaxLength="40" FixedLength="false" Unicode="true" />
+          <Property Name="ICD10Code" Type="String" MaxLength="40" FixedLength="false" Unicode="true" />
+          <Property Name="BinLocation" Type="String" MaxLength="40" FixedLength="false" Unicode="true" />
+          <Property Name="ProductOwnerID" Type="Int32" Nullable="false" />
+          <Property Name="ManufacturerID" Type="Int32" Nullable="false" />
+          <Property Name="DistributorID" Type="Int32" Nullable="false" />
+          <Property Name="SuppItemCode" Type="String" MaxLength="510" FixedLength="false" Unicode="true" />
+          <Property Name="ManuCode" Type="String" MaxLength="510" FixedLength="false" Unicode="true" />
+          <Property Name="ProprietaryName" Type="String" MaxLength="510" FixedLength="false" Unicode="true" />
+          <Property Name="HSALicenceNo" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="UOM_Dose" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="Mult_DoseDisp" Type="Decimal" Precision="18" Scale="7" />
+          <Property Name="UOM_Disp" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="Mult_DispPurc" Type="Decimal" Precision="18" Scale="7" />
+          <Property Name="UOM_Purc" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="Mult_PurcTfer" Type="Decimal" Precision="18" Scale="7" />
+          <Property Name="UOM_Tfer" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="Mult_DispSubP" Type="Decimal" Precision="18" Scale="7" />
+          <Property Name="UOM_SubP" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="OrderCycle" Type="Int32" Nullable="false" />
+          <Property Name="StockTrackClinic" Type="Int32" Nullable="false" />
+          <Property Name="StockTrackHQ" Type="Int32" Nullable="false" />
+          <Property Name="SDDCode" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="Orderable" Type="Boolean" Nullable="false" />
+          <Property Name="Trackable" Type="Boolean" Nullable="false" />
+          <Property Name="DoseFormCode" Type="String" Nullable="false" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="RouteCode" Type="String" Nullable="false" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="Price_MOHSPA" Type="Decimal" Nullable="false" Precision="9" Scale="4" />
+          <Property Name="Price_ALPS" Type="Decimal" Nullable="false" Precision="9" Scale="4" />
+          <Property Name="SDDCodeGeneric" Type="String" Nullable="false" MaxLength="100" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="VisitItemEntries" Relationship="PRODModel.FK_med_VisitItemEntry_ItemID" FromRole="Item" ToRole="VisitItemEntry" />
+          <Property Name="AuditFlagID" Type="Int32" Nullable="false" />
+          <Property Name="ActiveFrom" Type="DateTime" Nullable="false" Precision="7" />
+          <Property Name="ActiveTill" Type="DateTime" Nullable="false" Precision="7" />
+        </EntityType>
+        <EntityType Name="Customer">
+          <Key>
+            <PropertyRef Name="ULID" />
+          </Key>
+          <Property Name="ULID" Type="Guid" Nullable="false" />
+          <Property Name="Inactive" Type="Boolean" Nullable="false" />
+          <Property Name="UpdatedBy" Type="Int32" Nullable="false" />
+          <Property Name="SGID" Type="Boolean" Nullable="false" />
+          <Property Name="NRIC" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="PassportNumber" Type="String" MaxLength="20" FixedLength="false" Unicode="false" />
+          <Property Name="FullName" Type="String" Nullable="false" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="BirthDate" Type="DateTime" Nullable="false" Precision="0" />
+          <Property Name="Gender" Type="Int32" Nullable="false" />
+          <Property Name="Race" Type="Int32" Nullable="false" />
+          <Property Name="Nation" Type="String" MaxLength="25" FixedLength="false" Unicode="true" />
+          <Property Name="IsPR" Type="Boolean" Nullable="false" />
+          <Property Name="Pass" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="Company" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="BlkHseNo" Type="String" MaxLength="10" FixedLength="false" Unicode="true" />
+          <Property Name="Street" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="UnitNo" Type="String" MaxLength="10" FixedLength="false" Unicode="true" />
+          <Property Name="Country" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="PostalCode" Type="String" MaxLength="30" FixedLength="false" Unicode="true" />
+          <Property Name="HpNo" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="PhoneNo" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="Email" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="LangEnglish" Type="Boolean" Nullable="false" />
+          <Property Name="LangMalay" Type="Boolean" Nullable="false" />
+          <Property Name="LangChinese" Type="Boolean" Nullable="false" />
+          <Property Name="LangHokkien" Type="Boolean" Nullable="false" />
+          <Property Name="LangCantonese" Type="Boolean" Nullable="false" />
+          <Property Name="LangOther" Type="Boolean" Nullable="false" />
+          <Property Name="OtherLang" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="IsRIP" Type="Boolean" Nullable="false" />
+          <Property Name="DeathDate" Type="DateTime" Precision="3" />
+          <Property Name="DateCreated" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="Social" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="ActiveProblems" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="InactiveProblems" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="AccountNumber" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="MRN" Type="Guid" Nullable="false" />
+          <Property Name="ActiveFrom" Type="DateTime" Nullable="false" Precision="7" />
+          <Property Name="ActiveTill" Type="DateTime" Nullable="false" Precision="7" />
+          <NavigationProperty Name="VisitMedCerts" Relationship="PRODModel.FK__VisitMedC__Custo__3CE09393" FromRole="Customer" ToRole="VisitMedCert" />
+          <NavigationProperty Name="ManagedCareClaims" Relationship="PRODModel.FK_med_ManagedCareClaim_CustomerULID" FromRole="Customer" ToRole="ManagedCareClaim" />
+          <NavigationProperty Name="Visits" Relationship="PRODModel.FK_med_Visit_CustomerULID" FromRole="Customer" ToRole="Visit" />
+        </EntityType>
+        <Association Name="FK__VisitMedC__Custo__3CE09393">
+          <End Type="PRODModel.Customer" Role="Customer" Multiplicity="0..1" />
+          <End Type="PRODModel.VisitMedCert" Role="VisitMedCert" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Customer">
+              <PropertyRef Name="ULID" />
+            </Principal>
+            <Dependent Role="VisitMedCert">
+              <PropertyRef Name="CustomerULID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_med_ManagedCareClaim_CustomerULID">
+          <End Type="PRODModel.Customer" Role="Customer" Multiplicity="1" />
+          <End Type="PRODModel.ManagedCareClaim" Role="ManagedCareClaim" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Customer">
+              <PropertyRef Name="ULID" />
+            </Principal>
+            <Dependent Role="ManagedCareClaim">
+              <PropertyRef Name="CustomerULID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityType Name="Visit">
+          <Key>
+            <PropertyRef Name="ULID" />
+          </Key>
+          <Property Name="ULID" Type="Guid" Nullable="false" />
+          <Property Name="Void" Type="Boolean" Nullable="false" />
+          <Property Name="UpdatedBy" Type="Int32" Nullable="false" />
+          <Property Name="DateCreated" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="CustomerULID" Type="Guid" Nullable="false" />
+          <Property Name="StoreID" Type="Int32" Nullable="false" />
+          <Property Name="VisitType" Type="Int32" Nullable="false" />
+          <Property Name="VisitDate" Type="DateTime" Nullable="false" Precision="0" />
+          <Property Name="QueueNumber" Type="Decimal" Nullable="false" Precision="8" Scale="2" />
+          <Property Name="WalkIn" Type="Boolean" Nullable="false" />
+          <Property Name="Counted" Type="Boolean" Nullable="false" />
+          <Property Name="NewPt" Type="Boolean" Nullable="false" />
+          <Property Name="TeleMed" Type="Boolean" Nullable="false" />
+          <Property Name="Stage" Type="Int32" Nullable="false" />
+          <Property Name="EmpID" Type="Int32" />
+          <Property Name="Remarks" Type="String" MaxLength="2000" FixedLength="false" Unicode="true" />
+          <Property Name="NRIC" Type="String" Nullable="false" MaxLength="25" FixedLength="false" Unicode="true" />
+          <Property Name="PatientName" Type="String" Nullable="false" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="ContactNo" Type="String" Nullable="false" MaxLength="25" FixedLength="false" Unicode="true" />
+          <Property Name="ActiveFrom" Type="DateTime" Nullable="false" Precision="7" />
+          <Property Name="ActiveTill" Type="DateTime" Nullable="false" Precision="7" />
+          <Property Name="Lock" Type="Boolean" Nullable="false" />
+          <Property Name="Temp" Type="Decimal" Nullable="false" Precision="9" Scale="2" />
+          <Property Name="SBP" Type="Int16" Nullable="false" />
+          <Property Name="DBP" Type="Int16" Nullable="false" />
+          <Property Name="Pulse" Type="Int16" Nullable="false" />
+          <Property Name="SpO2" Type="Int16" Nullable="false" />
+          <Property Name="Weight" Type="Decimal" Nullable="false" Precision="9" Scale="2" />
+          <Property Name="Height" Type="Decimal" Nullable="false" Precision="9" Scale="2" />
+          <Property Name="HbA1C" Type="Decimal" Nullable="false" Precision="9" Scale="2" />
+          <Property Name="LDL" Type="Decimal" Nullable="false" Precision="9" Scale="2" />
+          <Property Name="Waist" Type="Decimal" Nullable="false" Precision="9" Scale="2" />
+          <Property Name="Fasted" Type="Boolean" />
+          <Property Name="LMP" Type="DateTime" Precision="0" />
+          <Property Name="ACT" Type="Byte" />
+          <Property Name="CAT" Type="Byte" />
+          <Property Name="BPSS" Type="Byte" />
+          <NavigationProperty Name="Store" Relationship="PRODModel.FK_med_Visit_StoreID" FromRole="Visit" ToRole="Store" />
+          <NavigationProperty Name="BatchVisitInvoices" Relationship="PRODModel.FK_med_BatchVisitInvoice_VisitULID" FromRole="Visit" ToRole="BatchVisitInvoice" />
+          <NavigationProperty Name="Customer" Relationship="PRODModel.FK_med_Visit_CustomerULID" FromRole="Visit" ToRole="Customer" />
+          <NavigationProperty Name="ManagedCareClaims" Relationship="PRODModel.FK_med_ManagedCareClaim_VisitULID" FromRole="Visit" ToRole="ManagedCareClaim" />
+          <NavigationProperty Name="VisitDiagnoses" Relationship="PRODModel.FK_med_VisitDiagnosis_VisitULID" FromRole="Visit" ToRole="VisitDiagnosi" />
+          <NavigationProperty Name="VisitItemEntries" Relationship="PRODModel.FK_med_VisitItemEntry_VisitULID" FromRole="Visit" ToRole="VisitItemEntry" />
+          <Property Name="ID" Type="Int32" />
+          <Property Name="UID" Type="Guid" Nullable="false" />
+          <Property Name="refOriVisitULID" Type="Guid" />
+        </EntityType>
+        <EntityType Name="VisitDiagnosis">
+          <Key>
+            <PropertyRef Name="ULID" />
+          </Key>
+          <Property Name="ULID" Type="Guid" Nullable="false" />
+          <Property Name="VisitULID" Type="Guid" Nullable="false" />
+          <Property Name="DateCreated" Type="DateTime" Precision="3" />
+          <Property Name="CreatedBy" Type="Int32" />
+          <Property Name="Void" Type="Boolean" />
+          <Property Name="Type" Type="Int32" />
+          <Property Name="DiagnosisID" Type="Int32" Nullable="false" />
+          <Property Name="UID" Type="Guid" />
+          <Property Name="ActiveFrom" Type="DateTime" Nullable="false" Precision="7" />
+          <Property Name="ActiveTill" Type="DateTime" Nullable="false" Precision="7" />
+          <NavigationProperty Name="Visit" Relationship="PRODModel.FK_med_VisitDiagnosis_VisitULID" FromRole="VisitDiagnosi" ToRole="Visit" />
+          <NavigationProperty Name="REF_Diagnosis" Relationship="PRODModel.FK_med_VisitDiagnosis_DiagnosisID" FromRole="VisitDiagnosis" ToRole="REF_Diagnosis" />
+        </EntityType>
+        <Association Name="FK_med_Visit_StoreID">
+          <End Type="PRODModel.Store" Role="Store" Multiplicity="1" />
+          <End Type="PRODModel.Visit" Role="Visit" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Store">
+              <PropertyRef Name="ID" />
+            </Principal>
+            <Dependent Role="Visit">
+              <PropertyRef Name="StoreID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_med_BatchVisitInvoice_VisitULID">
+          <End Type="PRODModel.Visit" Role="Visit" Multiplicity="0..1" />
+          <End Type="PRODModel.BatchVisitInvoice" Role="BatchVisitInvoice" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Visit">
+              <PropertyRef Name="ULID" />
+            </Principal>
+            <Dependent Role="BatchVisitInvoice">
+              <PropertyRef Name="VisitULID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_med_Visit_CustomerULID">
+          <End Type="PRODModel.Customer" Role="Customer" Multiplicity="1" />
+          <End Type="PRODModel.Visit" Role="Visit" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Customer">
+              <PropertyRef Name="ULID" />
+            </Principal>
+            <Dependent Role="Visit">
+              <PropertyRef Name="CustomerULID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_med_ManagedCareClaim_VisitULID">
+          <End Type="PRODModel.Visit" Role="Visit" Multiplicity="0..1" />
+          <End Type="PRODModel.ManagedCareClaim" Role="ManagedCareClaim" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Visit">
+              <PropertyRef Name="ULID" />
+            </Principal>
+            <Dependent Role="ManagedCareClaim">
+              <PropertyRef Name="VisitULID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_med_VisitDiagnosis_VisitULID">
+          <End Type="PRODModel.Visit" Role="Visit" Multiplicity="1" />
+          <End Type="PRODModel.VisitDiagnosis" Role="VisitDiagnosi" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Visit">
+              <PropertyRef Name="ULID" />
+            </Principal>
+            <Dependent Role="VisitDiagnosi">
+              <PropertyRef Name="VisitULID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityType Name="REF_Diagnosis">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="Type" Type="Int32" />
+          <Property Name="Code" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="Term" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="IsFSS" Type="Boolean" />
+          <Property Name="IsSurg" Type="Boolean" />
+          <Property Name="CHASDiagCode" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="DateStart" Type="DateTime" Precision="3" />
+          <Property Name="DateEnd" Type="DateTime" Precision="3" />
+          <Property Name="DiagGroup" Type="Int32" />
+          <Property Name="DisplayText" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="DisplayOrder" Type="Int32" />
+          <Property Name="Hotkey0" Type="String" MaxLength="30" FixedLength="false" Unicode="true" />
+          <Property Name="Hotkey1" Type="String" MaxLength="30" FixedLength="false" Unicode="true" />
+          <Property Name="Hotkey2" Type="String" MaxLength="30" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="VisitDiagnosis" Relationship="PRODModel.FK_med_VisitDiagnosis_DiagnosisID" FromRole="REF_Diagnosis" ToRole="VisitDiagnosis" />
+        </EntityType>
+        <Association Name="FK_med_VisitDiagnosis_DiagnosisID">
+          <End Type="PRODModel.REF_Diagnosis" Role="REF_Diagnosis" Multiplicity="1" />
+          <End Type="PRODModel.VisitDiagnosis" Role="VisitDiagnosis" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="REF_Diagnosis">
+              <PropertyRef Name="ID" />
+            </Principal>
+            <Dependent Role="VisitDiagnosis">
+              <PropertyRef Name="DiagnosisID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityType Name="VisitItemEntry">
+          <Key>
+            <PropertyRef Name="ULID" />
+          </Key>
+          <Property Name="ULID" Type="Guid" Nullable="false" />
+          <Property Name="VisitULID" Type="Guid" Nullable="false" />
+          <Property Name="DateCreated" Type="DateTime" Precision="3" />
+          <Property Name="CreatedBy" Type="Int32" />
+          <Property Name="Void" Type="Boolean" />
+          <Property Name="Type" Type="Int32" />
+          <Property Name="ItemID" Type="Int32" />
+          <Property Name="ItemCode" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="ItemName" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="PublishName" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="Quantity" Type="Decimal" Precision="9" Scale="2" />
+          <Property Name="UnitPrice" Type="Decimal" Precision="9" Scale="4" />
+          <Property Name="Remarks" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="CHAS" Type="Boolean" Nullable="false" />
+          <Property Name="MSV" Type="Boolean" Nullable="false" />
+          <Property Name="CDMP" Type="Boolean" Nullable="false" />
+          <Property Name="Corp" Type="Boolean" Nullable="false" />
+          <Property Name="Dose" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="Frequency" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="Purpose" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+          <Property Name="Instruction" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+          <Property Name="Precaution" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+          <Property Name="TOSP" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="OpCode" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="Ready" Type="Boolean" />
+          <Property Name="Informed" Type="Boolean" />
+          <Property Name="Collected" Type="Boolean" />
+          <Property Name="HandedOver" Type="Boolean" />
+          <Property Name="ProviderName" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="LabelPrinted" Type="Boolean" />
+          <Property Name="ActiveFrom" Type="DateTime" Nullable="false" Precision="7" />
+          <Property Name="ActiveTill" Type="DateTime" Nullable="false" Precision="7" />
+          <Property Name="PlacerOrderID" Type="String" Nullable="false" MaxLength="120" FixedLength="false" Unicode="true" />
+          <Property Name="BatchNumber" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="PerformedBy" Type="Int32" />
+          <Property Name="PerformedByUpdatedDate" Type="DateTime" Precision="3" />
+          <NavigationProperty Name="Item" Relationship="PRODModel.FK_med_VisitItemEntry_ItemID" FromRole="VisitItemEntry" ToRole="Item" />
+          <NavigationProperty Name="Visit" Relationship="PRODModel.FK_med_VisitItemEntry_VisitULID" FromRole="VisitItemEntry" ToRole="Visit" />
+          <Property Name="UID" Type="Guid" />
+          <Property Name="UnitPriceDiscount" Type="Decimal" Precision="9" Scale="4" />
+        </EntityType>
+        <Association Name="FK_med_VisitItemEntry_ItemID">
+          <End Type="PRODModel.Item" Role="Item" Multiplicity="0..1" />
+          <End Type="PRODModel.VisitItemEntry" Role="VisitItemEntry" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Item">
+              <PropertyRef Name="ID" />
+            </Principal>
+            <Dependent Role="VisitItemEntry">
+              <PropertyRef Name="ItemID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_med_VisitItemEntry_VisitULID">
+          <End Type="PRODModel.Visit" Role="Visit" Multiplicity="1" />
+          <End Type="PRODModel.VisitItemEntry" Role="VisitItemEntry" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Visit">
+              <PropertyRef Name="ULID" />
+            </Principal>
+            <Dependent Role="VisitItemEntry">
+              <PropertyRef Name="VisitULID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+      </Schema>
+    </edmx:ConceptualModels>
+    <!-- C-S mapping content -->
+    <edmx:Mappings>
+      <Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
+        <EntityContainerMapping StorageEntityContainer="PRODModelStoreContainer" CdmEntityContainer="PRODEntities">
+          <EntitySetMapping Name="ManagedCareClaims">
+            <EntityTypeMapping TypeName="PRODModel.ManagedCareClaim">
+              <MappingFragment StoreEntitySet="ManagedCareClaim">
+                <ScalarProperty Name="ActiveTill" ColumnName="ActiveTill" />
+                <ScalarProperty Name="ActiveFrom" ColumnName="ActiveFrom" />
+                <ScalarProperty Name="Inactive" ColumnName="Inactive" />
+                <ScalarProperty Name="PaymentClaimID2" ColumnName="PaymentClaimID2" />
+                <ScalarProperty Name="PaymentClaimID" ColumnName="PaymentClaimID" />
+                <ScalarProperty Name="VisitULID" ColumnName="VisitULID" />
+                <ScalarProperty Name="PredictedAdminFee" ColumnName="PredictedAdminFee" />
+                <ScalarProperty Name="AdminFactorUsed" ColumnName="AdminFactorUsed" />
+                <ScalarProperty Name="Remarks" ColumnName="Remarks" />
+                <ScalarProperty Name="DateClaim" ColumnName="DateClaim" />
+                <ScalarProperty Name="DoneBy" ColumnName="DoneBy" />
+                <ScalarProperty Name="Amount" ColumnName="Amount" />
+                <ScalarProperty Name="TPAID" ColumnName="TPAID" />
+                <ScalarProperty Name="CompanyName" ColumnName="CompanyName" />
+                <ScalarProperty Name="PatientName" ColumnName="PatientName" />
+                <ScalarProperty Name="MemberID" ColumnName="MemberID" />
+                <ScalarProperty Name="NRIC" ColumnName="NRIC" />
+                <ScalarProperty Name="Scheme" ColumnName="Scheme" />
+                <ScalarProperty Name="VisitDate" ColumnName="VisitDate" />
+                <ScalarProperty Name="CustomerULID" ColumnName="CustomerULID" />
+                <ScalarProperty Name="InvoiceULID" ColumnName="InvoiceULID" />
+                <ScalarProperty Name="StoreID" ColumnName="StoreID" />
+                <ScalarProperty Name="ID" ColumnName="ID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="EventLogs">
+            <EntityTypeMapping TypeName="PRODModel.EventLog">
+              <MappingFragment StoreEntitySet="EventLog">
+                <ScalarProperty Name="EmployeeID" ColumnName="EmployeeID" />
+                <ScalarProperty Name="StoreID" ColumnName="StoreID" />
+                <ScalarProperty Name="AdditionalInfo" ColumnName="AdditionalInfo" />
+                <ScalarProperty Name="Message" ColumnName="Message" />
+                <ScalarProperty Name="StackTrace" ColumnName="StackTrace" />
+                <ScalarProperty Name="MethodName" ColumnName="MethodName" />
+                <ScalarProperty Name="LineNumber" ColumnName="LineNumber" />
+                <ScalarProperty Name="ViewName" ColumnName="ViewName" />
+                <ScalarProperty Name="AppVersion" ColumnName="AppVersion" />
+                <ScalarProperty Name="AppName" ColumnName="AppName" />
+                <ScalarProperty Name="MachineName" ColumnName="MachineName" />
+                <ScalarProperty Name="LogLevel" ColumnName="LogLevel" />
+                <ScalarProperty Name="LogDate" ColumnName="LogDate" />
+                <ScalarProperty Name="ID" ColumnName="ID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="ManagedCareRegexes">
+            <EntityTypeMapping TypeName="PRODModel.ManagedCareRegex">
+              <MappingFragment StoreEntitySet="REF_ManagedCareScheme_Regex">
+                <ScalarProperty Name="SchemeFileStoreJSONRef" ColumnName="SchemeFileStoreJSONRef" />
+                <ScalarProperty Name="SchemeFileStoreRegex" ColumnName="SchemeFileStoreRegex" />
+                <ScalarProperty Name="SchemeFileRegex" ColumnName="SchemeFileRegex" />
+                <ScalarProperty Name="Number" ColumnName="Number" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="ManagedCareDetails">
+            <EntityTypeMapping TypeName="PRODModel.ManagedCareDetail">
+              <MappingFragment StoreEntitySet="REF_ManagedCareScheme_TechDetail">
+                <ScalarProperty Name="MemberIDSubmitElement" ColumnName="MemberIDSubmitElement" />
+                <ScalarProperty Name="MemberIDTextElement" ColumnName="MemberIDTextElement" />
+                <ScalarProperty Name="NameSubmitElement" ColumnName="NameSubmitElement" />
+                <ScalarProperty Name="NameTextElement" ColumnName="NameTextElement" />
+                <ScalarProperty Name="NRICSubmitElement" ColumnName="NRICSubmitElement" />
+                <ScalarProperty Name="NRICTextElement" ColumnName="NRICTextElement" />
+                <ScalarProperty Name="LoginSubmitElement" ColumnName="LoginSubmitElement" />
+                <ScalarProperty Name="LoginPwdElement" ColumnName="LoginPwdElement" />
+                <ScalarProperty Name="LoginIDElement" ColumnName="LoginIDElement" />
+                <ScalarProperty Name="LoginURL" ColumnName="LoginURL" />
+                <ScalarProperty Name="Number" ColumnName="Number" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="DiagnosisMHCs">
+            <EntityTypeMapping TypeName="PRODModel.DiagnosisMHC">
+              <MappingFragment StoreEntitySet="DiagnosisMHC">
+                <ScalarProperty Name="DiagType" ColumnName="DiagType" />
+                <ScalarProperty Name="Description" ColumnName="Description" />
+                <ScalarProperty Name="Code2" ColumnName="Code2" />
+                <ScalarProperty Name="Code" ColumnName="Code" />
+                <ScalarProperty Name="ID" ColumnName="ID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="DiagnosisMHCMaps">
+            <EntityTypeMapping TypeName="PRODModel.DiagnosisMHCMap">
+              <MappingFragment StoreEntitySet="DiagnosisMHCMap">
+                <ScalarProperty Name="MHCID" ColumnName="MHCID" />
+                <ScalarProperty Name="DiagCode" ColumnName="DiagCode" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="DrugMHCs">
+            <EntityTypeMapping TypeName="PRODModel.DrugMHC">
+              <MappingFragment StoreEntitySet="DrugMHC">
+                <ScalarProperty Name="Custom2" ColumnName="Custom2" />
+                <ScalarProperty Name="Custom1" ColumnName="Custom1" />
+                <ScalarProperty Name="MaxQty" ColumnName="MaxQty" />
+                <ScalarProperty Name="MinPrice" ColumnName="MinPrice" />
+                <ScalarProperty Name="MaxPrice" ColumnName="MaxPrice" />
+                <ScalarProperty Name="UnitPrice" ColumnName="UnitPrice" />
+                <ScalarProperty Name="DrugUOM" ColumnName="DrugUOM" />
+                <ScalarProperty Name="DrugName" ColumnName="DrugName" />
+                <ScalarProperty Name="DrugCode2" ColumnName="DrugCode2" />
+                <ScalarProperty Name="DrugCode" ColumnName="DrugCode" />
+                <ScalarProperty Name="ID" ColumnName="ID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="DrugMHCMaps">
+            <EntityTypeMapping TypeName="PRODModel.DrugMHCMap">
+              <MappingFragment StoreEntitySet="DrugMHCMap">
+                <ScalarProperty Name="Conversion" ColumnName="Conversion" />
+                <ScalarProperty Name="MHCID" ColumnName="MHCID" />
+                <ScalarProperty Name="ItemID" ColumnName="ItemID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="ProcedureMHCs">
+            <EntityTypeMapping TypeName="PRODModel.ProcedureMHC">
+              <MappingFragment StoreEntitySet="ProcedureMHC">
+                <ScalarProperty Name="Custom2" ColumnName="Custom2" />
+                <ScalarProperty Name="Custom1" ColumnName="Custom1" />
+                <ScalarProperty Name="MinPrice" ColumnName="MinPrice" />
+                <ScalarProperty Name="MaxPrice" ColumnName="MaxPrice" />
+                <ScalarProperty Name="UnitPrice" ColumnName="UnitPrice" />
+                <ScalarProperty Name="ProcName" ColumnName="ProcName" />
+                <ScalarProperty Name="ProcCode" ColumnName="ProcCode" />
+                <ScalarProperty Name="ID" ColumnName="ID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="ProcedureMHCMaps">
+            <EntityTypeMapping TypeName="PRODModel.ProcedureMHCMap">
+              <MappingFragment StoreEntitySet="ProcedureMHCMap">
+                <ScalarProperty Name="Conversion" ColumnName="Conversion" />
+                <ScalarProperty Name="MHCID" ColumnName="MHCID" />
+                <ScalarProperty Name="ItemID" ColumnName="ItemID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="PublicHolidays">
+            <EntityTypeMapping TypeName="PRODModel.PublicHoliday">
+              <MappingFragment StoreEntitySet="PublicHoliday">
+                <ScalarProperty Name="Credited" ColumnName="Credited" />
+                <ScalarProperty Name="Description" ColumnName="Description" />
+                <ScalarProperty Name="Date" ColumnName="Date" />
+                <ScalarProperty Name="ID" ColumnName="ID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="DiagnosisFHNs">
+            <EntityTypeMapping TypeName="PRODModel.DiagnosisFHN">
+              <MappingFragment StoreEntitySet="DiagnosisFHN">
+                <ScalarProperty Name="DiagType" ColumnName="DiagType" />
+                <ScalarProperty Name="Description" ColumnName="Description" />
+                <ScalarProperty Name="Code2" ColumnName="Code2" />
+                <ScalarProperty Name="Code" ColumnName="Code" />
+                <ScalarProperty Name="ID" ColumnName="ID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="DiagnosisFHNMaps">
+            <EntityTypeMapping TypeName="PRODModel.DiagnosisFHNMap">
+              <MappingFragment StoreEntitySet="DiagnosisFHNMap">
+                <ScalarProperty Name="FHNICD10" ColumnName="FHNICD10" />
+                <ScalarProperty Name="FHNID" ColumnName="FHNID" />
+                <ScalarProperty Name="DiagCode" ColumnName="DiagCode" />
+                <ScalarProperty Name="ID" ColumnName="ID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="DrugFHNs">
+            <EntityTypeMapping TypeName="PRODModel.DrugFHN">
+              <MappingFragment StoreEntitySet="DrugFHN">
+                <ScalarProperty Name="Custom2" ColumnName="Custom2" />
+                <ScalarProperty Name="Custom1" ColumnName="Custom1" />
+                <ScalarProperty Name="MaxQty" ColumnName="MaxQty" />
+                <ScalarProperty Name="MinPrice" ColumnName="MinPrice" />
+                <ScalarProperty Name="MaxPrice" ColumnName="MaxPrice" />
+                <ScalarProperty Name="UnitPrice" ColumnName="UnitPrice" />
+                <ScalarProperty Name="DrugUOM" ColumnName="DrugUOM" />
+                <ScalarProperty Name="DrugName" ColumnName="DrugName" />
+                <ScalarProperty Name="DrugCode2" ColumnName="DrugCode2" />
+                <ScalarProperty Name="DrugCode" ColumnName="DrugCode" />
+                <ScalarProperty Name="ID" ColumnName="ID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="DrugFHNMaps">
+            <EntityTypeMapping TypeName="PRODModel.DrugFHNMap">
+              <MappingFragment StoreEntitySet="DrugFHNMap">
+                <ScalarProperty Name="icd10" ColumnName="icd10" />
+                <ScalarProperty Name="Conversion" ColumnName="Conversion" />
+                <ScalarProperty Name="FHNDrugID" ColumnName="FHNDrugID" />
+                <ScalarProperty Name="FHNID" ColumnName="FHNID" />
+                <ScalarProperty Name="ItemID" ColumnName="ItemID" />
+                <ScalarProperty Name="ID" ColumnName="ID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="ProcedureFHNs">
+            <EntityTypeMapping TypeName="PRODModel.ProcedureFHN">
+              <MappingFragment StoreEntitySet="ProcedureFHN">
+                <ScalarProperty Name="Custom2" ColumnName="Custom2" />
+                <ScalarProperty Name="Custom1" ColumnName="Custom1" />
+                <ScalarProperty Name="MinPrice" ColumnName="MinPrice" />
+                <ScalarProperty Name="MaxPrice" ColumnName="MaxPrice" />
+                <ScalarProperty Name="UnitPrice" ColumnName="UnitPrice" />
+                <ScalarProperty Name="ProcName" ColumnName="ProcName" />
+                <ScalarProperty Name="ProcCode" ColumnName="ProcCode" />
+                <ScalarProperty Name="ID" ColumnName="ID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="ProcedureFHNMaps">
+            <EntityTypeMapping TypeName="PRODModel.ProcedureFHNMap">
+              <MappingFragment StoreEntitySet="ProcedureFHNMap">
+                <ScalarProperty Name="Conversion" ColumnName="Conversion" />
+                <ScalarProperty Name="FHNServiceID" ColumnName="FHNServiceID" />
+                <ScalarProperty Name="FHNID" ColumnName="FHNID" />
+                <ScalarProperty Name="ItemID" ColumnName="ItemID" />
+                <ScalarProperty Name="ID" ColumnName="ID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="ManagedCareGroups">
+            <EntityTypeMapping TypeName="PRODModel.ManagedCareGroup">
+              <MappingFragment StoreEntitySet="REF_ManagedCareGroup">
+                <ScalarProperty Name="Email" ColumnName="Email" />
+                <ScalarProperty Name="PhoneNumber" ColumnName="PhoneNumber" />
+                <ScalarProperty Name="GraphicID" ColumnName="GraphicID" />
+                <ScalarProperty Name="GroupIcon" ColumnName="GroupIcon" />
+                <ScalarProperty Name="FullName" ColumnName="FullName" />
+                <ScalarProperty Name="ShortName" ColumnName="ShortName" />
+                <ScalarProperty Name="Inactive" ColumnName="Inactive" />
+                <ScalarProperty Name="ID" ColumnName="ID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="ManagedCareSchemes">
+            <EntityTypeMapping TypeName="PRODModel.ManagedCareScheme">
+              <MappingFragment StoreEntitySet="REF_ManagedCareScheme">
+                <ScalarProperty Name="ESign" ColumnName="ESign" />
+                <ScalarProperty Name="RefDetail" ColumnName="RefDetail" />
+                <ScalarProperty Name="RadDetail" ColumnName="RadDetail" />
+                <ScalarProperty Name="LabDetail" ColumnName="LabDetail" />
+                <ScalarProperty Name="GraphicID" ColumnName="GraphicID" />
+                <ScalarProperty Name="Name" ColumnName="Name" />
+                <ScalarProperty Name="Code" ColumnName="Code" />
+                <ScalarProperty Name="GroupID" ColumnName="GroupID" />
+                <ScalarProperty Name="Number" ColumnName="Number" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="ManagedCareLogins">
+            <EntityTypeMapping TypeName="PRODModel.ManagedCareLogin">
+              <MappingFragment StoreEntitySet="REF_ManagedCareStore">
+                <ScalarProperty Name="IsEnabled" ColumnName="IsEnabled" />
+                <ScalarProperty Name="Password" ColumnName="Password" />
+                <ScalarProperty Name="UserID" ColumnName="UserID" />
+                <ScalarProperty Name="ClinicID" ColumnName="ClinicID" />
+                <ScalarProperty Name="ManagedCareNumber" ColumnName="ManagedCareNumber" />
+                <ScalarProperty Name="Inactive" ColumnName="Inactive" />
+                <ScalarProperty Name="StoreID" ColumnName="StoreID" />
+                <ScalarProperty Name="ID" ColumnName="ID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="BatchVisitInvoices">
+            <EntityTypeMapping TypeName="PRODModel.BatchVisitInvoice">
+              <MappingFragment StoreEntitySet="BatchVisitInvoice">
+                <ScalarProperty Name="VisitID" ColumnName="VisitID" />
+                <ScalarProperty Name="VisitULID" ColumnName="VisitULID" />
+                <ScalarProperty Name="ActiveTill" ColumnName="ActiveTill" />
+                <ScalarProperty Name="ActiveFrom" ColumnName="ActiveFrom" />
+                <ScalarProperty Name="InvoiceNo" ColumnName="InvoiceNo" />
+                <ScalarProperty Name="TxNum" ColumnName="TxNum" />
+                <ScalarProperty Name="SalesTax" ColumnName="SalesTax" />
+                <ScalarProperty Name="Total" ColumnName="Total" />
+                <ScalarProperty Name="EmployeeID" ColumnName="EmployeeID" />
+                <ScalarProperty Name="MachineName" ColumnName="MachineName" />
+                <ScalarProperty Name="DateInvoice" ColumnName="DateInvoice" />
+                <ScalarProperty Name="BatchULID" ColumnName="BatchULID" />
+                <ScalarProperty Name="StoreID" ColumnName="StoreID" />
+                <ScalarProperty Name="Inactive" ColumnName="Inactive" />
+                <ScalarProperty Name="ULID" ColumnName="ULID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="InvoiceItemEntries">
+            <EntityTypeMapping TypeName="PRODModel.InvoiceItemEntry">
+              <MappingFragment StoreEntitySet="InvoiceItemEntry">
+                <ScalarProperty Name="UnitPriceDiscount" ColumnName="UnitPriceDiscount" />
+                <ScalarProperty Name="ActiveTill" ColumnName="ActiveTill" />
+                <ScalarProperty Name="ActiveFrom" ColumnName="ActiveFrom" />
+                <ScalarProperty Name="Tax" ColumnName="Tax" />
+                <ScalarProperty Name="SubTotal" ColumnName="SubTotal" />
+                <ScalarProperty Name="UnitPrice" ColumnName="UnitPrice" />
+                <ScalarProperty Name="UOM" ColumnName="UOM" />
+                <ScalarProperty Name="Quantity" ColumnName="Quantity" />
+                <ScalarProperty Name="ItemPrice" ColumnName="ItemPrice" />
+                <ScalarProperty Name="PublishName" ColumnName="PublishName" />
+                <ScalarProperty Name="ItemName" ColumnName="ItemName" />
+                <ScalarProperty Name="ItemCode" ColumnName="ItemCode" />
+                <ScalarProperty Name="ItemID" ColumnName="ItemID" />
+                <ScalarProperty Name="InvoiceULID" ColumnName="InvoiceULID" />
+                <ScalarProperty Name="Inactive" ColumnName="Inactive" />
+                <ScalarProperty Name="ULID" ColumnName="ULID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="InvoicePaymentModeEntries">
+            <EntityTypeMapping TypeName="PRODModel.InvoicePaymentModeEntry">
+              <MappingFragment StoreEntitySet="InvoicePaymentModeEntry">
+                <ScalarProperty Name="DatePaid" ColumnName="DatePaid" />
+                <ScalarProperty Name="AmountPaid" ColumnName="AmountPaid" />
+                <ScalarProperty Name="DateAccrued" ColumnName="DateAccrued" />
+                <ScalarProperty Name="AmountAccrued" ColumnName="AmountAccrued" />
+                <ScalarProperty Name="ActiveTill" ColumnName="ActiveTill" />
+                <ScalarProperty Name="ActiveFrom" ColumnName="ActiveFrom" />
+                <ScalarProperty Name="ExtRef" ColumnName="ExtRef" />
+                <ScalarProperty Name="RoundDeduct" ColumnName="RoundDeduct" />
+                <ScalarProperty Name="Amount" ColumnName="Amount" />
+                <ScalarProperty Name="TenderTypeID" ColumnName="TenderTypeID" />
+                <ScalarProperty Name="InvoiceULID" ColumnName="InvoiceULID" />
+                <ScalarProperty Name="Inactive" ColumnName="Inactive" />
+                <ScalarProperty Name="ULID" ColumnName="ULID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Stores">
+            <EntityTypeMapping TypeName="PRODModel.Store">
+              <MappingFragment StoreEntitySet="Store">
+                <ScalarProperty Name="isRoster" ColumnName="isRoster" />
+                <ScalarProperty Name="DateStartClinic" ColumnName="DateStartClinic" />
+                <ScalarProperty Name="PCNStoreName" ColumnName="PCNStoreName" />
+                <ScalarProperty Name="DateStartPCN" ColumnName="DateStartPCN" />
+                <ScalarProperty Name="AutoManagedCare" ColumnName="AutoManagedCare" />
+                <ScalarProperty Name="HasTele" ColumnName="HasTele" />
+                <ScalarProperty Name="ReceiptTagline" ColumnName="ReceiptTagline" />
+                <ScalarProperty Name="ActiveTill" ColumnName="ActiveTill" />
+                <ScalarProperty Name="ActiveFrom" ColumnName="ActiveFrom" />
+                <ScalarProperty Name="ReceiptTitle" ColumnName="ReceiptTitle" />
+                <ScalarProperty Name="HasTemperatureLogger" ColumnName="HasTemperatureLogger" />
+                <ScalarProperty Name="IsSignatureEnabled" ColumnName="IsSignatureEnabled" />
+                <ScalarProperty Name="SFL_AutoSubmission" ColumnName="SFL_AutoSubmission" />
+                <ScalarProperty Name="MS_AutoSubmission" ColumnName="MS_AutoSubmission" />
+                <ScalarProperty Name="CHAS_AutoSubmission" ColumnName="CHAS_AutoSubmission" />
+                <ScalarProperty Name="IsSFL_AutoCheckBalance" ColumnName="IsSFL_AutoCheckBalance" />
+                <ScalarProperty Name="IsMedisave_AutoCheckBalance" ColumnName="IsMedisave_AutoCheckBalance" />
+                <ScalarProperty Name="IsCHAS_AutoCheckBalance" ColumnName="IsCHAS_AutoCheckBalance" />
+                <ScalarProperty Name="IsCDMPPlus" ColumnName="IsCDMPPlus" />
+                <ScalarProperty Name="IsVaccinationCentre" ColumnName="IsVaccinationCentre" />
+                <ScalarProperty Name="IsFluSubsidy" ColumnName="IsFluSubsidy" />
+                <ScalarProperty Name="IsMSV" ColumnName="IsMSV" />
+                <ScalarProperty Name="IsCHAS" ColumnName="IsCHAS" />
+                <ScalarProperty Name="BankCode" ColumnName="BankCode" />
+                <ScalarProperty Name="GSTRate" ColumnName="GSTRate" />
+                <ScalarProperty Name="DBPwd" ColumnName="DBPwd" />
+                <ScalarProperty Name="DBUserID" ColumnName="DBUserID" />
+                <ScalarProperty Name="DBCatalog" ColumnName="DBCatalog" />
+                <ScalarProperty Name="PortNo" ColumnName="PortNo" />
+                <ScalarProperty Name="IPAddress" ColumnName="IPAddress" />
+                <ScalarProperty Name="IPAddressExt" ColumnName="IPAddressExt" />
+                <ScalarProperty Name="Email" ColumnName="Email" />
+                <ScalarProperty Name="Fax" ColumnName="Fax" />
+                <ScalarProperty Name="Phone" ColumnName="Phone" />
+                <ScalarProperty Name="InnoQuestLabCode" ColumnName="InnoQuestLabCode" />
+                <ScalarProperty Name="MOHClinicCode" ColumnName="MOHClinicCode" />
+                <ScalarProperty Name="HospitalCode" ColumnName="HospitalCode" />
+                <ScalarProperty Name="ServiceLicenseNo" ColumnName="ServiceLicenseNo" />
+                <ScalarProperty Name="HECode" ColumnName="HECode" />
+                <ScalarProperty Name="UEN" ColumnName="UEN" />
+                <ScalarProperty Name="GPNRIC" ColumnName="GPNRIC" />
+                <ScalarProperty Name="MCRNo" ColumnName="MCRNo" />
+                <ScalarProperty Name="InChargeName" ColumnName="InChargeName" />
+                <ScalarProperty Name="InChargeID" ColumnName="InChargeID" />
+                <ScalarProperty Name="Company" ColumnName="Company" />
+                <ScalarProperty Name="Country" ColumnName="Country" />
+                <ScalarProperty Name="City" ColumnName="City" />
+                <ScalarProperty Name="Address2" ColumnName="Address2" />
+                <ScalarProperty Name="Address1" ColumnName="Address1" />
+                <ScalarProperty Name="UnitNo" ColumnName="UnitNo" />
+                <ScalarProperty Name="BlockHouseNo" ColumnName="BlockHouseNo" />
+                <ScalarProperty Name="PostalCode" ColumnName="PostalCode" />
+                <ScalarProperty Name="StoreName" ColumnName="StoreName" />
+                <ScalarProperty Name="PCNO_Prefix" ColumnName="PCNO_Prefix" />
+                <ScalarProperty Name="Code" ColumnName="Code" />
+                <ScalarProperty Name="StoreType" ColumnName="StoreType" />
+                <ScalarProperty Name="Inactive" ColumnName="Inactive" />
+                <ScalarProperty Name="StoreID" ColumnName="StoreID" />
+                <ScalarProperty Name="ID" ColumnName="ID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="VisitMedCerts">
+            <EntityTypeMapping TypeName="PRODModel.VisitMedCert">
+              <MappingFragment StoreEntitySet="VisitMedCert">
+                <ScalarProperty Name="SignatureULID" ColumnName="SignatureULID" />
+                <ScalarProperty Name="ActiveTill" ColumnName="ActiveTill" />
+                <ScalarProperty Name="ActiveFrom" ColumnName="ActiveFrom" />
+                <ScalarProperty Name="MCRef" ColumnName="MCRef" />
+                <ScalarProperty Name="MCNum" ColumnName="MCNum" />
+                <ScalarProperty Name="IsCourt" ColumnName="IsCourt" />
+                <ScalarProperty Name="SignatureID" ColumnName="SignatureID" />
+                <ScalarProperty Name="Remarks" ColumnName="Remarks" />
+                <ScalarProperty Name="ExcuseDetail" ColumnName="ExcuseDetail" />
+                <ScalarProperty Name="Type" ColumnName="Type" />
+                <ScalarProperty Name="DateEnd" ColumnName="DateEnd" />
+                <ScalarProperty Name="DateStart" ColumnName="DateStart" />
+                <ScalarProperty Name="CertificateDate" ColumnName="CertificateDate" />
+                <ScalarProperty Name="StoreID" ColumnName="StoreID" />
+                <ScalarProperty Name="EmployeeID" ColumnName="EmployeeID" />
+                <ScalarProperty Name="CustomerULID" ColumnName="CustomerULID" />
+                <ScalarProperty Name="VisitULID" ColumnName="VisitULID" />
+                <ScalarProperty Name="ULID" ColumnName="ULID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Items">
+            <EntityTypeMapping TypeName="PRODModel.Item">
+              <MappingFragment StoreEntitySet="Item">
+                <ScalarProperty Name="ActiveTill" ColumnName="ActiveTill" />
+                <ScalarProperty Name="ActiveFrom" ColumnName="ActiveFrom" />
+                <ScalarProperty Name="AuditFlagID" ColumnName="AuditFlagID" />
+                <ScalarProperty Name="SDDCodeGeneric" ColumnName="SDDCodeGeneric" />
+                <ScalarProperty Name="Price_ALPS" ColumnName="Price_ALPS" />
+                <ScalarProperty Name="Price_MOHSPA" ColumnName="Price_MOHSPA" />
+                <ScalarProperty Name="RouteCode" ColumnName="RouteCode" />
+                <ScalarProperty Name="DoseFormCode" ColumnName="DoseFormCode" />
+                <ScalarProperty Name="Trackable" ColumnName="Trackable" />
+                <ScalarProperty Name="Orderable" ColumnName="Orderable" />
+                <ScalarProperty Name="SDDCode" ColumnName="SDDCode" />
+                <ScalarProperty Name="StockTrackHQ" ColumnName="StockTrackHQ" />
+                <ScalarProperty Name="StockTrackClinic" ColumnName="StockTrackClinic" />
+                <ScalarProperty Name="OrderCycle" ColumnName="OrderCycle" />
+                <ScalarProperty Name="UOM_SubP" ColumnName="UOM_SubP" />
+                <ScalarProperty Name="Mult_DispSubP" ColumnName="Mult_DispSubP" />
+                <ScalarProperty Name="UOM_Tfer" ColumnName="UOM_Tfer" />
+                <ScalarProperty Name="Mult_PurcTfer" ColumnName="Mult_PurcTfer" />
+                <ScalarProperty Name="UOM_Purc" ColumnName="UOM_Purc" />
+                <ScalarProperty Name="Mult_DispPurc" ColumnName="Mult_DispPurc" />
+                <ScalarProperty Name="UOM_Disp" ColumnName="UOM_Disp" />
+                <ScalarProperty Name="Mult_DoseDisp" ColumnName="Mult_DoseDisp" />
+                <ScalarProperty Name="UOM_Dose" ColumnName="UOM_Dose" />
+                <ScalarProperty Name="HSALicenceNo" ColumnName="HSALicenceNo" />
+                <ScalarProperty Name="ProprietaryName" ColumnName="ProprietaryName" />
+                <ScalarProperty Name="ManuCode" ColumnName="ManuCode" />
+                <ScalarProperty Name="SuppItemCode" ColumnName="SuppItemCode" />
+                <ScalarProperty Name="DistributorID" ColumnName="DistributorID" />
+                <ScalarProperty Name="ManufacturerID" ColumnName="ManufacturerID" />
+                <ScalarProperty Name="ProductOwnerID" ColumnName="ProductOwnerID" />
+                <ScalarProperty Name="BinLocation" ColumnName="BinLocation" />
+                <ScalarProperty Name="ICD10Code" ColumnName="ICD10Code" />
+                <ScalarProperty Name="TOSP" ColumnName="TOSP" />
+                <ScalarProperty Name="MSChargeCodePrice3" ColumnName="MSChargeCodePrice3" />
+                <ScalarProperty Name="MSChargeCodePrice2" ColumnName="MSChargeCodePrice2" />
+                <ScalarProperty Name="MSChargeCodePrice1" ColumnName="MSChargeCodePrice1" />
+                <ScalarProperty Name="MSChargeCode3" ColumnName="MSChargeCode3" />
+                <ScalarProperty Name="MSChargeCode2" ColumnName="MSChargeCode2" />
+                <ScalarProperty Name="MSChargeCode1" ColumnName="MSChargeCode1" />
+                <ScalarProperty Name="MedisaveChargeCode" ColumnName="MedisaveChargeCode" />
+                <ScalarProperty Name="IsManagedCare" ColumnName="IsManagedCare" />
+                <ScalarProperty Name="IsCHASClaimable" ColumnName="IsCHASClaimable" />
+                <ScalarProperty Name="IsMedisaveClaimable" ColumnName="IsMedisaveClaimable" />
+                <ScalarProperty Name="IsCDMPClaimable" ColumnName="IsCDMPClaimable" />
+                <ScalarProperty Name="IsVaccineClaimable" ColumnName="IsVaccineClaimable" />
+                <ScalarProperty Name="IsVaccineCDMP" ColumnName="IsVaccineCDMP" />
+                <ScalarProperty Name="IsVaccineNotifiable" ColumnName="IsVaccineNotifiable" />
+                <ScalarProperty Name="IsVaccine" ColumnName="IsVaccine" />
+                <ScalarProperty Name="MedExam" ColumnName="MedExam" />
+                <ScalarProperty Name="MedExamXray" ColumnName="MedExamXray" />
+                <ScalarProperty Name="MedExamLab" ColumnName="MedExamLab" />
+                <ScalarProperty Name="Dispense_NoHistory" ColumnName="Dispense_NoHistory" />
+                <ScalarProperty Name="CountLabLabel" ColumnName="CountLabLabel" />
+                <ScalarProperty Name="PrintMedicalLabel" ColumnName="PrintMedicalLabel" />
+                <ScalarProperty Name="QuickOrderButtonName" ColumnName="QuickOrderButtonName" />
+                <ScalarProperty Name="SubDetail3" ColumnName="SubDetail3" />
+                <ScalarProperty Name="SubDetail2" ColumnName="SubDetail2" />
+                <ScalarProperty Name="SubDetail1" ColumnName="SubDetail1" />
+                <ScalarProperty Name="WholesaleCost" ColumnName="WholesaleCost" />
+                <ScalarProperty Name="Taxable" ColumnName="Taxable" />
+                <ScalarProperty Name="Price" ColumnName="Price" />
+                <ScalarProperty Name="ProductCode" ColumnName="ProductCode" />
+                <ScalarProperty Name="ProviderName" ColumnName="ProviderName" />
+                <ScalarProperty Name="PublishName" ColumnName="PublishName" />
+                <ScalarProperty Name="ItemName" ColumnName="ItemName" />
+                <ScalarProperty Name="ItemCode" ColumnName="ItemCode" />
+                <ScalarProperty Name="DeptCategoryDetailID" ColumnName="DeptCategoryDetailID" />
+                <ScalarProperty Name="DeptCategoryID" ColumnName="DeptCategoryID" />
+                <ScalarProperty Name="DepartmentID" ColumnName="DepartmentID" />
+                <ScalarProperty Name="ItemType" ColumnName="ItemType" />
+                <ScalarProperty Name="DateCreated" ColumnName="DateCreated" />
+                <ScalarProperty Name="Discontinued" ColumnName="Discontinued" />
+                <ScalarProperty Name="Inactive" ColumnName="Inactive" />
+                <ScalarProperty Name="ID" ColumnName="ID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Customers">
+            <EntityTypeMapping TypeName="PRODModel.Customer">
+              <MappingFragment StoreEntitySet="Customer">
+                <ScalarProperty Name="ActiveTill" ColumnName="ActiveTill" />
+                <ScalarProperty Name="ActiveFrom" ColumnName="ActiveFrom" />
+                <ScalarProperty Name="MRN" ColumnName="MRN" />
+                <ScalarProperty Name="AccountNumber" ColumnName="AccountNumber" />
+                <ScalarProperty Name="InactiveProblems" ColumnName="InactiveProblems" />
+                <ScalarProperty Name="ActiveProblems" ColumnName="ActiveProblems" />
+                <ScalarProperty Name="Social" ColumnName="Social" />
+                <ScalarProperty Name="DateCreated" ColumnName="DateCreated" />
+                <ScalarProperty Name="DeathDate" ColumnName="DeathDate" />
+                <ScalarProperty Name="IsRIP" ColumnName="IsRIP" />
+                <ScalarProperty Name="OtherLang" ColumnName="OtherLang" />
+                <ScalarProperty Name="LangOther" ColumnName="LangOther" />
+                <ScalarProperty Name="LangCantonese" ColumnName="LangCantonese" />
+                <ScalarProperty Name="LangHokkien" ColumnName="LangHokkien" />
+                <ScalarProperty Name="LangChinese" ColumnName="LangChinese" />
+                <ScalarProperty Name="LangMalay" ColumnName="LangMalay" />
+                <ScalarProperty Name="LangEnglish" ColumnName="LangEnglish" />
+                <ScalarProperty Name="Email" ColumnName="Email" />
+                <ScalarProperty Name="PhoneNo" ColumnName="PhoneNo" />
+                <ScalarProperty Name="HpNo" ColumnName="HpNo" />
+                <ScalarProperty Name="PostalCode" ColumnName="PostalCode" />
+                <ScalarProperty Name="Country" ColumnName="Country" />
+                <ScalarProperty Name="UnitNo" ColumnName="UnitNo" />
+                <ScalarProperty Name="Street" ColumnName="Street" />
+                <ScalarProperty Name="BlkHseNo" ColumnName="BlkHseNo" />
+                <ScalarProperty Name="Company" ColumnName="Company" />
+                <ScalarProperty Name="Pass" ColumnName="Pass" />
+                <ScalarProperty Name="IsPR" ColumnName="IsPR" />
+                <ScalarProperty Name="Nation" ColumnName="Nation" />
+                <ScalarProperty Name="Race" ColumnName="Race" />
+                <ScalarProperty Name="Gender" ColumnName="Gender" />
+                <ScalarProperty Name="BirthDate" ColumnName="BirthDate" />
+                <ScalarProperty Name="FullName" ColumnName="FullName" />
+                <ScalarProperty Name="PassportNumber" ColumnName="PassportNumber" />
+                <ScalarProperty Name="NRIC" ColumnName="NRIC" />
+                <ScalarProperty Name="SGID" ColumnName="SGID" />
+                <ScalarProperty Name="UpdatedBy" ColumnName="UpdatedBy" />
+                <ScalarProperty Name="Inactive" ColumnName="Inactive" />
+                <ScalarProperty Name="ULID" ColumnName="ULID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Visits">
+            <EntityTypeMapping TypeName="PRODModel.Visit">
+              <MappingFragment StoreEntitySet="Visit">
+                <ScalarProperty Name="refOriVisitULID" ColumnName="refOriVisitULID" />
+                <ScalarProperty Name="UID" ColumnName="UID" />
+                <ScalarProperty Name="ID" ColumnName="ID" />
+                <ScalarProperty Name="BPSS" ColumnName="BPSS" />
+                <ScalarProperty Name="CAT" ColumnName="CAT" />
+                <ScalarProperty Name="ACT" ColumnName="ACT" />
+                <ScalarProperty Name="LMP" ColumnName="LMP" />
+                <ScalarProperty Name="Fasted" ColumnName="Fasted" />
+                <ScalarProperty Name="Waist" ColumnName="Waist" />
+                <ScalarProperty Name="LDL" ColumnName="LDL" />
+                <ScalarProperty Name="HbA1C" ColumnName="HbA1C" />
+                <ScalarProperty Name="Height" ColumnName="Height" />
+                <ScalarProperty Name="Weight" ColumnName="Weight" />
+                <ScalarProperty Name="SpO2" ColumnName="SpO2" />
+                <ScalarProperty Name="Pulse" ColumnName="Pulse" />
+                <ScalarProperty Name="DBP" ColumnName="DBP" />
+                <ScalarProperty Name="SBP" ColumnName="SBP" />
+                <ScalarProperty Name="Temp" ColumnName="Temp" />
+                <ScalarProperty Name="Lock" ColumnName="Lock" />
+                <ScalarProperty Name="ActiveTill" ColumnName="ActiveTill" />
+                <ScalarProperty Name="ActiveFrom" ColumnName="ActiveFrom" />
+                <ScalarProperty Name="ContactNo" ColumnName="ContactNo" />
+                <ScalarProperty Name="PatientName" ColumnName="PatientName" />
+                <ScalarProperty Name="NRIC" ColumnName="NRIC" />
+                <ScalarProperty Name="Remarks" ColumnName="Remarks" />
+                <ScalarProperty Name="EmpID" ColumnName="EmpID" />
+                <ScalarProperty Name="Stage" ColumnName="Stage" />
+                <ScalarProperty Name="TeleMed" ColumnName="TeleMed" />
+                <ScalarProperty Name="NewPt" ColumnName="NewPt" />
+                <ScalarProperty Name="Counted" ColumnName="Counted" />
+                <ScalarProperty Name="WalkIn" ColumnName="WalkIn" />
+                <ScalarProperty Name="QueueNumber" ColumnName="QueueNumber" />
+                <ScalarProperty Name="VisitDate" ColumnName="VisitDate" />
+                <ScalarProperty Name="VisitType" ColumnName="VisitType" />
+                <ScalarProperty Name="StoreID" ColumnName="StoreID" />
+                <ScalarProperty Name="CustomerULID" ColumnName="CustomerULID" />
+                <ScalarProperty Name="DateCreated" ColumnName="DateCreated" />
+                <ScalarProperty Name="UpdatedBy" ColumnName="UpdatedBy" />
+                <ScalarProperty Name="Void" ColumnName="Void" />
+                <ScalarProperty Name="ULID" ColumnName="ULID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="VisitDiagnoses">
+            <EntityTypeMapping TypeName="PRODModel.VisitDiagnosis">
+              <MappingFragment StoreEntitySet="VisitDiagnosis">
+                <ScalarProperty Name="ActiveTill" ColumnName="ActiveTill" />
+                <ScalarProperty Name="ActiveFrom" ColumnName="ActiveFrom" />
+                <ScalarProperty Name="UID" ColumnName="UID" />
+                <ScalarProperty Name="DiagnosisID" ColumnName="DiagnosisID" />
+                <ScalarProperty Name="Type" ColumnName="Type" />
+                <ScalarProperty Name="Void" ColumnName="Void" />
+                <ScalarProperty Name="CreatedBy" ColumnName="CreatedBy" />
+                <ScalarProperty Name="DateCreated" ColumnName="DateCreated" />
+                <ScalarProperty Name="VisitULID" ColumnName="VisitULID" />
+                <ScalarProperty Name="ULID" ColumnName="ULID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="REF_Diagnoses">
+            <EntityTypeMapping TypeName="PRODModel.REF_Diagnosis">
+              <MappingFragment StoreEntitySet="REF_Diagnosis">
+                <ScalarProperty Name="Hotkey2" ColumnName="Hotkey2" />
+                <ScalarProperty Name="Hotkey1" ColumnName="Hotkey1" />
+                <ScalarProperty Name="Hotkey0" ColumnName="Hotkey0" />
+                <ScalarProperty Name="DisplayOrder" ColumnName="DisplayOrder" />
+                <ScalarProperty Name="DisplayText" ColumnName="DisplayText" />
+                <ScalarProperty Name="DiagGroup" ColumnName="DiagGroup" />
+                <ScalarProperty Name="DateEnd" ColumnName="DateEnd" />
+                <ScalarProperty Name="DateStart" ColumnName="DateStart" />
+                <ScalarProperty Name="CHASDiagCode" ColumnName="CHASDiagCode" />
+                <ScalarProperty Name="IsSurg" ColumnName="IsSurg" />
+                <ScalarProperty Name="IsFSS" ColumnName="IsFSS" />
+                <ScalarProperty Name="Term" ColumnName="Term" />
+                <ScalarProperty Name="Code" ColumnName="Code" />
+                <ScalarProperty Name="Type" ColumnName="Type" />
+                <ScalarProperty Name="ID" ColumnName="ID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="VisitItemEntries">
+            <EntityTypeMapping TypeName="PRODModel.VisitItemEntry">
+              <MappingFragment StoreEntitySet="VisitItemEntry">
+                <ScalarProperty Name="UnitPriceDiscount" ColumnName="UnitPriceDiscount" />
+                <ScalarProperty Name="UID" ColumnName="UID" />
+                <ScalarProperty Name="PerformedByUpdatedDate" ColumnName="PerformedByUpdatedDate" />
+                <ScalarProperty Name="PerformedBy" ColumnName="PerformedBy" />
+                <ScalarProperty Name="BatchNumber" ColumnName="BatchNumber" />
+                <ScalarProperty Name="PlacerOrderID" ColumnName="PlacerOrderID" />
+                <ScalarProperty Name="ActiveTill" ColumnName="ActiveTill" />
+                <ScalarProperty Name="ActiveFrom" ColumnName="ActiveFrom" />
+                <ScalarProperty Name="LabelPrinted" ColumnName="LabelPrinted" />
+                <ScalarProperty Name="ProviderName" ColumnName="ProviderName" />
+                <ScalarProperty Name="HandedOver" ColumnName="HandedOver" />
+                <ScalarProperty Name="Collected" ColumnName="Collected" />
+                <ScalarProperty Name="Informed" ColumnName="Informed" />
+                <ScalarProperty Name="Ready" ColumnName="Ready" />
+                <ScalarProperty Name="OpCode" ColumnName="OpCode" />
+                <ScalarProperty Name="TOSP" ColumnName="TOSP" />
+                <ScalarProperty Name="Precaution" ColumnName="Precaution" />
+                <ScalarProperty Name="Instruction" ColumnName="Instruction" />
+                <ScalarProperty Name="Purpose" ColumnName="Purpose" />
+                <ScalarProperty Name="Frequency" ColumnName="Frequency" />
+                <ScalarProperty Name="Dose" ColumnName="Dose" />
+                <ScalarProperty Name="Corp" ColumnName="Corp" />
+                <ScalarProperty Name="CDMP" ColumnName="CDMP" />
+                <ScalarProperty Name="MSV" ColumnName="MSV" />
+                <ScalarProperty Name="CHAS" ColumnName="CHAS" />
+                <ScalarProperty Name="Remarks" ColumnName="Remarks" />
+                <ScalarProperty Name="UnitPrice" ColumnName="UnitPrice" />
+                <ScalarProperty Name="Quantity" ColumnName="Quantity" />
+                <ScalarProperty Name="PublishName" ColumnName="PublishName" />
+                <ScalarProperty Name="ItemName" ColumnName="ItemName" />
+                <ScalarProperty Name="ItemCode" ColumnName="ItemCode" />
+                <ScalarProperty Name="ItemID" ColumnName="ItemID" />
+                <ScalarProperty Name="Type" ColumnName="Type" />
+                <ScalarProperty Name="Void" ColumnName="Void" />
+                <ScalarProperty Name="CreatedBy" ColumnName="CreatedBy" />
+                <ScalarProperty Name="DateCreated" ColumnName="DateCreated" />
+                <ScalarProperty Name="VisitULID" ColumnName="VisitULID" />
+                <ScalarProperty Name="ULID" ColumnName="ULID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+        </EntityContainerMapping>
+      </Mapping>
+    </edmx:Mappings>
+  </edmx:Runtime>
+  <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <Connection>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="MetadataArtifactProcessing" Value="EmbedInOutputAssembly" />
+      </DesignerInfoPropertySet>
+    </Connection>
+    <Options>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="ValidateOnBuild" Value="true" />
+        <DesignerProperty Name="EnablePluralization" Value="true" />
+        <DesignerProperty Name="IncludeForeignKeysInModel" Value="true" />
+        <DesignerProperty Name="UseLegacyProvider" Value="false" />
+        <DesignerProperty Name="CodeGenerationStrategy" Value="None" />
+      </DesignerInfoPropertySet>
+    </Options>
+    <!-- Diagram content (shape and connector positions) -->
+    <Diagrams></Diagrams>
+  </Designer>
+</edmx:Edmx>
