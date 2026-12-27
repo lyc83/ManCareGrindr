@@ -510,6 +510,15 @@ Private Sub StartACBs()
         End Try
     End Function
 
+    Private Sub ShowPlayWorkerLabel(workerIndex As Integer, ac As AspenChrome, chip As String)
+        If ac Is Nothing Then Return
+        Dim play = TryCast(ac.chrome, PlayDriver)
+        If play Is Nothing Then Return
+        Dim title = "W" & (workerIndex + 1).ToString()
+        If Not String.IsNullOrWhiteSpace(chip) Then title &= " - " & chip.Trim()
+        play.ShowWorkerLabel(title)
+    End Sub
+
     Private Function EnsurePlayClaim(workerIndex As Integer) As Boolean
         Dim existing = If(workerIndex >= 0 AndAlso workerIndex < _workers.Count, _workers(workerIndex), Nothing)
         If existing IsNot Nothing AndAlso TypeOf existing.chrome Is PlayDriver AndAlso existing.IsOpen() Then
@@ -524,6 +533,7 @@ Private Sub StartACBs()
             Dim ac = New AspenChrome(PlayDriver.Launch(rect.X, rect.Y, rect.Width, rect.Height, workerIndex))
             _workers(workerIndex) = ac
             NoteDebugPort(workerIndex)
+            ShowPlayWorkerLabel(workerIndex, ac, "")
             Return ac.IsOpen()
         Catch ex As Exception
             Logger.LogError("TrialPw", 0, "01A", Nothing, ex)

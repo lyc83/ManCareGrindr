@@ -426,7 +426,11 @@ Private Async Function RefreshClaimsAllAsync(schemeNumber As String, Optional un
                     Return
                 End If
             End While
-            If Not WorkerIsDead(workerIndex) Then ShowWorkerStatus(workerIndex, "W" & (workerIndex + 1), Color.Transparent)
+            If Not WorkerIsDead(workerIndex) Then
+                ShowWorkerStatus(workerIndex, "W" & (workerIndex + 1), Color.Transparent)
+                Dim idle = If(workerIndex >= 0 AndAlso workerIndex < _workers.Count, _workers(workerIndex), Nothing)
+                ShowPlayWorkerLabel(workerIndex, idle, "")
+            End If
             RequestBoardRefresh()
         Catch ex As Exception
             Dim ac As AspenChrome = Nothing
@@ -562,6 +566,7 @@ Private Async Function RefreshClaimsAllAsync(schemeNumber As String, Optional un
         job.State = "Working"
         job.Worker = workerIndex + 1
         job.ActiveScheme = loginNumber
+        ShowPlayWorkerLabel(workerIndex, ac, job.Code)
         RequestBoardRefresh()
         ShowWorkerStatus(workerIndex, ClaimStatusText(job.Code, loginNumber, SchemeClaimCount(job, loginNumber), SchemeClaimCount(job, loginNumber)), Color.Khaki)
         If ac Is Nothing OrElse Not ac.IsOpen() Then

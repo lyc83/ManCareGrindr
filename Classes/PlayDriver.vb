@@ -31,6 +31,7 @@ Public Class PlayDriver
     Private _quit As Boolean
     ' 1-based worker for dialog lines. Dialogs arrive on a Playwright thread, not the worker thread.
     Friend LogWorker As Integer
+    Private _label As IPage
 
     Private _options As PlayOptions
     Private _navigation As PlayNavigation
@@ -45,6 +46,7 @@ Public Class PlayDriver
     Public Shared Function Launch(x As Integer, y As Integer, width As Integer, height As Integer, workerIndex As Integer) As PlayDriver
         Dim driver As New PlayDriver()
         driver.Open(x, y, width, height, DebugPort(workerIndex))
+        driver.ShowWorkerLabel("W" & (workerIndex + 1).ToString())
         Return driver
     End Function
 
@@ -87,6 +89,25 @@ Public Class PlayDriver
         Move(_left, _top, _width, _height)
     End Sub
 
+    ' Blank tab whose title is the worker label. Claim work stays on the portal page.
+    Friend Sub ShowWorkerLabel(text As String)
+        Dim labelText = If(text, "").Trim()
+        If labelText = "" Then Return
+        Try
+            If _label Is Nothing OrElse _label.IsClosed Then
+                Dim claim = OpenPage()
+                _label = _context.NewPageAsync().GetAwaiter().GetResult()
+                Adopt(_label)
+                Try
+                    claim.BringToFrontAsync().GetAwaiter().GetResult()
+                Catch
+                End Try
+            End If
+            _label.EvaluateAsync("title => { document.title = title; }", labelText).GetAwaiter().GetResult()
+        Catch
+        End Try
+    End Sub
+
     Friend Function OpenPageList() As String
         SyncLock _gate
             Dim parts As New List(Of String)
@@ -112,6 +133,7 @@ Public Class PlayDriver
                 If Not _pages.ContainsKey(id) Then Continue For
                 Dim candidate = _pages(id)
                 If candidate Is Nothing OrElse candidate.IsClosed Then Continue For
+                If _label IsNot Nothing AndAlso candidate Is _label Then Continue For
                 _current = id
                 Return candidate
             Next
