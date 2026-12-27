@@ -68,6 +68,7 @@ Private Async Function RefreshClaimsAllAsync(schemeNumber As String, Optional un
                                                        l.ManagedCareNumber = schemeNumber AndAlso
                                                        Not l.Inactive)
         Dim csrfTries As New Dictionary(Of Integer, Integer)
+        Dim resetTries As New Dictionary(Of Integer, Integer)
         For claimIndex = 0 To claims.Count - 1
             Dim claim = claims(claimIndex)
             Dim left = total - done
@@ -176,6 +177,10 @@ Private Async Function RefreshClaimsAllAsync(schemeNumber As String, Optional un
                         claimIndex -= 1
                         Continue For
                     End If
+                    If result <> ClaimResult.Success AndAlso result <> ClaimResult.Stopped AndAlso RecoverPwReset(pwPage, ac, login, full, "ClaimPw", storeId, schemeNumber, resetTries) Then
+                        claimIndex -= 1
+                        Continue For
+                    End If
                 Else
                     result = full.Process(ac, login)
                 End If
@@ -192,6 +197,10 @@ Private Async Function RefreshClaimsAllAsync(schemeNumber As String, Optional un
             Catch ex As Exception
                 If ClaimAttemptAborted(workerIndex, generation, ac) Then Return False
                 If pwPage IsNot Nothing AndAlso RecoverPwCsrf(pwPage, ac, login, claim, TrialTag(), storeId, schemeNumber, csrfTries) Then
+                    claimIndex -= 1
+                    Continue For
+                End If
+                If pwPage IsNot Nothing AndAlso RecoverPwReset(pwPage, ac, login, claim, TrialTag(), storeId, schemeNumber, resetTries) Then
                     claimIndex -= 1
                     Continue For
                 End If
@@ -226,6 +235,37 @@ Private Async Function RefreshClaimsAllAsync(schemeNumber As String, Optional un
         n += 1
         tries(claim.ID) = n
         Logger.Log(schemeNumber, storeId, tag & " " & claim.ID.ToString() & " csrf miss")
+        If n > 2 Then Return False
+        claim.ResetForReclaim()
+        If login Is Nothing OrElse Not login.LoginChrome(ac, True) Then Return False
+        Try
+            ac.SwitchMHCScheme(schemeNumber)
+        Catch
+        End Try
+        Return True
+    End Function
+
+    Private Function PwResetPage(page As IMhcPage) As Boolean
+        If page Is Nothing OrElse _runMode <> MhcRunMode.ClaimPw Then Return False
+        Try
+            Dim url = If(page.Url(), "")
+            If url.IndexOf("chrome-error", StringComparison.OrdinalIgnoreCase) >= 0 Then Return True
+            Dim source = If(page.PageSource(), "")
+            Return source.IndexOf("ERR_CONNECTION_RESET", StringComparison.OrdinalIgnoreCase) >= 0 OrElse
+                source.IndexOf("connection was reset", StringComparison.OrdinalIgnoreCase) >= 0
+        Catch
+            Return False
+        End Try
+    End Function
+
+    ' The first reset is retried twice. A third reset leaves the claim failed.
+    Private Function RecoverPwReset(page As IMhcPage, ac As AspenChrome, login As ManagedCareLogin, claim As ManagedCareClaim, tag As String, storeId As Integer, schemeNumber As String, tries As Dictionary(Of Integer, Integer)) As Boolean
+        If Not PwResetPage(page) OrElse claim Is Nothing Then Return False
+        Dim n = 0
+        If tries.ContainsKey(claim.ID) Then n = tries(claim.ID)
+        n += 1
+        tries(claim.ID) = n
+        Logger.Log(schemeNumber, storeId, tag & " " & claim.ID.ToString() & " connection reset retry " & n.ToString())
         If n > 2 Then Return False
         claim.ResetForReclaim()
         If login Is Nothing OrElse Not login.LoginChrome(ac, True) Then Return False
