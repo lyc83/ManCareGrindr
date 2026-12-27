@@ -36,13 +36,19 @@ Public Class PlayDriver
     Private _navigation As PlayNavigation
     Private _locatorSwitch As PlayTarget
 
-    Public Shared Function Launch(x As Integer, y As Integer, width As Integer, height As Integer) As PlayDriver
+    Public Const DebugPortBase As Integer = 9222
+
+    Public Shared Function DebugPort(workerIndex As Integer) As Integer
+        Return DebugPortBase + Math.Max(0, workerIndex)
+    End Function
+
+    Public Shared Function Launch(x As Integer, y As Integer, width As Integer, height As Integer, workerIndex As Integer) As PlayDriver
         Dim driver As New PlayDriver()
-        driver.Open(x, y, width, height)
+        driver.Open(x, y, width, height, DebugPort(workerIndex))
         Return driver
     End Function
 
-    Private Sub Open(x As Integer, y As Integer, width As Integer, height As Integer)
+    Private Sub Open(x As Integer, y As Integer, width As Integer, height As Integer, debugPort As Integer)
         _left = x
         _top = y
         _width = Math.Max(400, width)
@@ -56,6 +62,7 @@ Public Class PlayDriver
                 "--disable-notifications",
                 "--disable-images",
                 "--blink-settings=imagesEnabled=false",
+                "--remote-debugging-port=" & debugPort.ToString(),
                 "--window-position=" & x.ToString() & "," & y.ToString(),
                 "--window-size=" & _width.ToString() & "," & _height.ToString()
             }

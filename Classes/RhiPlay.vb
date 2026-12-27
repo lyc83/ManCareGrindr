@@ -26,9 +26,9 @@ Public Class RhiPlay
         End Get
     End Property
 
-    Public Shared Function Launch(x As Integer, y As Integer, width As Integer, height As Integer) As RhiPlay
+    Public Shared Function Launch(x As Integer, y As Integer, width As Integer, height As Integer, workerIndex As Integer) As RhiPlay
         Dim session As New RhiPlay()
-        session.Open(x, y, width, height)
+        session.Open(x, y, width, height, PlayDriver.DebugPort(workerIndex))
         Return session
     End Function
 
@@ -695,7 +695,7 @@ Public Class RhiPlay
         Public JuliusTotal As Decimal
     End Class
 
-    Private Sub Open(x As Integer, y As Integer, width As Integer, height As Integer)
+    Private Sub Open(x As Integer, y As Integer, width As Integer, height As Integer, debugPort As Integer)
         Dim pw = SharedPlaywright()
         Dim opts As New BrowserTypeLaunchOptions With {
             .Headless = False,
@@ -703,6 +703,7 @@ Public Class RhiPlay
             .Args = New String() {
                 "--disable-popup-blocking",
                 "--disable-notifications",
+                "--remote-debugging-port=" & debugPort.ToString(),
                 "--window-position=" & x.ToString() & "," & y.ToString(),
                 "--window-size=" & Math.Max(400, width).ToString() & "," & Math.Max(300, height).ToString()
             }

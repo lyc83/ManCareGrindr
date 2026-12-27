@@ -196,6 +196,10 @@ Private Sub StartACBs()
         ReturnJobToQueue(job)
     End Sub
 
+    Private Sub NoteDebugPort(workerIndex As Integer)
+        Logger.LogToWorker(workerIndex + 1, If(String.IsNullOrEmpty(_insurer), "01", _insurer), 0, "debug http://127.0.0.1:" & PlayDriver.DebugPort(workerIndex).ToString())
+    End Sub
+
     Private Sub StampLogWorker(workerIndex As Integer)
         If workerIndex < 0 Then Return
         If workerIndex < _workers.Count AndAlso _workers(workerIndex) IsNot Nothing Then
@@ -316,10 +320,12 @@ Private Sub StartACBs()
                                    Try
                                        If wantPlaywright Then
                                            Dim rect = WorkerTileRect(i)
-                                           revivedRhi(i) = RhiPlay.Launch(rect.X, rect.Y, rect.Width, rect.Height)
+                                           revivedRhi(i) = RhiPlay.Launch(rect.X, rect.Y, rect.Width, rect.Height, i)
+                                           NoteDebugPort(i)
                                        ElseIf wantClaimPw Then
                                            Dim rect = WorkerTileRect(i)
-                                           revived(i) = New AspenChrome(PlayDriver.Launch(rect.X, rect.Y, rect.Width, rect.Height))
+                                           revived(i) = New AspenChrome(PlayDriver.Launch(rect.X, rect.Y, rect.Width, rect.Height, i))
+                                           NoteDebugPort(i)
                                        Else
                                            Dim ac = NewACB(0)
                                            ac.CreateAndTitleNewTab("W" & (i + 1))
@@ -506,14 +512,18 @@ Private Sub StartACBs()
 
     Private Function EnsurePlayClaim(workerIndex As Integer) As Boolean
         Dim existing = If(workerIndex >= 0 AndAlso workerIndex < _workers.Count, _workers(workerIndex), Nothing)
-        If existing IsNot Nothing AndAlso TypeOf existing.chrome Is PlayDriver AndAlso existing.IsOpen() Then Return True
+        If existing IsNot Nothing AndAlso TypeOf existing.chrome Is PlayDriver AndAlso existing.IsOpen() Then
+            NoteDebugPort(workerIndex)
+            Return True
+        End If
         Threading.Interlocked.Exchange(_workerReplacing(workerIndex), 1)
         Try
             QuitSeleniumSlot(workerIndex)
             CloseRhiSlot(workerIndex)
             Dim rect = WorkerTileRect(workerIndex)
-            Dim ac = New AspenChrome(PlayDriver.Launch(rect.X, rect.Y, rect.Width, rect.Height))
+            Dim ac = New AspenChrome(PlayDriver.Launch(rect.X, rect.Y, rect.Width, rect.Height, workerIndex))
             _workers(workerIndex) = ac
+            NoteDebugPort(workerIndex)
             Return ac.IsOpen()
         Catch ex As Exception
             Logger.LogError("TrialPw", 0, "01A", Nothing, ex)
@@ -525,7 +535,10 @@ Private Sub StartACBs()
 
     Private Function EnsureWorkerEngine(workerIndex As Integer, playwright As Boolean) As Boolean
         If playwright Then
-            If RhiIsOpen(workerIndex) Then Return True
+            If RhiIsOpen(workerIndex) Then
+                NoteDebugPort(workerIndex)
+                Return True
+            End If
         ElseIf SeleniumIsOpen(workerIndex) Then
             Return True
         End If
@@ -534,9 +547,10 @@ Private Sub StartACBs()
             If playwright Then
                 QuitSeleniumSlot(workerIndex)
                 Dim rect = WorkerTileRect(workerIndex)
-                Dim session = RhiPlay.Launch(rect.X, rect.Y, rect.Width, rect.Height)
+                Dim session = RhiPlay.Launch(rect.X, rect.Y, rect.Width, rect.Height, workerIndex)
                 EnsureRhiList()
                 _rhi(workerIndex) = session
+                NoteDebugPort(workerIndex)
                 Return session IsNot Nothing AndAlso session.IsOpen
             End If
             CloseRhiSlot(workerIndex)
