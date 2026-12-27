@@ -137,6 +137,22 @@ Public Class MhcClaimHandler
         Return True
     End Function
 
+    Private Function MhcResetPage(page As IMhcPage) As Boolean
+        Dim url = If(page.Url(), "")
+        If url.IndexOf("chrome-error", StringComparison.OrdinalIgnoreCase) >= 0 Then Return True
+        Dim source = If(page.PageSource(), "")
+        Return source.IndexOf("ERR_CONNECTION_RESET", StringComparison.OrdinalIgnoreCase) >= 0 OrElse
+            source.IndexOf("connection was reset", StringComparison.OrdinalIgnoreCase) >= 0
+    End Function
+
+    ' Chrome replaced the claim form with its connection-reset page. Stop before drug lookups and submit retries.
+    Private Function LeaveForReset(page As IMhcPage, claim As ManagedCareClaim) As Boolean
+        If Not MhcResetPage(page) Then Return False
+        TrialLog(claim, "connection reset")
+        If Not _keepClaim Then claim.MarkClaimFailed("connection reset")
+        Return True
+    End Function
+
 #Region "Patient Selection"
 
     Private Function SelectMhcPatient(page As IMhcPage, claim As ManagedCareClaim) As MHCSelectPatientResult
@@ -607,6 +623,7 @@ Public Class MhcClaimHandler
         page.AcceptDialog()
         page.AcceptDialog()
         If LeaveForCsrf(page, claim) Then Return 0
+        If LeaveForReset(page, claim) Then Return 0
 
         Dim claimable = claim.InvoiceItemEntries.
             Where(Function(x) Not unclaimableItemIDs.Contains(x.ItemID) AndAlso x.CorpClaimable).ToList()
@@ -644,6 +661,7 @@ Public Class MhcClaimHandler
 
         FillMhcVisitDateAndMc(page, claim)
         If LeaveForCsrf(page, claim) Then Return 0
+        If LeaveForReset(page, claim) Then Return 0
         FillMhcDiagnosis(page, claim)
 
         Try
@@ -1863,8 +1881,14 @@ Public Class MhcClaimHandler
     Private Sub FillMhcVisitDateAndMc(page As IMhcPage, claim As ManagedCareClaim)
         page.SetField("name", "capturedNric", claim.NRIC)
         Dim dateWanted = claim.VisitDate.ToString("dd'/'MM'/'yyyy")
-        TrialLog(claim, "visit date before " & page.Read("name", "visitDateAsString") & " write " & dateWanted & " url " & LogUrl(page.Url()))
-        page.SetField("name", "visitDateAsString", dateWanted)
+        Dim dateBefore = If(page.Read("name", "visitDateAsString"), "").Trim()
+        TrialLog(claim, "visit date before " & dateBefore & " write " & dateWanted & " url " & LogUrl(page.Url()))
+        ' The form already has this date. Firing change runs doChangeBS, which submits the form again.
+        If Not String.Equals(dateBefore, dateWanted, StringComparison.Ordinal) Then
+            page.SetField("name", "visitDateAsString", dateWanted)
+        Else
+            TrialLog(claim, "visit date already " & dateWanted)
+        End If
         Dim dateAfter = page.Read("name", "visitDateAsString")
         Dim datePage = If(page.PageSource(), "")
         Dim dateReset = datePage.IndexOf("ERR_CONNECTION_RESET", StringComparison.OrdinalIgnoreCase) >= 0 OrElse
@@ -1897,18 +1921,21 @@ Public Class MhcClaimHandler
         Dim cashTried As Boolean = False
         Dim submitWatch = Diagnostics.Stopwatch.StartNew()
         Dim submitted = False
-        For attempt = 1 To 3
-            submitWatch.Restart()
-            TrialLog(claim, "submit click SubmitDraftAction " & attempt.ToString())
-            submitted = page.Click("name", "SubmitDraftAction")
-            TrialLog(claim, "submit click SubmitDraftAction " & attempt.ToString() & " " & submitted.ToString() & " " & submitWatch.ElapsedMilliseconds.ToString() & "ms " & LogUrl(page.Url()))
-            If submitted Then Exit For
-            TrialLog(claim, "submit gap " & SubmitGap(page))
-            If attempt < 3 Then
-                TrialLog(claim, "submit wait 1500ms")
-                Sleep(15)
-            End If
-        Next
+        ' PHI shows Save as OkAction. SubmitDraftAction is absent, so the three draft clicks only wait.
+        If page.Has("name", "SubmitDraftAction") Then
+            For attempt = 1 To 3
+                submitWatch.Restart()
+                TrialLog(claim, "submit click SubmitDraftAction " & attempt.ToString())
+                submitted = page.Click("name", "SubmitDraftAction")
+                TrialLog(claim, "submit click SubmitDraftAction " & attempt.ToString() & " " & submitted.ToString() & " " & submitWatch.ElapsedMilliseconds.ToString() & "ms " & LogUrl(page.Url()))
+                If submitted Then Exit For
+                TrialLog(claim, "submit gap " & SubmitGap(page))
+                If attempt < 3 Then
+                    TrialLog(claim, "submit wait 1500ms")
+                    Sleep(15)
+                End If
+            Next
+        End If
         If Not submitted Then
             submitWatch.Restart()
             TrialLog(claim, "submit click OkAction")
