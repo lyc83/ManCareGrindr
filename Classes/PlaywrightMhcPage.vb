@@ -41,12 +41,104 @@ Public Class PlaywrightMhcPage
             SetBare(kind, iden, value)
             Return
         End If
+        ' The visit date change posts the form. Log that post, then wait before mcDay is typed.
+        If iden = "visitDateAsString" Then
+            WriteVisitDate(kind, iden, value)
+            Return
+        End If
         Js("() => { var el = " & Lookup(kind, iden) & "; if (!el) return 'missing';" &
            "if (el.tagName === 'SELECT') { var exact = [...el.options].find(o => o.value === " & Lit(value) & "); var prefix = [...el.options].find(o => (o.value || '').indexOf(" & Lit(value & "_") & ") === 0); var opt = exact || prefix; if (!opt) return 'no-option'; el.value = opt.value; el.dispatchEvent(new Event('change', {bubbles:true})); return 'set'; }" &
            "el.value = " & Lit(value) & "; el.dispatchEvent(new Event('input', {bubbles:true})); el.dispatchEvent(new Event('change', {bubbles:true})); return 'set'; }")
-        ' The visit date change posts the form. Wait for that page before mcDay is typed.
-        If iden = "visitDateAsString" Then Settle()
     End Sub
+
+    ' Same write and the same load wait as before. The notes are collected during the post and written after it.
+    Private Sub WriteVisitDate(kind As String, iden As String, value As String)
+        Dim page = _driver.OpenPage()
+        Dim beforeDate = Read(kind, iden)
+        Dim beforeUrl = StripQuery(If(page.Url, ""))
+        Dim notes As New List(Of String)
+        Dim noteGate As New Object()
+        Dim onRequest As EventHandler(Of Microsoft.Playwright.IRequest) =
+            Sub(sender, req)
+                Try
+                    Dim kindName = If(req.ResourceType, "")
+                    If kindName <> "document" AndAlso kindName <> "xhr" AndAlso kindName <> "fetch" Then Return
+                    SyncLock noteGate
+                        If notes.Count < 24 Then notes.Add("req " & If(req.Method, "") & " " & kindName & " " & StripQuery(If(req.Url, "")))
+                    End SyncLock
+                Catch
+                End Try
+            End Sub
+        Dim onResponse As EventHandler(Of Microsoft.Playwright.IResponse) =
+            Sub(sender, resp)
+                Try
+                    Dim kindName = If(resp.Request.ResourceType, "")
+                    If kindName <> "document" AndAlso kindName <> "xhr" AndAlso kindName <> "fetch" Then Return
+                    SyncLock noteGate
+                        If notes.Count < 24 Then notes.Add("resp " & resp.Status.ToString() & " " & kindName & " " & StripQuery(If(resp.Url, "")))
+                    End SyncLock
+                Catch
+                End Try
+            End Sub
+        Dim onFailed As EventHandler(Of Microsoft.Playwright.IRequest) =
+            Sub(sender, req)
+                Try
+                    SyncLock noteGate
+                        If notes.Count < 24 Then notes.Add("fail " & If(req.Method, "") & " " & If(req.ResourceType, "") & " " & StripQuery(If(req.Url, "")) & " " & If(req.Failure, ""))
+                    End SyncLock
+                Catch
+                End Try
+            End Sub
+        AddHandler page.Request, onRequest
+        AddHandler page.Response, onResponse
+        AddHandler page.RequestFailed, onFailed
+        Dim sw = Diagnostics.Stopwatch.StartNew()
+        Dim wrote = Js("() => { var el = " & Lookup(kind, iden) & "; if (!el) return 'missing';" &
+           "el.value = " & Lit(value) & "; el.dispatchEvent(new Event('input', {bubbles:true})); el.dispatchEvent(new Event('change', {bubbles:true})); return 'set'; }")
+        Settle()
+        RemoveHandler page.Request, onRequest
+        RemoveHandler page.Response, onResponse
+        RemoveHandler page.RequestFailed, onFailed
+        Dim afterUrl = ""
+        Dim reset = False
+        Dim afterDate = ""
+        Try
+            Dim nowPage = _driver.OpenPage()
+            afterUrl = StripQuery(If(nowPage.Url, ""))
+            afterDate = Read(kind, iden)
+            Dim text = Js("() => (document.body && (document.body.innerText || '')) || ''")
+            reset = text.IndexOf("ERR_CONNECTION_RESET", StringComparison.OrdinalIgnoreCase) >= 0 OrElse
+                text.IndexOf("connection was reset", StringComparison.OrdinalIgnoreCase) >= 0
+        Catch
+        End Try
+        DateLog("visit date before " & beforeDate & " write " & If(value, "") & " result " & wrote & " url " & beforeUrl)
+        Dim snapshot As List(Of String)
+        SyncLock noteGate
+            snapshot = notes.ToList()
+        End SyncLock
+        For Each note In snapshot
+            DateLog("visit date " & note)
+        Next
+        DateLog("visit date after " & sw.ElapsedMilliseconds.ToString() & "ms date " & afterDate & " reset " & reset.ToString() & " url " & afterUrl)
+    End Sub
+
+    Private Sub DateLog(message As String)
+        Try
+            If _driver.LogWorker > 0 Then
+                Logger.LogToWorker(_driver.LogWorker, "01", 0, message)
+            Else
+                Logger.Log("01", 0, message)
+            End If
+        Catch
+        End Try
+    End Sub
+
+    Private Shared Function StripQuery(url As String) As String
+        If String.IsNullOrEmpty(url) Then Return ""
+        Dim q = url.IndexOf("?"c)
+        If q >= 0 Then Return url.Substring(0, q)
+        Return url
+    End Function
 
     Public Sub SetBare(kind As String, iden As String, value As String) Implements IMhcPage.SetBare
         Js("() => { var el = " & Lookup(kind, iden) & "; if (!el) return 'missing'; el.value = " & Lit(value) & "; return 'set'; }")

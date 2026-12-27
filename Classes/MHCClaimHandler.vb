@@ -1862,7 +1862,14 @@ Public Class MhcClaimHandler
 
     Private Sub FillMhcVisitDateAndMc(page As IMhcPage, claim As ManagedCareClaim)
         page.SetField("name", "capturedNric", claim.NRIC)
-        page.SetField("name", "visitDateAsString", claim.VisitDate.ToString("dd'/'MM'/'yyyy"))
+        Dim dateWanted = claim.VisitDate.ToString("dd'/'MM'/'yyyy")
+        TrialLog(claim, "visit date before " & page.Read("name", "visitDateAsString") & " write " & dateWanted & " url " & LogUrl(page.Url()))
+        page.SetField("name", "visitDateAsString", dateWanted)
+        Dim dateAfter = page.Read("name", "visitDateAsString")
+        Dim datePage = If(page.PageSource(), "")
+        Dim dateReset = datePage.IndexOf("ERR_CONNECTION_RESET", StringComparison.OrdinalIgnoreCase) >= 0 OrElse
+            datePage.IndexOf("connection was reset", StringComparison.OrdinalIgnoreCase) >= 0
+        TrialLog(claim, "visit date after " & dateAfter & " reset " & dateReset.ToString() & " url " & LogUrl(page.Url()))
         page.AcceptDialog()
 
         Dim mcDays As Integer = 0
